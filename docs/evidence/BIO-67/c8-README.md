@@ -21,6 +21,22 @@ Shots (`-lf` Louisiana French blue, `-kv` Kouri-Vini green):
 
 Real Home, fresh install, flag false, no stub: Home (`c8-reg-01`), a lesson (`02`), Review and Mistakes (`03`, `04`: both are disabled on a fresh install, so tapping stayed on Home), Speech Hub (`05`). No error lines in Metro logs. BACK from Home leaves Expo Go; that is the platform. Daily Review and Mistake Review screens were not opened (nothing due).
 
-## Pending
+## Dev row-count check
 
-The Dev row-count check (users and profiles going to 0 for a Dev account made for the run) is pending Logan's approval and was not run.
+Run on Nov 28, 2026 with Logan's approval, against the Dev project (`isezzedrbdomyhfuqjak`), never Prod. A throwaway account was made for the run (email `c8-delete-check-<random>@example.com`, redacted), signed in with a password, and given a username with `set_username`. The real `delete-account` function was then called with that user's own access token. `public.profiles` and `auth.identities` cascade from `auth.users`, and no other table references a user.
+
+```
+test user created                  id 8ee42f14…, email <redacted>
+signed in as test user             ok (token not printed)
+set_username                       HTTP 200
+BEFORE auth.users                  1 row
+BEFORE public.profiles             1 row(s), username set
+POST /functions/v1/delete-account  HTTP 200 {"ok":true}
+AFTER auth.users                   0 rows (404)
+AFTER public.profiles              0 row(s)
+retry with the same token          HTTP 200 {"ok":true}
+
+RESULT: PASS
+```
+
+The retry returning `{ ok: true }` is the #490 behavior: a deleted user's retry counts as already gone.
