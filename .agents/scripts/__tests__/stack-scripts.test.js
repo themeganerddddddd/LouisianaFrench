@@ -223,3 +223,48 @@ describe('restack-check', () => {
     });
   });
 });
+
+describe('test-timing', () => {
+  const assertion = (title, duration, status = 'passed') => ({ ancestorTitles: ['AccountModal'], title, duration, status });
+  const results = (assertionResults, suite = {}) => ({
+    testResults: [{ status: 'passed', message: '', startTime: 1000, endTime: 9600, assertionResults, ...suite }]
+  });
+  const timing = (json, opts = {}) => callExport('test-timing.mjs', 'timingReport', json, opts);
+
+  it('lists tests slowest first and leaves out skipped ones', () => {
+    const report = timing(results([assertion('fast', 12), assertion('skipped', null, 'pending'), assertion('medium', 2500)]));
+
+    expect(report).toEqual({
+      ok: true,
+      lines: [
+        '2 tests in 8.6 s (warm cache); SLOW = over 2500 ms, half the 5000 ms timeout',
+        '  2500 ms            AccountModal › medium',
+        '    12 ms            AccountModal › fast'
+      ]
+    });
+  });
+
+  it('flags a test over half the timeout and a failed test, and fails the run', () => {
+    const report = timing(results([assertion('fast', 40, 'failed'), assertion('slow', 2501)]), { cold: true });
+
+    expect(report.ok).toBe(false);
+    expect(report.lines).toEqual([
+      '2 tests in 8.6 s (cold, --no-cache); SLOW = over 2500 ms, half the 5000 ms timeout',
+      '  2501 ms  SLOW      AccountModal › slow',
+      '    40 ms  FAIL      AccountModal › fast'
+    ]);
+  });
+
+  it('reports a suite that failed to run', () => {
+    const message = `  ${ESC}[1m● ${ESC}[22mTest suite failed to run\n\n    Cannot find module './nope' from 'x.test.js'\n`;
+    const report = timing(results([], { status: 'failed', message, startTime: 0, endTime: 0 }));
+
+    expect(report).toEqual({
+      ok: false,
+      lines: [
+        '0 tests in 0.0 s (warm cache); SLOW = over 2500 ms, half the 5000 ms timeout',
+        "suite failed to run: Cannot find module './nope' from 'x.test.js'"
+      ]
+    });
+  });
+});
