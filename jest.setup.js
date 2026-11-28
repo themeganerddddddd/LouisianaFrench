@@ -4,6 +4,13 @@
 // environment without touching production code. Add further isolation here
 // only as new tests require it.
 
+// react-native's index loads each component on first access. On a cold
+// transform cache TextInput and Modal take seconds to compile, which landed in
+// the first test that rendered them and pushed it past the 5 s test timeout on
+// CI. Setup files run outside any test timeout.
+void require('react-native').TextInput;
+void require('react-native').Modal;
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
