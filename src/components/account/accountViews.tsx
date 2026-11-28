@@ -1,9 +1,10 @@
 import { Feather, FontAwesome5 } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Submit, type SubmitFailure } from '../../account/accountMachine';
 import { usernameFormatIssue } from '../../account/usernameFormat';
+import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
 // English placeholders. Louisiana French and Kouri-Vini are TBD-copy.
 const GOOGLE = { // TBD-copy
@@ -100,19 +101,30 @@ const SIGNED_IN = { // TBD-copy
 };
 
 const DELETE = { // TBD-copy
+  previous: 'Back',
   title: 'Delete your account?',
-  goes: 'This deletes your login: your email and username.',
-  stays: 'Your lessons and progress stay on this phone.',
+  goes: (email: string) => `This permanently deletes your account for ${email}:`,
+  lost: ['Your sign-in and username', 'Anything saved to your account'],
+  stays: 'Lessons and progress on this phone stay here. You can keep learning as a guest.',
   label: 'Type DELETE to confirm',
   confirm: 'Delete account',
   deleting: 'Deleting account…',
   keep: 'Keep my account',
   network: 'The network failed. Try again.',
   unknown: 'Could not delete the account. Try again.',
+  gone: 'Your account is gone. Your lessons are still here.',
   doneTitle: 'Account deleted',
   done: "You're learning as a guest now.",
   back: 'Back to lessons'
 };
+
+const T_BOY = require('../../../assets/images/mainscreen.png');
+
+// Opaque, so the bubble tail can cover the bubble border it overlaps.
+function tint(accentColor: string, amount: number): string {
+  const mix = (at: number) => Math.round(parseInt(accentColor.slice(at, at + 2), 16) * amount + 255 * (1 - amount));
+  return `#${[1, 3, 5].map((at) => mix(at).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
+}
 
 type Dispatch = (event: AccountEvent) => void;
 type SignIn = Extract<AccountView, { kind: 'signIn' }>;
@@ -511,8 +523,18 @@ export function DeleteAccountView({ view, dispatch, accentColor }: { view: Delet
   return (
     <View style={styles.stack}>
       <Text style={styles.title}>{DELETE.title}</Text>
-      <Text>{DELETE.goes}</Text>
-      <Text>{DELETE.stays}</Text>
+      <View style={styles.lost}>
+        <Text>{DELETE.goes(view.identity.email)}</Text>
+        {DELETE.lost.map((item) => (
+          <View key={item} style={styles.bullet}>
+            <Text accessible={false}>•</Text>
+            <Text>{item}</Text>
+          </View>
+        ))}
+      </View>
+      <View style={[styles.callout, { backgroundColor: tint(accentColor, 0.08), borderColor: tint(accentColor, 0.3) }]} testID="account-delete-callout">
+        <Text>{DELETE.stays}</Text>
+      </View>
       <Field
         label={DELETE.label}
         value={deleting ? DELETE_WORD : deletion.typed}
@@ -543,11 +565,24 @@ export function DeleteAccountView({ view, dispatch, accentColor }: { view: Delet
   );
 }
 
+export function DeleteBackLink({ onPress, accentColor }: { onPress: () => void; accentColor: string }) {
+  return (
+    <Pressable accessibilityLabel={DELETE.previous} accessibilityRole="button" onPress={onPress} style={styles.back} testID="account-delete-back">
+      <Feather accessible={false} color={accentColor} name="chevron-left" size={20} />
+      <Text style={[styles.backLabel, { color: accentColor }]}>{DELETE.previous}</Text>
+    </Pressable>
+  );
+}
+
 export function AccountDeletedView({ onBack, accentColor }: { onBack: () => void; accentColor: string }) {
   return (
     <View style={styles.stack}>
-      <Text style={styles.title}>{DELETE.doneTitle}</Text>
-      <Text>{DELETE.done}</Text>
+      <View style={styles.tBoyRow}>
+        <Image source={T_BOY} style={styles.tBoy} resizeMode="contain" accessibilityRole="image" accessibilityLabel="T-Boy" />
+        <TBoySpeechBubble body={DELETE.gone} accentColor={accentColor} fill={tint(accentColor, 0.08)} layout="row" tailPosition="left" testID="account-deleted-bubble" />
+      </View>
+      <Text style={[styles.title, styles.centered]}>{DELETE.doneTitle}</Text>
+      <Text style={styles.centered}>{DELETE.done}</Text>
       <PrimaryButton label={DELETE.back} onPress={onBack} accentColor={accentColor} testID="account-deleted-back" />
     </View>
   );
@@ -572,5 +607,13 @@ const styles = StyleSheet.create({
   },
   available: { flexShrink: 1, fontSize: 13, fontWeight: '700' },
   errorText: { color: '#B91C1C', flexShrink: 1, fontSize: 13, fontWeight: '700' },
-  title: { color: '#102A43', fontSize: 20, fontWeight: '800' }
+  title: { color: '#102A43', fontSize: 20, fontWeight: '800' },
+  lost: { gap: 4 },
+  bullet: { flexDirection: 'row', gap: 8, paddingLeft: 4 },
+  callout: { borderRadius: 10, borderWidth: 1, padding: 12 },
+  back: { alignItems: 'center', flexDirection: 'row', minHeight: 44 },
+  backLabel: { fontSize: 15, fontWeight: '700' },
+  tBoyRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  tBoy: { height: 96, width: 82 },
+  centered: { textAlign: 'center' }
 });
