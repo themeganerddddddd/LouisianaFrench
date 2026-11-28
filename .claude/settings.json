@@ -1,4 +1,15 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm test)",
+      "Bash(npm run pr-ready)",
+      "Bash(git fetch *)",
+      "mcp__linear-server__get_issue",
+      "mcp__linear-server__list_comments"
+    ]
+  },
   "enabledPlugins": {
     "pstack@cursor-plugins": true
   },
