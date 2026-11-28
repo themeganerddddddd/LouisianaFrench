@@ -20,6 +20,7 @@
     "release": "node scripts/release/release.js",
     "validate:fixture-sep": "node .agents/scripts/validate-fixture-sep.mjs",
     "stack:status": "node .agents/scripts/stack-status.mjs",
+    "ci:failures": "node .agents/scripts/ci-failures.mjs",
     "build:ios": "expo export --platform ios --output-dir dist/ios",
     "build:android": "expo export --platform android --output-dir dist/android",
     "build": "npm run build:ios && npm run build:android"

@@ -18,6 +18,7 @@ process.stdout.write(JSON.stringify(mod[${JSON.stringify(name)}](...JSON.parse(r
   return JSON.parse(result.stdout);
 }
 
+const ESC = '\u001b';
 
 describe('stack-status', () => {
   const check = (name, conclusion, startedAt, workflowName = 'CI') => ({
@@ -99,5 +100,73 @@ describe('stack-status', () => {
       '! feat/c5b: local e400710 differs from origin (not pushed)',
       '! feat/c5c: local aaaaaaa differs from origin bbbbbbb'
     ]));
+  });
+});
+
+describe('ci-failures', () => {
+  const runView = {
+    databaseId: 46102589392,
+    workflowName: 'CI',
+    headSha: 'e40071072d24352b3c3a82ac9e4b0f834cbd09ea',
+    attempt: 2,
+    url: 'https://github.com/o/r/actions/runs/46102589392',
+    jobs: [
+      { name: 'lint', conclusion: 'success', steps: [{ name: 'Run npm run lint', conclusion: 'success' }] },
+      {
+        name: 'test',
+        conclusion: 'failure',
+        steps: [{ name: 'Run npm ci', conclusion: 'success' }, { name: 'Run npm test', conclusion: 'failure' }]
+      }
+    ]
+  };
+  const logLine = (text) => `test\tRun npm test\t2026-11-28T13:16:49.1040110Z ${text}`;
+  const failure = [
+    'FAIL src/components/account/__tests__/AccountModal.test.tsx (8.614 s)',
+    '  ● AccountModal › clears the password when the password is wrong',
+    '',
+    '    thrown: "Exceeded timeout of 5000 ms for a test.',
+    '    Add a timeout value to this test to increase the timeout.',
+    `        ${ESC}[31m${ESC}[1m>${ESC}[22m${ESC}[39m${ESC}[90m 71 |${ESC}[39m   it(`
+  ];
+  const log = [
+    'test\tRun npm test\t﻿2026-11-28T13:16:35.6228048Z FAIL src/first.test.js',
+    logLine('  ● first › breaks'),
+    logLine('    boom'),
+    ...failure.map(logLine),
+    logLine('PASS src/screens/__tests__/sessionTestIDs.test.js'),
+    logLine('  ● Console'),
+    logLine('    console.error'),
+    logLine(`FAIL src/utils/${ESC}[1m__tests__/storage.test.js${ESC}[22m`),
+    logLine('  ● storage › keeps the streak'),
+    logLine(`    ${ESC}[2mexpect(${ESC}[22mreceived${ESC}[2m).toBe(${ESC}[22mexpected${ESC}[2m)${ESC}[22m`),
+    logLine('Summary of all failing tests'),
+    ...failure.map(logLine)
+  ].join('\n');
+
+  it('lists failing jobs, then each failing jest test once with its first error line', () => {
+    const report = callExport('ci-failures.mjs', 'ciFailureReport', runView, log);
+
+    expect(report.ok).toBe(false);
+    expect(report.lines).toEqual([
+      'run 46102589392 CI at e400710 (attempt 2) https://github.com/o/r/actions/runs/46102589392',
+      'failing jobs:',
+      '  test (step: Run npm test)',
+      'failing tests:',
+      '  [test] src/first.test.js',
+      '    first › breaks',
+      '      boom',
+      '  [test] src/components/account/__tests__/AccountModal.test.tsx',
+      '    AccountModal › clears the password when the password is wrong',
+      '      thrown: "Exceeded timeout of 5000 ms for a test.',
+      '  [test] src/utils/__tests__/storage.test.js',
+      '    storage › keeps the streak',
+      '      expect(received).toBe(expected)'
+    ]);
+  });
+
+  it('says so when the failed log holds no jest failure', () => {
+    const report = callExport('ci-failures.mjs', 'ciFailureReport', runView, logLine('npm ERR! code ELIFECYCLE'));
+
+    expect(report.lines.at(-1)).toBe('failing tests: none found in the log');
   });
 });
