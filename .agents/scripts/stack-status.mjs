@@ -53,8 +53,12 @@ export function stackStatus(entries) {
   const rows = entries.map(({ branch, local, remote, pr }) => {
     const checks = pr ? summarizeChecks(pr.statusCheckRollup) : 'none';
     if (checks.startsWith('fail')) problems.push(`${branch}: checks ${checks}`);
-    if (local && local !== remote) problems.push(`${branch}: local ${short(local)} differs from origin ${remote ? short(remote) : '(not pushed)'}`);
-    const tips = [branch, local ? short(local) : 'none', remote ? short(remote) : 'not pushed'];
+    // A merged or closed PR's branch is settled; GitHub may have deleted it from origin.
+    const settled = pr && pr.state !== 'OPEN';
+    if (local && local !== remote && !settled) {
+      problems.push(`${branch}: local ${short(local)} differs from origin ${remote ? short(remote) : '(not pushed)'}`);
+    }
+    const tips = [branch, local ? short(local) : 'none', remote ? short(remote) : settled ? 'deleted' : 'not pushed'];
     if (!pr) return [...tips, 'no PR', '-', '-', '-', checks, '-'];
     return [
       ...tips,

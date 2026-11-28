@@ -101,6 +101,13 @@ describe('stack-status', () => {
       '! feat/c5c: local aaaaaaa differs from origin bbbbbbb'
     ]));
   });
+
+  it('does not fail a merged pull request whose branch was deleted from origin', () => {
+    const report = status(entry({ remote: null, pr: pr({ state: 'MERGED' }) }));
+
+    expect(report.ok).toBe(true);
+    expect(report.lines[1]).toMatch(/fix\/c5a\s+e400710\s+deleted\s+#498 MERGED/);
+  });
 });
 
 describe('ci-failures', () => {
