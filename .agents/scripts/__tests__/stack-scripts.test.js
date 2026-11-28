@@ -170,3 +170,56 @@ describe('ci-failures', () => {
     expect(report.lines.at(-1)).toBe('failing tests: none found in the log');
   });
 });
+
+describe('restack-check', () => {
+  const restack = (rangeDiff, oldId, newId) => callExport('restack-check.mjs', 'restackReport', rangeDiff, oldId, newId);
+
+  it('is IDENTICAL when every commit pair is =', () => {
+    const report = restack(
+      [
+        '1:  742cac4 = 1:  a226822 test(account): red tests for auth links',
+        '2:  17e1f72 = 2:  af7581c fix(account): auth links notify the modal'
+      ].join('\n'),
+      'b35a61e46d60aaaa',
+      'b35a61e46d60aaaa'
+    );
+
+    expect(report).toEqual({
+      ok: true,
+      lines: ['IDENTICAL: 2 commits', 'patch-id: same (old b35a61e46d60, new b35a61e46d60)']
+    });
+  });
+
+  it('lists changed, dropped and added commits and ignores the inner diff', () => {
+    const report = restack(
+      [
+        '1:  742cac4 = 1:  a226822 test(account): red tests',
+        '2:  17e1f72 ! 2:  af7581c fix(account): settle recovery',
+        '    @@ src/account/authLink.ts',
+        '    -1:  old = 1:  new not a pair line',
+        '3:  a2cdc9d < -:  ------- docs(account): pending note',
+        '-:  ------- > 3:  5191915 docs(account): evidence'
+      ].join('\n'),
+      'b35a61e46d60aaaa',
+      'e7e92cefb022bbbb'
+    );
+
+    expect(report).toEqual({
+      ok: false,
+      lines: [
+        'DIFFERENT: 3 of 4 commits',
+        '  changed 17e1f72 -> af7581c fix(account): settle recovery',
+        '  dropped a2cdc9d docs(account): pending note',
+        '  added 5191915 docs(account): evidence',
+        'patch-id: differs (old b35a61e46d60, new e7e92cefb022)'
+      ]
+    });
+  });
+
+  it('fails when neither range has a commit', () => {
+    expect(restack('', '', '')).toEqual({
+      ok: false,
+      lines: ['DIFFERENT: no commits in either range', 'patch-id: same (old empty, new empty)']
+    });
+  });
+});
