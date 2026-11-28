@@ -11,6 +11,19 @@
 
 pstack itself is not copied into this repository. Claude Code installs it from the `cursor-plugins` marketplace, and Cursor users run `/add-plugin pstack`. See the pstack section in `AGENTS.md`.
 
+## Stacked pull request scripts
+
+Use these instead of writing shell loops over branches, runs or logs. Each one only reads: it never pushes, merges, edits a pull request or writes to git. Each exits 1 when the condition it checks fails, and 2 on a usage or tool error.
+
+| Command | Prints |
+| --- | --- |
+| `npm run stack:status -- <branch>...` | One row per branch: local and remote tip, pull request, base, whether CI can run (base is `main`), head, checks and the latest review verdict. Fails on failing checks, or on a local tip that is not on origin while its pull request is open. |
+| `npm run ci:failures -- <pr-number\|branch>` | The latest failed run: failing jobs, then each failing jest test with its first error line. |
+| `npm run restack:check -- <oldBase> <oldHead> <newBase> <newHead>` | `IDENTICAL` when `git range-diff` pairs every commit with `=`, otherwise the changed, added and dropped commits. Also compares `git patch-id --stable` of both ranges. |
+| `npm run test:timing -- <test-file> [--cold]` | Each test's duration, slowest first. Flags tests over 2500 ms, half of jest's 5000 ms timeout. `--cold` runs without the jest cache. |
+
+Because each is one fixed command, one allow rule per script covers it, such as `Bash(npm run stack:status:*)` in Claude Code.
+
 ## Cursor subagents (from OpenCode ports)
 
 | Agent | Model | Role |

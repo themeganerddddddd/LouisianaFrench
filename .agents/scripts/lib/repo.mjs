@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export const OWNER_REPO = 'themeganerddddddd/LouisianaFrench';
 export const EVIDENCE_ROOT = 'docs/evidence';
@@ -83,6 +84,27 @@ export function exists(path) {
 
 export function printJson(value) {
   process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+export function stripAnsi(text) {
+  return text.replace(/\u001b\[[0-9;]*[A-Za-z]/g, '');
+}
+
+/**
+ * CLI shell for read-only report scripts. `build(args)` returns { ok, lines }.
+ * Exit 0 when ok, 1 when a checked condition failed, 2 on usage or tool errors.
+ * Does nothing when the module is imported rather than run.
+ */
+export function runReport(moduleUrl, build) {
+  if (!process.argv[1] || resolve(process.argv[1]) !== fileURLToPath(moduleUrl)) return;
+  try {
+    const { ok, lines } = build(process.argv.slice(2));
+    process.stdout.write(`${lines.join('\n')}\n`);
+    process.exitCode = ok ? 0 : 1;
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 2;
+  }
 }
 
 export function isProductionPath(filePath) {
