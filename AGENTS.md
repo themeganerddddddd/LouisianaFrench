@@ -6,6 +6,7 @@
 
 - **Skills:** `.agents/skills/<name>/SKILL.md` (with optional `references/` and `scripts/` beside it).
 - **Check scripts:** `.agents/scripts/*.mjs`, run via `npm run …` (see Validation below).
+- **Stacked-PR scripts:** use `npm run stack:status`, `ci:failures`, `restack:check` and `test:timing` instead of writing shell loops (see `docs/agents/skills.md`). Each one is a single command that one allow rule can cover.
 
 Tool-specific folders hold only what that tool needs to run: subagent personas and model ids (`.cursor/agents/`, `.opencode/agents/`) and tool config (`.opencode/opencode.json`). Do not put skills or scripts there; `.cursor/skills/` holds only thin stubs that point back to `.agents/skills/`.
 
