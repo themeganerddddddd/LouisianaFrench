@@ -80,7 +80,7 @@ describe('Home account modal', () => {
 
   it('opens Set new password from a recovery link', async () => {
     await homeWithLink({ type: 'recoveryLinkOpened' });
-    expect(await screen.findByText('Set a new password')).toBeOnTheScreen();
+    expect(await screen.findByText('Choose a new password')).toBeOnTheScreen();
   });
 
   it('shows a link failure instead of ignoring it', async () => {

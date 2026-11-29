@@ -1,0 +1,3215 @@
+# Red run before the header-row fix (base d444f53)
+# npx jest src/components/account/__tests__/AccountModal.test.tsx src/screens/__tests__/homeAccountMachine.test.js --verbose --no-color
+  console.error
+    An update to Deleting inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      16 |     const effect = effectFor(current, next)
+      17 |     viewRef.current = next
+    > 18 |     setView(next)
+         |     ^
+      19 |     if (effect) void runAccountEffect(effect, connector, (settled) => dispatchRef.current(settled))
+      20 |   }, [connector])
+      21 |   dispatchRef.current = dispatch
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at dispatchSetStateInternal (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6483:13)
+      at dispatchSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6440:7)
+      at Object.setView (src/account/useAccountMachine.ts:18:5)
+      at current (src/account/useAccountMachine.ts:19:83)
+      at dispatch (src/account/runAccountEffects.ts:34:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx
+  ● create account view › cannot dismiss Set new password by backdrop or Android back, and shows its heading
+
+    Unable to find an element with text: Choose a new password
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mSet a new password[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mNew password[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-new-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"New password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-new-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAt least 8 characters.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave password[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      598 |     screen.UNSAFE_getByType(Modal).props.onRequestClose();
+      599 |     expect(onClose).not.toHaveBeenCalled();
+    > 600 |     expect(screen.getByText('Choose a new password')).toBeOnTheScreen();
+          |                   ^
+      601 |   });
+      602 |
+      603 |   it('saves a new password, shows Password saved, and Continue opens the identity then closes', async () => {
+
+      at Object.getByText (src/components/account/__tests__/AccountModal.test.tsx:600:19)
+
+  ● delete account › shows T-Boy saying the account is gone, centered, in the cajun accent
+
+    Unable to find an element with testID: account-bubble
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-deleted-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mYour account is gone.[0m
+                        [36m</Text>[39m
+                        [36m<Text>[39m
+                          [0m
+    [0m
+                        [36m</Text>[39m
+                        [36m<Text>[39m
+                          [0mYour lessons are still here.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAccount deleted[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYou're learning as a guest now.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-deleted-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mBack to lessons[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      791 |     sheet({ kind: 'accountDeleted' }, accentFor(language));
+      792 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+    > 793 |     const bubble = screen.getByTestId('account-bubble');
+          |                           ^
+      794 |     expect(bubble).toHaveTextContent('Your account is gone. Your lessons are still here.');
+      795 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(hex);
+      796 |     expect(StyleSheet.flatten(bubble.props.style).backgroundColor).toBe(fill);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:793:27)
+
+  ● delete account › shows T-Boy saying the account is gone, centered, in the kreole accent
+
+    Unable to find an element with testID: account-bubble
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-deleted-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mYour account is gone.[0m
+                        [36m</Text>[39m
+                        [36m<Text>[39m
+                          [0m
+    [0m
+                        [36m</Text>[39m
+                        [36m<Text>[39m
+                          [0mYour lessons are still here.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAccount deleted[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYou're learning as a guest now.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-deleted-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mBack to lessons[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      791 |     sheet({ kind: 'accountDeleted' }, accentFor(language));
+      792 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+    > 793 |     const bubble = screen.getByTestId('account-bubble');
+          |                           ^
+      794 |     expect(bubble).toHaveTextContent('Your account is gone. Your lessons are still here.');
+      795 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(hex);
+      796 |     expect(StyleSheet.flatten(bubble.props.style).backgroundColor).toBe(fill);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:793:27)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Sign in (1A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"google"[39m
+              [36m>[39m
+                [0mgoogle[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mCreate account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Create (3A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"google"[39m
+              [36m>[39m
+                [0mgoogle[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-username-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Username"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mplaceholder[39m=[32m"your_username"[39m
+                  [33mtestID[39m=[32m"account-username"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAt least 8 characters.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mCreate account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Forgot (4A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-send"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mEmail me a link[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mBack to sign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Username first run (13C) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mChoose a username[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mPick a username so people know you on the board. You can skip and set it later.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-username-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Username"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mplaceholder[39m=[32m"your_username"[39m
+                  [33mtestID[39m=[32m"account-username"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0m3–20 characters. Start with a letter. Letters, numbers, and underscores.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-save"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave username[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-skip"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSkip for now[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Change username (17A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mChange username[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYou can fix a typo for 24 hours after you first set your username. After that, you can change it once every 30 days.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-username-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Username"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mplaceholder[39m=[32m"your_username"[39m
+                  [33mtestID[39m=[32m"account-username"[39m
+                  [33mvalue[39m=[32m"Elise"[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0m3–20 characters. Start with a letter. Letters, numbers, and underscores.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-save"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave username[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-skip"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mCancel[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Set new password (5A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mSet a new password[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mNew password[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-new-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"New password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-new-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAt least 8 characters.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave password[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Check your inbox (4B) has T-Boy saying the board line
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mCheck that inbox. I give the same reply for every address.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      826 |
+      827 |   function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    > 828 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      829 |     const bubble = screen.getByTestId('account-bubble');
+      830 |     expect(bubble).toHaveTextContent(text);
+      831 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:828:19)
+      at expectBubble (src/components/account/__tests__/AccountModal.test.tsx:846:7)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Confirm your email (10A) has T-Boy saying the board line
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mConfirm your email[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mOpen the link in your email to finish creating your account.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      826 |
+      827 |   function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    > 828 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      829 |     const bubble = screen.getByTestId('account-bubble');
+      830 |     expect(bubble).toHaveTextContent(text);
+      831 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:828:19)
+      at expectBubble (src/components/account/__tests__/AccountModal.test.tsx:846:7)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Password saved (5B) has T-Boy saying the board line
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mPassword saved[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour password is updated and you are signed in.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-continue"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mContinue[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      826 |
+      827 |   function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    > 828 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      829 |     const bubble = screen.getByTestId('account-bubble');
+      830 |     expect(bubble).toHaveTextContent(text);
+      831 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:828:19)
+      at expectBubble (src/components/account/__tests__/AccountModal.test.tsx:846:7)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Signed in (16C) puts the ACCOUNT eyebrow on the Close row
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mSigned in with Email[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mYour progress stays on this device.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-entry"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mChange username[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      849 |     it('Signed in (16C) puts the ACCOUNT eyebrow on the Close row', () => {
+      850 |       sheet({ kind: 'signedIn', identity: elise, signingOut: false }, accentFor(language));
+    > 851 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      852 |       expect(within(header).getByRole('header')).toHaveTextContent('ACCOUNT', { exact: true });
+      853 |       expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      854 |     });
+
+      at Object.getByTestId (src/components/account/__tests__/AccountModal.test.tsx:851:29)
+
+  ● account header and T-Boy, as on the boards › in the cajun accent › Delete (7A) keeps Back and Close on the header row with its title below
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Back"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-back"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"chevron-left"[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mchevron-left[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mBack[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text>[39m
+                [0mThis permanently deletes your account for ada@example.com:[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessible[39m=[32m{false}[39m
+                [36m>[39m
+                  [0m•[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mYour sign-in and username[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessible[39m=[32m{false}[39m
+                [36m>[39m
+                  [0m•[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mAnything saved to your account[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-delete-callout"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons and progress on this phone stay here. You can keep learning as a guest.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      856 |     it('Delete (7A) keeps Back and Close on the header row with its title below', () => {
+      857 |       sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
+    > 858 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      859 |       expect(within(header).getByRole('button', { name: 'Back' })).toBeOnTheScreen();
+      860 |       expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      861 |       expect(within(header).queryByText('Delete your account?')).toBeNull();
+
+      at Object.getByTestId (src/components/account/__tests__/AccountModal.test.tsx:858:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Sign in (1A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"google"[39m
+              [36m>[39m
+                [0mgoogle[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mCreate account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Create (3A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"google"[39m
+              [36m>[39m
+                [0mgoogle[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-username-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Username"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mplaceholder[39m=[32m"your_username"[39m
+                  [33mtestID[39m=[32m"account-username"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAt least 8 characters.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mCreate account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Forgot (4A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-send"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mEmail me a link[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mBack to sign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Username first run (13C) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mChoose a username[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mPick a username so people know you on the board. You can skip and set it later.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-username-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Username"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mplaceholder[39m=[32m"your_username"[39m
+                  [33mtestID[39m=[32m"account-username"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0m3–20 characters. Start with a letter. Letters, numbers, and underscores.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-save"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave username[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-skip"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSkip for now[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Change username (17A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mChange username[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYou can fix a typo for 24 hours after you first set your username. After that, you can change it once every 30 days.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mUsername[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-username-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Username"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mplaceholder[39m=[32m"your_username"[39m
+                  [33mtestID[39m=[32m"account-username"[39m
+                  [33mvalue[39m=[32m"Elise"[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0m3–20 characters. Start with a letter. Letters, numbers, and underscores.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-save"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave username[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-skip"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mCancel[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Set new password (5A) puts its title on the Close row and T-Boy says the board line
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mSet a new password[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mNew password[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-new-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"New password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-new-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mAt least 8 characters.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSave password[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      836 |     it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      837 |       sheet(view, accentFor(language));
+    > 838 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      839 |       expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      840 |       if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      841 |       expectBubble(said, language);
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:838:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Check your inbox (4B) has T-Boy saying the board line
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mCheck that inbox. I give the same reply for every address.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      826 |
+      827 |   function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    > 828 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      829 |     const bubble = screen.getByTestId('account-bubble');
+      830 |     expect(bubble).toHaveTextContent(text);
+      831 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:828:19)
+      at expectBubble (src/components/account/__tests__/AccountModal.test.tsx:846:7)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Confirm your email (10A) has T-Boy saying the board line
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mConfirm your email[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mOpen the link in your email to finish creating your account.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      826 |
+      827 |   function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    > 828 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      829 |     const bubble = screen.getByTestId('account-bubble');
+      830 |     expect(bubble).toHaveTextContent(text);
+      831 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:828:19)
+      at expectBubble (src/components/account/__tests__/AccountModal.test.tsx:846:7)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Password saved (5B) has T-Boy saying the board line
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mPassword saved[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour password is updated and you are signed in.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-continue"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mContinue[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      826 |
+      827 |   function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    > 828 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      829 |     const bubble = screen.getByTestId('account-bubble');
+      830 |     expect(bubble).toHaveTextContent(text);
+      831 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:828:19)
+      at expectBubble (src/components/account/__tests__/AccountModal.test.tsx:846:7)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Signed in (16C) puts the ACCOUNT eyebrow on the Close row
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mSigned in with Email[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<Text>[39m
+              [0mYour progress stays on this device.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-username-entry"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mChange username[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      849 |     it('Signed in (16C) puts the ACCOUNT eyebrow on the Close row', () => {
+      850 |       sheet({ kind: 'signedIn', identity: elise, signingOut: false }, accentFor(language));
+    > 851 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      852 |       expect(within(header).getByRole('header')).toHaveTextContent('ACCOUNT', { exact: true });
+      853 |       expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      854 |     });
+
+      at Object.getByTestId (src/components/account/__tests__/AccountModal.test.tsx:851:29)
+
+  ● account header and T-Boy, as on the boards › in the kreole accent › Delete (7A) keeps Back and Close on the header row with its title below
+
+    Unable to find an element with testID: account-header
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Back"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-back"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"chevron-left"[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mchevron-left[0m
+              [36m</Text>[39m
+              [36m<Text>[39m
+                [0mBack[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text>[39m
+                [0mThis permanently deletes your account for ada@example.com:[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessible[39m=[32m{false}[39m
+                [36m>[39m
+                  [0m•[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mYour sign-in and username[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessible[39m=[32m{false}[39m
+                [36m>[39m
+                  [0m•[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mAnything saved to your account[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-delete-callout"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons and progress on this phone stay here. You can keep learning as a guest.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      856 |     it('Delete (7A) keeps Back and Close on the header row with its title below', () => {
+      857 |       sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
+    > 858 |       const header = screen.getByTestId('account-header');
+          |                             ^
+      859 |       expect(within(header).getByRole('button', { name: 'Back' })).toBeOnTheScreen();
+      860 |       expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      861 |       expect(within(header).queryByText('Delete your account?')).toBeNull();
+
+      at Object.getByTestId (src/components/account/__tests__/AccountModal.test.tsx:858:29)
+
+  console.error
+    An update to StackView inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at Object.enqueueSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17949:13)
+      at StackView.process.env.NODE_ENV.Component.setState (../../../node_modules/react/cjs/react.development.js:730:20)
+      at setState (../../../node_modules/@react-navigation/stack/src/views/Stack/StackView.tsx:384:12)
+      at onOpenRoute (../../../node_modules/@react-navigation/stack/src/views/Stack/CardContainer.tsx:114:5)
+      at onOpen (../../../node_modules/@react-navigation/stack/src/views/Stack/Card.tsx:251:11)
+      at onFinish (../../../node_modules/@react-navigation/stack/src/views/Stack/Card.tsx:281:13)
+      at callback (../../../node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:274:21)
+      at SpringAnimation.callback [as __notifyAnimationEnd] (../../../node_modules/react-native/Libraries/Animated/animations/Animation.js:197:7)
+      at __notifyAnimationEnd (../../../node_modules/react-native/Libraries/Animated/animations/Animation.js:155:16)
+      at Timeout.endCallback [as _onTimeout] (../../../node_modules/@react-native/jest-preset/jest/mocks/NativeModules.js:97:24)
+
+  console.error
+    An update to StackView inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at Object.enqueueSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:17949:13)
+      at StackView.process.env.NODE_ENV.Component.setState (../../../node_modules/react/cjs/react.development.js:730:20)
+      at setState (../../../node_modules/@react-navigation/stack/src/views/Stack/StackView.tsx:384:12)
+      at onOpenRoute (../../../node_modules/@react-navigation/stack/src/views/Stack/CardContainer.tsx:114:5)
+      at onOpen (../../../node_modules/@react-navigation/stack/src/views/Stack/Card.tsx:251:11)
+      at onFinish (../../../node_modules/@react-navigation/stack/src/views/Stack/Card.tsx:281:13)
+      at callback (../../../node_modules/react-native/Libraries/Animated/nodes/AnimatedValue.js:274:21)
+      at SpringAnimation.callback [as __notifyAnimationEnd] (../../../node_modules/react-native/Libraries/Animated/animations/Animation.js:197:7)
+      at __notifyAnimationEnd (../../../node_modules/react-native/Libraries/Animated/animations/Animation.js:155:16)
+      at Timeout.endCallback [as _onTimeout] (../../../node_modules/@react-native/jest-preset/jest/mocks/NativeModules.js:97:24)
+
+FAIL src/screens/__tests__/homeAccountMachine.test.js
+  ● Home account modal › opens Set new password from a recovery link
+
+    Unable to find an element with text: Choose a new password
+
+    [36m<View>[39m
+      [36m<View>[39m
+        [36m<View>[39m
+          [36m<View[39m
+            [33mpointerEvents[39m=[32m"box-none"[39m
+          [36m/>[39m
+          [36m<RNSScreenContainer>[39m
+            [36m<RNSScreen[39m
+              [33mpointerEvents[39m=[32m"box-none"[39m
+            [36m>[39m
+              [36m<View[39m
+                [33maria-hidden[39m=[32m{false}[39m
+                [33mpointerEvents[39m=[32m"box-none"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View[39m
+                  [33mpointerEvents[39m=[32m"box-none"[39m
+                [36m>[39m
+                  [36m<View>[39m
+                    [36m<View[39m
+                      [33mpointerEvents[39m=[32m"auto"[39m
+                    [36m>[39m
+                      [36m<View[39m
+                        [33mpointerEvents[39m=[32m"box-none"[39m
+                      [36m>[39m
+                        [36m<View>[39m
+                          [36m<View>[39m
+                            [36m<View>[39m
+                              [36m<ViewManagerAdapter_ExpoLinearGradient[39m
+                                [33mtestID[39m=[32m"home-top-bar"[39m
+                              [36m>[39m
+                                [36m<View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"About menu"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"home-pelican"[39m
+                                    [36m>[39m
+                                      [36m<Image[39m
+                                        [33mpointerEvents[39m=[32m"none"[39m
+                                        [33mtestID[39m=[32m"home-pelican-image"[39m
+                                      [36m/>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<Text>[39m
+                                        [0mLouisiana French[0m
+                                      [36m</Text>[39m
+                                      [36m<Text[39m
+                                        [33mtestID[39m=[32m"home-stats"[39m
+                                      [36m>[39m
+                                        [0mWelcome! Let's learn new words.[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View[39m
+                                    [33maccessibilityLabel[39m=[32m"Louisiana French flag"[39m
+                                    [33maccessibilityRole[39m=[32m"button"[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"home-language-flag"[39m
+                                  [36m>[39m
+                                    [36m<Image[39m
+                                      [33mtestID[39m=[32m"home-language-flag-image"[39m
+                                    [36m/>[39m
+                                  [36m</View>[39m
+                                [36m</View>[39m
+                                [36m<View>[39m
+                                  [36m<View[39m
+                                    [33maccessibilityLabel[39m=[32m"Review"[39m
+                                    [33maccessibilityRole[39m=[32m"button"[39m
+                                    [33maccessibilityState[39m=[32m{
+                                      {
+                                        "disabled": true,
+                                      }
+                                    }[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"home-review-control"[39m
+                                  [36m>[39m
+                                    [36m<View[39m
+                                      [33mtestID[39m=[32m"home-review-circle"[39m
+                                    [36m>[39m
+                                      [36m<Text[39m
+                                        [33maccessibilityLabel[39m=[32m"refresh-cw"[39m
+                                        [33mtestID[39m=[32m"home-review-icon"[39m
+                                      [36m>[39m
+                                        [0mrefresh-cw[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                    [36m<Text>[39m
+                                      [0mReview[0m
+                                    [36m</Text>[39m
+                                  [36m</View>[39m
+                                  [36m<View[39m
+                                    [33maccessibilityLabel[39m=[32m"Dictionary"[39m
+                                    [33maccessibilityRole[39m=[32m"button"[39m
+                                    [33maccessibilityState[39m=[32m{
+                                      {
+                                        "disabled": false,
+                                      }
+                                    }[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"home-dictionary-control"[39m
+                                  [36m>[39m
+                                    [36m<View[39m
+                                      [33mtestID[39m=[32m"home-dictionary-circle"[39m
+                                    [36m>[39m
+                                      [36m<Text[39m
+                                        [33maccessibilityLabel[39m=[32m"book-open"[39m
+                                        [33mtestID[39m=[32m"home-dictionary-icon"[39m
+                                      [36m>[39m
+                                        [0mbook-open[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                    [36m<Text>[39m
+                                      [0mDictionary[0m
+                                    [36m</Text>[39m
+                                  [36m</View>[39m
+                                  [36m<View[39m
+                                    [33maccessibilityLabel[39m=[32m"Hub"[39m
+                                    [33maccessibilityRole[39m=[32m"button"[39m
+                                    [33maccessibilityState[39m=[32m{
+                                      {
+                                        "disabled": false,
+                                      }
+                                    }[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"home-hub-control"[39m
+                                  [36m>[39m
+                                    [36m<View[39m
+                                      [33mtestID[39m=[32m"home-hub-circle"[39m
+                                    [36m>[39m
+                                      [36m<Text[39m
+                                        [33maccessibilityLabel[39m=[32m"layers"[39m
+                                        [33mtestID[39m=[32m"home-hub-icon"[39m
+                                      [36m>[39m
+                                        [0mlayers[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                    [36m<Text>[39m
+                                      [0mHub[0m
+                                    [36m</Text>[39m
+                                  [36m</View>[39m
+                                  [36m<View[39m
+                                    [33maccessibilityLabel[39m=[32m"Mistakes, none pending"[39m
+                                    [33maccessibilityRole[39m=[32m"button"[39m
+                                    [33maccessibilityState[39m=[32m{
+                                      {
+                                        "disabled": true,
+                                      }
+                                    }[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"home-mistakes-control"[39m
+                                  [36m>[39m
+                                    [36m<View[39m
+                                      [33mtestID[39m=[32m"home-mistakes-circle"[39m
+                                    [36m>[39m
+                                      [36m<Text[39m
+                                        [33maccessibilityLabel[39m=[32m"alert-triangle"[39m
+                                        [33mtestID[39m=[32m"home-mistakes-icon"[39m
+                                      [36m>[39m
+                                        [0malert-triangle[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                    [36m<Text>[39m
+                                      [0mMistakes[0m
+                                    [36m</Text>[39m
+                                  [36m</View>[39m
+                                [36m</View>[39m
+                              [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                              [36m<RCTScrollView[39m
+                                [33mtestID[39m=[32m"home-scroll"[39m
+                              [36m>[39m
+                                [36m<View>[39m
+                                  [36m<View[39m
+                                    [33mtestID[39m=[32m"home-plan"[39m
+                                  [36m>[39m
+                                    [36m<View>[39m
+                                      [36m<Text[39m
+                                        [33mtestID[39m=[32m"home-plan-title"[39m
+                                      [36m>[39m
+                                        [0mToday's plan[0m
+                                      [36m</Text>[39m
+                                      [36m<Text[39m
+                                        [33mtestID[39m=[32m"home-plan-status"[39m
+                                      [36m>[39m
+                                        [0mDay 1[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Day 1"[39m
+                                      [33mtestID[39m=[32m"home-plan-stepper"[39m
+                                    [36m>[39m
+                                      [36m<View[39m
+                                        [33mtestID[39m=[32m"home-plan-step-lesson-1"[39m
+                                      [36m>[39m
+                                        [36m<View[39m
+                                          [33mtestID[39m=[32m"home-plan-circle-lesson-1"[39m
+                                        [36m>[39m
+                                          [36m<Text>[39m
+                                            [0m1[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<Text>[39m
+                                          [0mLesson[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                      [36m<View[39m
+                                        [33mtestID[39m=[32m"home-plan-connector-0"[39m
+                                      [36m/>[39m
+                                      [36m<View[39m
+                                        [33mtestID[39m=[32m"home-plan-step-lesson-2"[39m
+                                      [36m>[39m
+                                        [36m<View[39m
+                                          [33mtestID[39m=[32m"home-plan-circle-lesson-2"[39m
+                                        [36m>[39m
+                                          [36m<Text>[39m
+                                            [0m2[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<Text>[39m
+                                          [0mLesson[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                      [36m<View[39m
+                                        [33mtestID[39m=[32m"home-plan-connector-1"[39m
+                                      [36m/>[39m
+                                      [36m<View[39m
+                                        [33maccessibilityState[39m=[32m{
+                                          {
+                                            "disabled": true,
+                                          }
+                                        }[39m
+                                        [33mtestID[39m=[32m"home-plan-step-review"[39m
+                                      [36m>[39m
+                                        [36m<View[39m
+                                          [33mtestID[39m=[32m"home-plan-circle-review"[39m
+                                        [36m>[39m
+                                          [36m<Text>[39m
+                                            [0m–[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<Text>[39m
+                                          [0mNo review[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                    [36m</View>[39m
+                                    [36m<Text[39m
+                                      [33mtestID[39m=[32m"home-plan-helper"[39m
+                                    [36m>[39m
+                                      [0mReviews unlock once you've learned new words.[0m
+                                    [36m</Text>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Start your new lesson"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"home-plan-cta"[39m
+                                    [36m>[39m
+                                      [36m<Text>[39m
+                                        [0mStart your new lesson[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<Text[39m
+                                      [33maccessibilityLabel[39m=[32m"arrow-right"[39m
+                                      [33mtestID[39m=[32m"home-current-unit-arrow"[39m
+                                    [36m>[39m
+                                      [0marrow-right[0m
+                                    [36m</Text>[39m
+                                    [36m<Text>[39m
+                                      [0mSTART HERE[0m
+                                    [36m</Text>[39m
+                                  [36m</View>[39m
+                                  [36m<View[39m
+                                    [33mtestID[39m=[32m"home-current-unit"[39m
+                                  [36m>[39m
+                                    [36m<ViewManagerAdapter_ExpoLinearGradient[39m
+                                      [33mtestID[39m=[32m"home-current-unit-header"[39m
+                                    [36m>[39m
+                                      [36m<View>[39m
+                                        [36m<Text>[39m
+                                          [0mUnit 1[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                      [36m<View>[39m
+                                        [36m<Text>[39m
+                                          [0mGreetings & Politeness[0m
+                                        [36m</Text>[39m
+                                        [36m<Text>[39m
+                                          [0m0[0m
+                                          [0m / [0m
+                                          [0m28[0m
+                                          [0m words ·[0m
+                                          [0m [0m
+                                          [0m0[0m
+                                          [0m / [0m
+                                          [0m7[0m
+                                          [0m lessons[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                    [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m<View>[39m
+                                      [36m<View[39m
+                                        [33mtestID[39m=[32m"home-current-unit-progress"[39m
+                                      [36m/>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View>[39m
+                                        [36m<Text>[39m
+                                          [0mPart 1 — Hello!, How’s it going?, Is it going okay?[0m
+                                        [36m</Text>[39m
+                                        [36m<Text>[39m
+                                          [0mNew lesson · 5 words[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                      [36m<View[39m
+                                        [33maccessibilityLabel[39m=[32m"Start Part 1 — Hello!, How’s it going?, Is it going okay?"[39m
+                                        [33maccessibilityRole[39m=[32m"button"[39m
+                                        [33maccessible[39m=[32m{true}[39m
+                                        [33mtestID[39m=[32m"home-current-unit-continue"[39m
+                                      [36m>[39m
+                                        [36m<Text>[39m
+                                          [0mStart[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View[39m
+                                    [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                                    [33maccessibilityRole[39m=[32m"button"[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"home-tboy"[39m
+                                  [36m>[39m
+                                    [36m<Image />[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle Greetings & Politeness"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u01"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 1[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mGreetings & Politeness[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m28[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m7[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle Names & Introductions"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u02"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 2[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mNames & Introductions[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m27[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m7[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle To Be & Adjectives"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u03"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 3[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mTo Be & Adjectives[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m31[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m8[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle To Have & Expressions"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u04"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 4[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mTo Have & Expressions[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m27[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m7[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle ER verbs & Preferences"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u05"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 5[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mER verbs & Preferences[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m35[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m8[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle Pronoun “They” & To Be Able To"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u06"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 6[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mPronoun “They” & To Be Able To[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m34[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m10[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Toggle To Do/Make & Expressions"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessibilityState[39m=[32m{
+                                        {
+                                          "expanded": false,
+                                        }
+                                      }[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                      [33mtestID[39m=[32m"unit-toggle-u07"[39m
+                                    [36m>[39m
+                                      [36m<ViewManagerAdapter_ExpoLinearGradient>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mUnit 7[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0mTo Do/Make & Expressions[0m
+                                          [36m</Text>[39m
+                                          [36m<Text>[39m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m30[0m
+                                            [0m words mastered ·[0m
+                                            [0m [0m
+                                            [0m0[0m
+                                            [0m / [0m
+                                            [0m7[0m
+                                            [0m lessons done[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                        [36m<View>[39m
+                                          [36m<Text>[39m
+                                            [0m+[0m
+                                          [36m</Text>[39m
+                                        [36m</View>[39m
+                                      [36m</ViewManagerAdapter_ExpoLinearGradient>[39m
+                                    [36m</View>[39m
+                                    [36m<View>[39m
+                                      [36m<View />[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<Image />[39m
+                                  [36m<View>[39m
+                                    [36m<View[39m
+                                      [33maccessibilityLabel[39m=[32m"Report a bug"[39m
+                                      [33maccessibilityRole[39m=[32m"button"[39m
+                                      [33maccessible[39m=[32m{true}[39m
+                                    [36m>[39m
+                                      [36m<Text>[39m
+                                        [0mReport a bug[0m
+                                      [36m</Text>[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                  [36m<View />[39m
+                                [36m</View>[39m
+                              [36m</RCTScrollView>[39m
+                              [36m<Text[39m
+                                [33mtestID[39m=[32m"home-identity"[39m
+                              [36m>[39m
+                                [0mguest[0m
+                              [36m</Text>[39m
+                              [36m<Modal>[39m
+                                [36m<View[39m
+                                  [33maccessible[39m=[32m{true}[39m
+                                  [33mtestID[39m=[32m"account-backdrop"[39m
+                                [36m>[39m
+                                  [36m<View[39m
+                                    [33maccessible[39m=[32m{true}[39m
+                                    [33mtestID[39m=[32m"account-modal"[39m
+                                  [36m>[39m
+                                    [36m<View>[39m
+                                      [36m<Text>[39m
+                                        [0mSet a new password[0m
+                                      [36m</Text>[39m
+                                      [36m<View>[39m
+                                        [36m<Text[39m
+                                          [33maccessible[39m=[32m{false}[39m
+                                        [36m>[39m
+                                          [0mNew password[0m
+                                        [36m</Text>[39m
+                                        [36m<View[39m
+                                          [33mtestID[39m=[32m"account-new-password-field"[39m
+                                        [36m>[39m
+                                          [36m<TextInput[39m
+                                            [33maccessibilityLabel[39m=[32m"New password"[39m
+                                            [33meditable[39m=[32m{true}[39m
+                                            [33mtestID[39m=[32m"account-new-password"[39m
+                                            [33mvalue[39m=[32m""[39m
+                                          [36m/>[39m
+                                        [36m</View>[39m
+                                      [36m</View>[39m
+                                      [36m<Text>[39m
+                                        [0mAt least 8 characters.[0m
+                                      [36m</Text>[39m
+                                      [36m<View[39m
+                                        [33maccessibilityRole[39m=[32m"button"[39m
+                                        [33maccessibilityState[39m=[32m{
+                                          {
+                                            "busy": false,
+                                            "disabled": false,
+                                          }
+                                        }[39m
+                                        [33maccessible[39m=[32m{true}[39m
+                                        [33mtestID[39m=[32m"account-submit"[39m
+                                      [36m>[39m
+                                        [36m<Text>[39m
+                                          [0mSave password[0m
+                                        [36m</Text>[39m
+                                      [36m</View>[39m
+                                    [36m</View>[39m
+                                  [36m</View>[39m
+                                [36m</View>[39m
+                              [36m</Modal>[39m
+                            [36m</View>[39m
+                          [36m</View>[39m
+                        [36m</View>[39m
+                      [36m</View>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</RNSScreen>[39m
+          [36m</RNSScreenContainer>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</View>[39m
+
+      81 |   it('opens Set new password from a recovery link', async () => {
+      82 |     await homeWithLink({ type: 'recoveryLinkOpened' });
+    > 83 |     expect(await screen.findByText('Choose a new password')).toBeOnTheScreen();
+         |                         ^
+      84 |   });
+      85 |
+      86 |   it('shows a link failure instead of ignoring it', async () => {
+
+      at Object.findByText (src/screens/__tests__/homeAccountMachine.test.js:83:25)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       26 failed, 59 passed, 85 total
+Snapshots:   0 total
+Time:        2.763 s, estimated 8 s
+Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx|src/screens/__tests__/homeAccountMachine.test.js.

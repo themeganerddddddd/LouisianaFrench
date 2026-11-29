@@ -53,6 +53,9 @@ function sheet(view: AccountView, accent = accentFor('cajun'), onClose = () => {
   );
 }
 
+// Light tints of the accent over white: 8% for the fill, 30% for the callout border.
+const TINTS = { cajun: { hex: '#2771CB', fill: '#EEF4FB', border: '#BED4EF' }, kreole: { hex: '#08834C', fill: '#EBF5F1', border: '#B5DAC9' } };
+
 const idle: AccountView = { kind: 'signIn', email: '', password: '', submit: { status: 'editing' } };
 const oauth: AccountView = {
   kind: 'signIn',
@@ -594,7 +597,7 @@ describe('create account view', () => {
     expect(screen.queryByTestId('account-close')).toBeNull();
     screen.UNSAFE_getByType(Modal).props.onRequestClose();
     expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByText('Set a new password')).toBeOnTheScreen();
+    expect(screen.getByText('Choose a new password')).toBeOnTheScreen();
   });
 
   it('saves a new password, shows Password saved, and Continue opens the identity then closes', async () => {
@@ -719,9 +722,6 @@ describe('delete account', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
   });
 
-  // Light tints of the accent over white: 8% for the fill, 30% for the callout border.
-  const TINTS = { cajun: { hex: '#2771CB', fill: '#EEF4FB', border: '#BED4EF' }, kreole: { hex: '#08834C', fill: '#EBF5F1', border: '#B5DAC9' } };
-
   it.each(['cajun', 'kreole'] as const)('paints Back and the callout with the %s accent', (language) => {
     const { hex, fill, border } = TINTS[language];
     sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
@@ -790,7 +790,7 @@ describe('delete account', () => {
     const { hex, fill } = TINTS[language];
     sheet({ kind: 'accountDeleted' }, accentFor(language));
     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
-    const bubble = screen.getByTestId('account-deleted-bubble');
+    const bubble = screen.getByTestId('account-bubble');
     expect(bubble).toHaveTextContent('Your account is gone. Your lessons are still here.');
     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(hex);
     expect(StyleSheet.flatten(bubble.props.style).backgroundColor).toBe(fill);
@@ -805,5 +805,60 @@ describe('delete account', () => {
     fireEvent.changeText(screen.getByTestId('account-delete-input'), 'DELETE');
     fireEvent.press(screen.getByTestId('account-delete-confirm'));
     expect(await screen.findByText('Could not delete the account. Try again.')).toBeOnTheScreen();
+  });
+});
+
+describe('account header and T-Boy, as on the boards', () => {
+  const elise: Identity = { ...learner, username: 'Elise' };
+  const headed: [string, AccountView, string, string][] = [
+    ['Sign in (1A)', idle, 'Sign in', 'Sign in with Google or your email. I only keep what the app needs.'],
+    ['Create (3A)', { kind: 'create', username: '', email: '', password: '', submit: { status: 'editing' } }, 'Create an account', "A username, an email, and a password. That's the account."],
+    ['Forgot (4A)', { kind: 'forgot', email: '', submit: { status: 'editing' } }, 'Reset your password', 'I can email a one-time link. It opens this app so you can choose a new password.'],
+    ['Username first run (13C)', username(), 'Choose a username', 'Pick a username so people know you on the board. You can skip and set it later.'],
+    ['Change username (17A)', username({ mode: 'change', identity: elise, draft: 'Elise' }), 'Change username', 'This is how other learners will see you.'],
+    ['Set new password (5A)', replacing, 'Choose a new password', 'Choose a new password. Home stays closed until it is saved.']
+  ];
+  const untitled: [string, AccountView, string][] = [
+    ['Check your inbox (4B)', inbox, 'Check that inbox. I give the same reply for every address.'],
+    ['Confirm your email (10A)', { kind: 'inbox', reason: 'confirmSignUp' }, 'Almost there! Tap the link to finish.'],
+    ['Password saved (5B)', { kind: 'passwordSaved', identity: learner }, "You're in. That link is finished."]
+  ];
+
+  function expectBubble(text: string, language: 'cajun' | 'kreole') {
+    expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+    const bubble = screen.getByTestId('account-bubble');
+    expect(bubble).toHaveTextContent(text);
+    expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(TINTS[language].hex);
+    expect(StyleSheet.flatten(bubble.props.style).backgroundColor).toBe(TINTS[language].fill);
+  }
+
+  describe.each(['cajun', 'kreole'] as const)('in the %s accent', (language) => {
+    it.each(headed)('%s puts its title on the Close row and T-Boy says the board line', (_board, view, title, said) => {
+      sheet(view, accentFor(language));
+      const header = screen.getByTestId('account-header');
+      expect(within(header).getByRole('header')).toHaveTextContent(title, { exact: true });
+      if (view.kind !== 'setNewPassword') expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      expectBubble(said, language);
+    });
+
+    it.each(untitled)('%s has T-Boy saying the board line', (_board, view, said) => {
+      sheet(view, accentFor(language));
+      expectBubble(said, language);
+    });
+
+    it('Signed in (16C) puts the ACCOUNT eyebrow on the Close row', () => {
+      sheet({ kind: 'signedIn', identity: elise, signingOut: false }, accentFor(language));
+      const header = screen.getByTestId('account-header');
+      expect(within(header).getByRole('header')).toHaveTextContent('ACCOUNT', { exact: true });
+      expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+    });
+
+    it('Delete (7A) keeps Back and Close on the header row with its title below', () => {
+      sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
+      const header = screen.getByTestId('account-header');
+      expect(within(header).getByRole('button', { name: 'Back' })).toBeOnTheScreen();
+      expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
+      expect(within(header).queryByText('Delete your account?')).toBeNull();
+    });
   });
 });
