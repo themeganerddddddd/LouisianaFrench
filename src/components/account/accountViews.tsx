@@ -112,7 +112,7 @@ const DELETE = { // TBD-copy
   keep: 'Keep my account',
   network: 'The network failed. Try again.',
   unknown: 'Could not delete the account. Try again.',
-  gone: 'Your account is gone. Your lessons are still here.',
+  gone: 'Your account is gone.\nYour lessons are still here.',
   doneTitle: 'Account deleted',
   done: "You're learning as a guest now.",
   back: 'Back to lessons'
