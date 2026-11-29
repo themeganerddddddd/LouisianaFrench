@@ -1,7 +1,7 @@
-import { Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { canDismiss, type AccountEvent, type AccountView } from '../../account/accountMachine';
-import { AccountDeletedView, CreateView, DeleteAccountView, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameView } from './accountViews';
+import { AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameView } from './accountViews';
 
 type Props = {
   visible: boolean;
@@ -24,15 +24,20 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
       <Pressable style={styles.scrim} onPress={close} testID="account-backdrop">
         <Pressable onPress={() => {}} testID="account-modal" style={styles.card}>
           {dismiss ? (
-            <Pressable
-              accessibilityLabel="Close"
-              accessibilityRole="button"
-              onPress={close}
-              style={styles.close}
-              testID="account-close"
-            >
-              <Text style={[styles.closeLabel, { color: accentColor }]}>Close</Text>
-            </Pressable>
+            <View style={styles.header}>
+              {view.kind === 'deleteAccount' ? (
+                <DeleteBackLink onPress={() => dispatch({ type: 'deleteCancelled' })} accentColor={accentColor} />
+              ) : null}
+              <Pressable
+                accessibilityLabel="Close"
+                accessibilityRole="button"
+                onPress={close}
+                style={styles.close}
+                testID="account-close"
+              >
+                <Text style={[styles.closeLabel, { color: accentColor }]}>Close</Text>
+              </Pressable>
+            </View>
           ) : null}
           {view.kind === 'signIn' ? (
             <SignInView view={view} dispatch={dispatch} accentColor={accentColor} />
@@ -94,6 +99,7 @@ const styles = StyleSheet.create({
     padding: 16,
     width: '100%'
   },
-  close: { alignSelf: 'flex-end', justifyContent: 'center', minHeight: 44, minWidth: 44 },
+  header: { alignItems: 'center', flexDirection: 'row' },
+  close: { justifyContent: 'center', marginLeft: 'auto', minHeight: 44, minWidth: 44 },
   closeLabel: { fontSize: 15, fontWeight: '700' }
 });

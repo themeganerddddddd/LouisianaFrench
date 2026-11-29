@@ -70,10 +70,15 @@ function ignoreLinkPress() {
   return false;
 }
 
+/**
+ * @param {{ heading?: string; body: string; accentColor: string; fill?: string; layout?: 'column' | 'row';
+ *   tailPosition?: 'bottom' | 'left'; testID?: string; headingTestID?: string; bodyTestID?: string }} props
+ */
 export default function TBoySpeechBubble({
   heading,
   body,
   accentColor,
+  fill = '#F8FBFF',
   layout = 'column',
   tailPosition = 'bottom',
   testID = 'tboy-speech-bubble',
@@ -87,7 +92,7 @@ export default function TBoySpeechBubble({
         layout === 'row'
           ? styles.rowBubble
           : styles.columnBubble,
-        { borderColor: accentColor }
+        { backgroundColor: fill, borderColor: accentColor }
       ]}
       testID={testID}
     >
@@ -98,7 +103,7 @@ export default function TBoySpeechBubble({
             ? styles.leftTail
             : styles.bottomTail,
           {
-            backgroundColor: '#F8FBFF',
+            backgroundColor: fill,
             borderColor: accentColor
           }
         ]}
@@ -134,7 +139,6 @@ export default function TBoySpeechBubble({
 
 const styles = StyleSheet.create({
   bubble: {
-    backgroundColor: '#F8FBFF',
     borderWidth: 1,
     borderRadius: 20,
     paddingHorizontal: 16,

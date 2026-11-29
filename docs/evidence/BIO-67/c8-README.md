@@ -9,17 +9,21 @@ Uncommitted harness, all reverted before commit:
 
 Click path: About menu (pelican) → Account, Ada → Delete account → type `DELETE` → Delete account → wait → Back to lessons → About menu now shows "Sign in or create one".
 
-Shots (`-lf` Louisiana French blue, `-kv` Kouri-Vini green):
+Shots match Cyprien's boards 7A, 7B, 8A and 8B on this ticket (Nov 28 board-parity pass). `-lf` is Louisiana French (blue), `-kv` is Kouri-Vini (green). Board 8A is Account deleted in Louisiana French and board 8B is the same view in Kouri-Vini, so the files are named after their board:
 
-- `c8-<lf|kv>-7A-empty`: Confirm, Delete disabled.
+- `c8-<lf|kv>-7A-empty`: Confirm with Back and Close, the signed-in email, the two bullets and the tinted callout. Delete is disabled.
 - `c8-<lf|kv>-7A-armed`: `DELETE` typed, Delete enabled.
-- `c8-<lf|kv>-7B`: Deleting, spinner and "Deleting account…", input, Keep my account and Close locked.
-- `c8-<lf|kv>-8A`: Account deleted, "You're learning as a guest now."
-- `c8-<lf|kv>-8B-home-guest`: after Back to lessons, the modal is closed and Home is shown as a guest.
+- `c8-<lf|kv>-7B`: Deleting, with a spinner and "Deleting account…". Back and Close are gone, and the input and Keep my account are locked.
+- `c8-lf-8A`, `c8-kv-8B`: Account deleted, with T-Boy saying "Your account is gone. Your lessons are still here." and centered text.
+- `c8-<lf|kv>-home-guest`: after Back to lessons, the About menu on Home shows "Sign in or create one" (guest). This replaces the old `c8-<lf|kv>-8B-home-guest` files, which were mislabeled: board 8B is not Home.
+
+Also checked on the device: Back on Confirm returns to Signed in (Louisiana French run).
+
+Copy deviation from the board, approved by Logan: bullet 1 says "Your sign-in and username", not "display name". Since C12 there is no display name.
 
 ## Regression
 
-Real Home, fresh install, flag false, no stub: Home (`c8-reg-01`), a lesson (`02`), Review and Mistakes (`03`, `04`: both are disabled on a fresh install, so tapping stayed on Home), Speech Hub (`05`). No error lines in Metro logs. BACK from Home leaves Expo Go; that is the platform. Daily Review and Mistake Review screens were not opened (nothing due).
+Real Home, fresh install, flag false, no stub, after the board-parity change: Home (`c8-reg-01`), a lesson answered correctly (`02`), the Unit 6 lesson preface (`03`, the other T-Boy bubble, whose look must not change; it keeps its default fill), and the Speech Hub, left with Home (`04`). No error lines in Metro logs. Review, Mistakes, Daily Review and Mistake Review were not opened in this run.
 
 ## Dev row-count check
 

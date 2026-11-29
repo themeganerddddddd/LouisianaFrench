@@ -1,0 +1,615 @@
+# Red run before the board-parity fix (base fd66558)
+# npx jest src/components/account/__tests__/AccountModal.test.tsx -t "delete account" --verbose --no-color
+  console.error
+    An update to Deleting inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      16 |     const effect = effectFor(current, next)
+      17 |     viewRef.current = next
+    > 18 |     setView(next)
+         |     ^
+      19 |     if (effect) void runAccountEffect(effect, connector, (settled) => dispatchRef.current(settled))
+      20 |   }, [connector])
+      21 |   dispatchRef.current = dispatch
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at dispatchSetStateInternal (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6483:13)
+      at dispatchSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6440:7)
+      at Object.setView (src/account/useAccountMachine.ts:18:5)
+      at current (src/account/useAccountMachine.ts:19:83)
+      at dispatch (src/account/runAccountEffects.ts:34:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx
+  ● delete account › explains what goes for the signed-in email and what stays, with no password field, and Keep my account goes back
+
+    Unable to find an element with text: This permanently deletes your account for ada@example.com:
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"Close"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"account-close"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mClose[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mThis deletes your login: your email and username.[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour lessons and progress stay on this phone.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      695 |     render(<Deleting account={withDelete(async () => ({ ok: true }))} />);
+      696 |     openConfirm();
+    > 697 |     expect(screen.getByText('This permanently deletes your account for ada@example.com:')).toBeOnTheScreen();
+          |                   ^
+      698 |     expect(screen.getByText('Your sign-in and username')).toBeOnTheScreen();
+      699 |     expect(screen.getByText('Anything saved to your account')).toBeOnTheScreen();
+      700 |     expect(screen.getByText('Lessons and progress on this phone stay here. You can keep learning as a guest.')).toBeOnTheScreen();
+
+      at Object.getByText (src/components/account/__tests__/AccountModal.test.tsx:697:19)
+
+  ● delete account › shows the email of the signed-in identity, not a fixed one
+
+    Unable to find an element with text: This permanently deletes your account for boudreaux@example.org:
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"Close"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"account-close"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mClose[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mThis deletes your login: your email and username.[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour lessons and progress stay on this phone.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      708 |     render(<Deleting account={withDelete(async () => ({ ok: true }))} identity={{ ...googleLearner, email: 'boudreaux@example.org' }} />);
+      709 |     openConfirm();
+    > 710 |     expect(screen.getByText('This permanently deletes your account for boudreaux@example.org:')).toBeOnTheScreen();
+          |                   ^
+      711 |   });
+      712 |
+      713 |   it('shows Back next to Close on Confirm, and Back returns to Signed in', () => {
+
+      at Object.getByText (src/components/account/__tests__/AccountModal.test.tsx:710:19)
+
+  ● delete account › shows Back next to Close on Confirm, and Back returns to Signed in
+
+    Unable to find an element with role: button, name: Back
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"Close"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"account-close"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mClose[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mThis deletes your login: your email and username.[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour lessons and progress stay on this phone.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      715 |     openConfirm();
+      716 |     expect(screen.getByTestId('account-close')).toBeOnTheScreen();
+    > 717 |     fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+          |                            ^
+      718 |     expect(screen.getByTestId('account-sign-out')).toBeOnTheScreen();
+      719 |     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+      720 |   });
+
+      at Object.getByRole (src/components/account/__tests__/AccountModal.test.tsx:717:28)
+
+  ● delete account › paints Back and the callout with the cajun accent
+
+    Unable to find an element with text: Back
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"Close"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"account-close"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mClose[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mThis deletes your login: your email and username.[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour lessons and progress stay on this phone.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      726 |     const { hex, fill, border } = TINTS[language];
+      727 |     sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
+    > 728 |     expect(StyleSheet.flatten(screen.getByText('Back').props.style).color).toBe(hex);
+          |                                      ^
+      729 |     const callout = StyleSheet.flatten(screen.getByTestId('account-delete-callout').props.style);
+      730 |     expect(callout.borderColor).toBe(border);
+      731 |     expect(callout.backgroundColor).toBe(fill);
+
+      at getByText (src/components/account/__tests__/AccountModal.test.tsx:728:38)
+
+  ● delete account › paints Back and the callout with the kreole accent
+
+    Unable to find an element with text: Back
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33maccessibilityLabel[39m=[32m"Close"[39m
+            [33maccessibilityRole[39m=[32m"button"[39m
+            [33maccessible[39m=[32m{true}[39m
+            [33mtestID[39m=[32m"account-close"[39m
+          [36m>[39m
+            [36m<Text>[39m
+              [0mClose[0m
+            [36m</Text>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mDelete your account?[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mThis deletes your login: your email and username.[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYour lessons and progress stay on this phone.[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mType DELETE to confirm[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-delete-input-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Type DELETE to confirm"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-delete-input"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": true,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-confirm"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete-keep"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mKeep my account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      726 |     const { hex, fill, border } = TINTS[language];
+      727 |     sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
+    > 728 |     expect(StyleSheet.flatten(screen.getByText('Back').props.style).color).toBe(hex);
+          |                                      ^
+      729 |     const callout = StyleSheet.flatten(screen.getByTestId('account-delete-callout').props.style);
+      730 |     expect(callout.borderColor).toBe(border);
+      731 |     expect(callout.backgroundColor).toBe(fill);
+
+      at getByText (src/components/account/__tests__/AccountModal.test.tsx:728:38)
+
+  ● delete account › shows T-Boy saying the account is gone, centered, in the cajun accent
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mAccount deleted[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYou're learning as a guest now.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-deleted-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mBack to lessons[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      790 |     const { hex, fill } = TINTS[language];
+      791 |     sheet({ kind: 'accountDeleted' }, accentFor(language));
+    > 792 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      793 |     const bubble = screen.getByTestId('account-deleted-bubble');
+      794 |     expect(bubble).toHaveTextContent('Your account is gone. Your lessons are still here.');
+      795 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:792:19)
+
+  ● delete account › shows T-Boy saying the account is gone, centered, in the kreole accent
+
+    Unable to find an element with accessibility label: T-Boy
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mAccount deleted[0m
+            [36m</Text>[39m
+            [36m<Text>[39m
+              [0mYou're learning as a guest now.[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-deleted-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mBack to lessons[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      790 |     const { hex, fill } = TINTS[language];
+      791 |     sheet({ kind: 'accountDeleted' }, accentFor(language));
+    > 792 |     expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+          |                   ^
+      793 |     const bubble = screen.getByTestId('account-deleted-bubble');
+      794 |     expect(bubble).toHaveTextContent('Your account is gone. Your lessons are still here.');
+      795 |     expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(hex);
+
+      at getByLabelText (src/components/account/__tests__/AccountModal.test.tsx:792:19)
+
+Test Suites: 1 failed, 1 total
+Tests:       7 failed, 40 skipped, 8 passed, 55 total
+Snapshots:   0 total
+Time:        1.099 s, estimated 3 s
+Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx with tests matching "delete account".

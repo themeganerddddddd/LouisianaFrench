@@ -667,6 +667,7 @@ describe('create account view', () => {
     expect(screen.getByRole('button', { name: 'Sign out' }).props.accessibilityState).toEqual({ disabled: true, busy: true });
     expect(screen.getByTestId('account-sign-out-spinner')).toBeOnTheScreen();
     expect(screen.queryByTestId('account-close')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     await act(async () => { release(); });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeOnTheScreen());
     expect(await AsyncStorage.getItem('learner-progress')).toBe('{"xp":42}');
@@ -690,14 +691,44 @@ describe('delete account', () => {
     fireEvent.press(screen.getByTestId('account-delete'));
   }
 
-  it('explains what goes and what stays, with no password field, and Keep my account goes back', () => {
+  it('explains what goes for the signed-in email and what stays, with no password field, and Keep my account goes back', () => {
     render(<Deleting account={withDelete(async () => ({ ok: true }))} />);
     openConfirm();
-    expect(screen.getByText(/your email and username/i)).toBeOnTheScreen();
-    expect(screen.getByText(/lessons and progress stay on this phone/i)).toBeOnTheScreen();
+    expect(screen.getByText('This permanently deletes your account for ada@example.com:')).toBeOnTheScreen();
+    expect(screen.getByText('Your sign-in and username')).toBeOnTheScreen();
+    expect(screen.getByText('Anything saved to your account')).toBeOnTheScreen();
+    expect(screen.getByText('Lessons and progress on this phone stay here. You can keep learning as a guest.')).toBeOnTheScreen();
+    expect(screen.queryByText(/display name/i)).toBeNull();
     expect(screen.queryByLabelText('Password')).toBeNull();
     fireEvent.press(screen.getByTestId('account-delete-keep'));
     expect(screen.getByTestId('account-sign-out')).toBeOnTheScreen();
+  });
+
+  it('shows the email of the signed-in identity, not a fixed one', () => {
+    render(<Deleting account={withDelete(async () => ({ ok: true }))} identity={{ ...googleLearner, email: 'boudreaux@example.org' }} />);
+    openConfirm();
+    expect(screen.getByText('This permanently deletes your account for boudreaux@example.org:')).toBeOnTheScreen();
+  });
+
+  it('shows Back next to Close on Confirm, and Back returns to Signed in', () => {
+    render(<Deleting account={withDelete(async () => ({ ok: true }))} />);
+    openConfirm();
+    expect(screen.getByTestId('account-close')).toBeOnTheScreen();
+    fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByTestId('account-sign-out')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+  });
+
+  // Light tints of the accent over white: 8% for the fill, 30% for the callout border.
+  const TINTS = { cajun: { hex: '#2771CB', fill: '#EEF4FB', border: '#BED4EF' }, kreole: { hex: '#08834C', fill: '#EBF5F1', border: '#B5DAC9' } };
+
+  it.each(['cajun', 'kreole'] as const)('paints Back and the callout with the %s accent', (language) => {
+    const { hex, fill, border } = TINTS[language];
+    sheet({ kind: 'deleteAccount', identity: learner, deletion: { phase: 'confirm', typed: '' } }, accentFor(language));
+    expect(StyleSheet.flatten(screen.getByText('Back').props.style).color).toBe(hex);
+    const callout = StyleSheet.flatten(screen.getByTestId('account-delete-callout').props.style);
+    expect(callout.borderColor).toBe(border);
+    expect(callout.backgroundColor).toBe(fill);
   });
 
   it.each([['delete', true], ['DELETE ', true], ['DELETE', false]])('arms Delete for %j only when exact (disabled=%s)', (typed, disabled) => {
@@ -725,6 +756,7 @@ describe('delete account', () => {
     expect(screen.getByTestId('account-delete-keep').props.accessibilityState.disabled).toBe(true);
     expect(screen.getByTestId('account-delete-input').props.editable).toBe(false);
     expect(screen.queryByTestId('account-close')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     await act(async () => { release(); });
   });
 
@@ -752,6 +784,19 @@ describe('delete account', () => {
     expect(screen.getByTestId('account-delete-input').props.value).toBe('');
     fireEvent.press(screen.getByTestId('account-delete-keep'));
     expect(screen.getByTestId('account-sign-out')).toBeOnTheScreen();
+  });
+
+  it.each(['cajun', 'kreole'] as const)('shows T-Boy saying the account is gone, centered, in the %s accent', (language) => {
+    const { hex, fill } = TINTS[language];
+    sheet({ kind: 'accountDeleted' }, accentFor(language));
+    expect(screen.getByLabelText('T-Boy')).toBeOnTheScreen();
+    const bubble = screen.getByTestId('account-deleted-bubble');
+    expect(bubble).toHaveTextContent('Your account is gone. Your lessons are still here.');
+    expect(StyleSheet.flatten(bubble.props.style).borderColor).toBe(hex);
+    expect(StyleSheet.flatten(bubble.props.style).backgroundColor).toBe(fill);
+    expect(StyleSheet.flatten(screen.getByText('Account deleted').props.style).textAlign).toBe('center');
+    expect(StyleSheet.flatten(screen.getByText("You're learning as a guest now.").props.style).textAlign).toBe('center');
+    expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Back to lessons' }).props.style).backgroundColor).toBe(hex);
   });
 
   it('shows an unknown failure in Confirm', async () => {
