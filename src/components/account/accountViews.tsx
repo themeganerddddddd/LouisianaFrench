@@ -13,6 +13,8 @@ const GOOGLE = { // TBD-copy
 };
 
 const SIGN_IN = { // TBD-copy
+  title: 'Sign in',
+  says: 'Sign in with Google or your email. I only keep what the app needs.',
   email: 'Email',
   password: 'Password',
   submit: 'Sign in',
@@ -25,6 +27,8 @@ const SIGN_IN = { // TBD-copy
 };
 
 const CREATE = { // TBD-copy
+  title: 'Create an account',
+  says: "A username, an email, and a password. That's the account.",
   username: 'Username',
   email: 'Email',
   password: 'Password',
@@ -38,6 +42,8 @@ const CREATE = { // TBD-copy
 };
 
 const FORGOT = { // TBD-copy
+  title: 'Reset your password',
+  says: 'I can email a one-time link. It opens this app so you can choose a new password.',
   email: 'Email',
   submit: 'Email me a link',
   back: 'Back to sign in',
@@ -47,14 +53,14 @@ const FORGOT = { // TBD-copy
 };
 
 const INBOX = { // TBD-copy
-  passwordReset: { title: 'Check your inbox', body: 'Check that inbox. I give the same reply for every address.' },
-  confirmSignUp: { title: 'Confirm your email', body: 'Open the link in your email to finish creating your account.' },
+  passwordReset: { title: 'Check your inbox', says: 'Check that inbox. I give the same reply for every address.' },
+  confirmSignUp: { title: 'Confirm your email', says: 'Almost there! Tap the link to finish.' },
   back: 'Sign in'
 };
 
 const USERNAME = { // TBD-copy
   title: 'Choose a username',
-  body: 'Pick a username so people know you on the board. You can skip and set it later.',
+  says: 'Pick a username so people know you on the board. You can skip and set it later.',
   label: 'Username',
   placeholder: 'your_username',
   helper: '3–20 characters. Start with a letter. Letters, numbers, and underscores.',
@@ -67,6 +73,7 @@ const USERNAME = { // TBD-copy
   save: 'Save username',
   change: {
     title: 'Change username',
+    says: 'This is how other learners will see you.',
     body: 'You can fix a typo for 24 hours after you first set your username. After that, you can change it once every 30 days.',
     skip: 'Cancel'
   },
@@ -74,7 +81,8 @@ const USERNAME = { // TBD-copy
 };
 
 const NEW_PASSWORD = { // TBD-copy
-  title: 'Set a new password',
+  title: 'Choose a new password',
+  says: 'Choose a new password. Home stays closed until it is saved.',
   label: 'New password',
   hint: 'At least 8 characters.',
   submit: 'Save password',
@@ -85,11 +93,12 @@ const NEW_PASSWORD = { // TBD-copy
 
 const SAVED = { // TBD-copy
   title: 'Password saved',
-  body: 'Your password is updated and you are signed in.',
+  says: "You're in. That link is finished.",
   next: 'Continue'
 };
 
 const SIGNED_IN = { // TBD-copy
+  eyebrow: 'ACCOUNT',
   guest: 'Learner',
   email: 'Signed in with Email',
   google: 'Signed in with Google',
@@ -136,6 +145,29 @@ type NewPassword = Extract<AccountView, { kind: 'setNewPassword' }>;
 type Saved = Extract<AccountView, { kind: 'passwordSaved' }>;
 type SignedIn = Extract<AccountView, { kind: 'signedIn' }>;
 type DeleteAccount = Extract<AccountView, { kind: 'deleteAccount' }>;
+
+type AccountHeading = { text: string; style: 'title' | 'eyebrow' };
+
+export function accountHeading(view: AccountView): AccountHeading | null {
+  switch (view.kind) {
+    case 'signIn': return { text: SIGN_IN.title, style: 'title' };
+    case 'create': return { text: CREATE.title, style: 'title' };
+    case 'forgot': return { text: FORGOT.title, style: 'title' };
+    case 'setNewPassword': return { text: NEW_PASSWORD.title, style: 'title' };
+    case 'username': return { text: view.mode === 'change' ? USERNAME.change.title : USERNAME.title, style: 'title' };
+    case 'signedIn': return { text: SIGNED_IN.eyebrow, style: 'eyebrow' };
+    default: return null;
+  }
+}
+
+function TBoySays({ text, accentColor }: { text: string; accentColor: string }) {
+  return (
+    <View style={styles.tBoyRow}>
+      <Image source={T_BOY} style={styles.tBoy} resizeMode="contain" accessibilityRole="image" accessibilityLabel="T-Boy" />
+      <TBoySpeechBubble body={text} accentColor={accentColor} fill={tint(accentColor, 0.08)} layout="row" tailPosition="left" testID="account-bubble" />
+    </View>
+  );
+}
 
 function formatError(draft: string): string | undefined {
   const issue = usernameFormatIssue(draft);
@@ -188,6 +220,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
   const oauth = view.submit.status === 'oauth';
   return (
     <View style={styles.stack}>
+      <TBoySays text={SIGN_IN.says} accentColor={accentColor} />
       {failedAt(view.submit, 'google') ? <GoogleError /> : null}
       <GoogleButton locked={locked} oauth={oauth} dispatch={dispatch} accentColor={accentColor} />
       <Field
@@ -242,6 +275,7 @@ export function CreateView({ view, dispatch, accentColor }: { view: Create; disp
   const weak = errorAt(view.submit, 'password', (failure) => failure === 'weakPassword' ? CREATE.passwordHint : undefined);
   return (
     <View style={styles.stack}>
+      <TBoySays text={CREATE.says} accentColor={accentColor} />
       {failedAt(view.submit, 'google') ? <GoogleError /> : null}
       <GoogleButton locked={locked} oauth={view.submit.status === 'oauth'} dispatch={dispatch} accentColor={accentColor} />
       <Field
@@ -301,6 +335,7 @@ export function ForgotView({ view, dispatch, accentColor }: { view: Forgot; disp
   const failure = view.submit.status === 'failed' ? view.submit.failure : '';
   return (
     <View style={styles.stack}>
+      <TBoySays text={FORGOT.says} accentColor={accentColor} />
       <Field
         label={FORGOT.email}
         value={view.email}
@@ -382,8 +417,8 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
   const changing = view.mode === 'change';
   return (
     <View style={styles.stack}>
-      <Text style={styles.title}>{changing ? USERNAME.change.title : USERNAME.title}</Text>
-      <Text>{changing ? USERNAME.change.body : USERNAME.body}</Text>
+      <TBoySays text={changing ? USERNAME.change.says : USERNAME.says} accentColor={accentColor} />
+      {changing ? <Text>{USERNAME.change.body}</Text> : null}
       <Field
         label={USERNAME.label}
         value={view.draft}
@@ -432,7 +467,7 @@ export function InboxView({ view, dispatch, accentColor }: { view: Inbox; dispat
   return (
     <View style={styles.stack}>
       <Text style={styles.title}>{copy.title}</Text>
-      <Text>{copy.body}</Text>
+      <TBoySays text={copy.says} accentColor={accentColor} />
       <LinkButton
         label={INBOX.back}
         onPress={() => dispatch({ type: 'navigated', to: 'signIn' })}
@@ -450,7 +485,7 @@ export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewP
     : undefined;
   return (
     <View style={styles.stack}>
-      <Text style={styles.title}>{NEW_PASSWORD.title}</Text>
+      <TBoySays text={NEW_PASSWORD.says} accentColor={accentColor} />
       <Field
         label={NEW_PASSWORD.label}
         value={view.password}
@@ -478,7 +513,7 @@ export function PasswordSavedView({ view, onContinue, accentColor }: { view: Sav
   return (
     <View style={styles.stack}>
       <Text style={styles.title}>{SAVED.title}</Text>
-      <Text>{SAVED.body}</Text>
+      <TBoySays text={SAVED.says} accentColor={accentColor} />
       <PrimaryButton label={SAVED.next} onPress={() => onContinue(view.identity)} accentColor={accentColor} testID="account-continue" />
     </View>
   );
@@ -577,10 +612,7 @@ export function DeleteBackLink({ onPress, accentColor }: { onPress: () => void; 
 export function AccountDeletedView({ onBack, accentColor }: { onBack: () => void; accentColor: string }) {
   return (
     <View style={styles.stack}>
-      <View style={styles.tBoyRow}>
-        <Image source={T_BOY} style={styles.tBoy} resizeMode="contain" accessibilityRole="image" accessibilityLabel="T-Boy" />
-        <TBoySpeechBubble body={DELETE.gone} accentColor={accentColor} fill={tint(accentColor, 0.08)} layout="row" tailPosition="left" testID="account-deleted-bubble" />
-      </View>
+      <TBoySays text={DELETE.gone} accentColor={accentColor} />
       <Text style={[styles.title, styles.centered]}>{DELETE.doneTitle}</Text>
       <Text style={styles.centered}>{DELETE.done}</Text>
       <PrimaryButton label={DELETE.back} onPress={onBack} accentColor={accentColor} testID="account-deleted-back" />

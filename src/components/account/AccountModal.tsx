@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { canDismiss, type AccountEvent, type AccountView } from '../../account/accountMachine';
-import { AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameView } from './accountViews';
+import { accountHeading, AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameView } from './accountViews';
 
 type Props = {
   visible: boolean;
@@ -13,6 +13,7 @@ type Props = {
 
 export function AccountModal({ visible, view, dispatch, onClose, accentColor }: Props) {
   const dismiss = canDismiss(view);
+  const heading = accountHeading(view);
   function close() {
     if (!dismiss) return;
     if (view.kind === 'username') dispatch({ type: 'usernameSkipped' });
@@ -23,20 +24,23 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <Pressable style={styles.scrim} onPress={close} testID="account-backdrop">
         <Pressable onPress={() => {}} testID="account-modal" style={styles.card}>
-          {dismiss ? (
-            <View style={styles.header}>
-              {view.kind === 'deleteAccount' ? (
+          {dismiss || heading ? (
+            <View style={styles.header} testID="account-header">
+              {dismiss && view.kind === 'deleteAccount' ? (
                 <DeleteBackLink onPress={() => dispatch({ type: 'deleteCancelled' })} accentColor={accentColor} />
               ) : null}
-              <Pressable
-                accessibilityLabel="Close"
-                accessibilityRole="button"
-                onPress={close}
-                style={styles.close}
-                testID="account-close"
-              >
-                <Text style={[styles.closeLabel, { color: accentColor }]}>Close</Text>
-              </Pressable>
+              {heading ? <Text accessibilityRole="header" style={styles[heading.style]}>{heading.text}</Text> : null}
+              {dismiss ? (
+                <Pressable
+                  accessibilityLabel="Close"
+                  accessibilityRole="button"
+                  onPress={close}
+                  style={styles.close}
+                  testID="account-close"
+                >
+                  <Text style={[styles.closeLabel, { color: accentColor }]}>Close</Text>
+                </Pressable>
+              ) : null}
             </View>
           ) : null}
           {view.kind === 'signIn' ? (
@@ -99,7 +103,9 @@ const styles = StyleSheet.create({
     padding: 16,
     width: '100%'
   },
-  header: { alignItems: 'center', flexDirection: 'row' },
+  header: { alignItems: 'center', flexDirection: 'row', gap: 8, marginBottom: 4, minHeight: 44 },
+  title: { color: '#102A43', flexShrink: 1, fontSize: 20, fontWeight: '800' },
+  eyebrow: { color: '#64748B', fontSize: 12, fontWeight: '800', letterSpacing: 1.2 },
   close: { justifyContent: 'center', marginLeft: 'auto', minHeight: 44, minWidth: 44 },
   closeLabel: { fontSize: 15, fontWeight: '700' }
 });
