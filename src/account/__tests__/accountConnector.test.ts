@@ -661,7 +661,7 @@ describe('account connector', () => {
 
   it('leaves set-new-password when the late sign-out lands while a retry is still saving', async () => {
     const signOuts: unknown[] = [];
-    const releases: Array<(value: unknown) => void> = [];
+    const releases: ((value: unknown) => void)[] = [];
     const connector = openConnector({
       timeoutMs: 20,
       client: client({
