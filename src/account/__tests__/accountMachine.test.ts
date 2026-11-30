@@ -336,7 +336,7 @@ describe('create account', () => {
     expect(reduce(submitting, {
       type: 'authSettled',
       result: { ok: true, pending: 'confirmSignUp' }
-    })).toEqual({ kind: 'inbox', reason: 'confirmSignUp' });
+    })).toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
     expect(reduce(submitting, {
       type: 'authSettled',
       result: { ok: true, identity: ada }
@@ -373,7 +373,7 @@ describe('forgot password and inbox', () => {
     expect(reduce(started.next, {
       type: 'authSettled',
       result: { ok: true, pending: 'passwordReset' }
-    })).toEqual({ kind: 'inbox', reason: 'passwordReset' });
+    })).toEqual({ kind: 'inbox', reason: 'passwordReset', email: 'ada@example.com' });
     expect(reduce(started.next, {
       type: 'authSettled',
       result: { ok: false, failure: 'network' }
@@ -399,7 +399,7 @@ describe('forgot password and inbox', () => {
   });
 
   it('lets the inbox return to sign in and ignores submit', () => {
-    const inbox: AccountView = { kind: 'inbox', reason: 'confirmSignUp' };
+    const inbox: AccountView = { kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' };
     expect(reduce(inbox, { type: 'navigated', to: 'signIn' })).toEqual({
       kind: 'signIn',
       email: '',
@@ -572,7 +572,7 @@ describe('ignored events', () => {
     ['signIn', signIn(), { type: 'deleteConfirmed' }],
     ['create', create(), { type: 'signOutRequested' }],
     ['forgot', forgot(), { type: 'providerChosen', provider: 'google' }],
-    ['inbox', { kind: 'inbox', reason: 'passwordReset' }, { type: 'submitted' }],
+    ['inbox', { kind: 'inbox', reason: 'passwordReset', email: 'ada@example.com' }, { type: 'submitted' }],
     ['setNewPassword', setNewPassword(), { type: 'navigated', to: 'create' }],
     ['passwordSaved', { kind: 'passwordSaved', identity: ada }, { type: 'submitted' }],
     ['signedIn', signedIn(), { type: 'submitted' }],
@@ -800,7 +800,7 @@ describe('create account results', () => {
 
   it('shows the confirm-your-email view for confirmSignUp and runs nothing', () => {
     const { next, effect } = step(submitting(), { type: 'authSettled', result: { ok: true, pending: 'confirmSignUp' } });
-    expect(next).toEqual({ kind: 'inbox', reason: 'confirmSignUp' });
+    expect(next).toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
     expect(effect).toBeNull();
   });
 
