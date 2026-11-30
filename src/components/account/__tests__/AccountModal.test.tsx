@@ -437,7 +437,7 @@ describe('change username view', () => {
 
   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
-    fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+    fireEvent.press(screen.getByRole('link', { name: 'Change' }));
   }
 
   const save = () => screen.getByRole('button', { name: 'Save username' });
@@ -457,7 +457,7 @@ describe('change username view', () => {
     expect(setUsername).not.toHaveBeenCalled();
     fireEvent.press(screen.getByRole('link', { name: 'Cancel' }));
     expect(screen.getByText('Elise')).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: 'Change username' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Change' })).toBeOnTheScreen();
   });
 
   it('enables Save for a re-cased value, calls the RPC and returns to Signed in with the new name', async () => {
@@ -630,22 +630,6 @@ describe('create account view', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Continue' }));
     expect(dispatched).toContainEqual({ type: 'opened', identity: learner });
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it.each([
-    ['email', 'Ada', 'A', 'Signed in with Email'],
-    ['google', null, 'L', 'Signed in with Google']
-  ] as const)('shows Signed in for %s with username %s', (provider, username, initial, how) => {
-    sheet({ kind: 'signedIn', identity: { ...learner, provider, username }, signingOut: false });
-    expect(screen.getByTestId('account-avatar')).toHaveTextContent(initial);
-    expect(screen.getByText(username ?? 'Learner')).toBeOnTheScreen();
-    expect(screen.getByText('ada@example.com')).toBeOnTheScreen();
-    expect(screen.getByText(how)).toBeOnTheScreen();
-    expect(screen.getByText('Your progress stays on this device.')).toBeOnTheScreen();
-    const entry = screen.getByRole('link', { name: username ? 'Change username' : 'Set a username' });
-    expect(entry.props.accessibilityState.disabled).toBeFalsy();
-    expect(screen.queryByText(username ? 'Set a username' : 'Change username')).toBeNull();
-    expect(screen.getByText('Delete account')).toBeOnTheScreen();
   });
 
   it('paints the Sign out label differently from its background', () => {
@@ -1003,5 +987,99 @@ describe('Check your inbox, Confirm your email and Password saved, as on boards 
       sheet(submitting, accentFor(language));
       expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Show password' }).props.style).opacity).toBe(0.55);
     });
+  });
+});
+
+describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
+  const named: Identity = { ...learner, username: 'Élise', provider: 'google' };
+  const unnamed: Identity = { ...learner, username: null, provider: 'google' };
+  const signedIn = (identity: Identity): AccountView => ({ kind: 'signedIn', identity, signingOut: false });
+  const NOTE = 'Lessons, XP, and streaks stay on this device.';
+  const PROMPT = 'Choose a username so people know you on the board.';
+  const CIRCLE = { cajun: '#E5EEF9', kreole: '#E1F0EA' };
+
+  function open(view: AccountView, language: 'cajun' | 'kreole', dispatch = jest.fn()) {
+    render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor(language)} onClose={() => {}} />);
+    return dispatch;
+  }
+
+  describe.each(['cajun', 'kreole'] as const)('in the %s accent', (language) => {
+    it('draws the avatar as a tinted circle with the initial in the accent color', () => {
+      open(signedIn(named), language);
+      expect(screen.getByTestId('account-avatar')).toHaveTextContent('É');
+      expect(StyleSheet.flatten(screen.getByTestId('account-avatar-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      expect(StyleSheet.flatten(screen.getByTestId('account-avatar').props.style).color).toBe(TINTS[language].hex);
+    });
+
+    it('puts a Change link right under the name, and it opens the username step', () => {
+      const dispatch = open(signedIn(named), language);
+      const order = testIdsInOrder(screen.toJSON());
+      expect(order.indexOf('account-name')).toBeLessThan(order.indexOf('account-username-entry'));
+      expect(order.indexOf('account-username-entry')).toBeLessThan(order.indexOf('account-email'));
+      const change = screen.getByRole('link', { name: 'Change' });
+      expect(StyleSheet.flatten(screen.getByText('Change').props.style).color).toBe(TINTS[language].hex);
+      fireEvent.press(change);
+      expect(dispatch).toHaveBeenCalledWith({ type: 'usernameEntryChosen' });
+      expect(screen.queryByText('Change username')).toBeNull();
+      expect(screen.queryByText(PROMPT)).toBeNull();
+      expect(screen.queryByText('Set a username')).toBeNull();
+    });
+
+    it('shows the Google mark on the Google provider line', () => {
+      open(signedIn(named), language);
+      expect(screen.getByText('Signed in with Google')).toBeOnTheScreen();
+      expect(screen.getByTestId('account-provider-mark')).toBeOnTheScreen();
+      expect(screen.queryByTestId('account-provider-icon')).toBeNull();
+    });
+
+    it('keeps "Signed in with Email" with a neutral mail icon', () => {
+      open(signedIn({ ...named, provider: 'email' }), language);
+      expect(screen.getByText('Signed in with Email')).toBeOnTheScreen();
+      expect(screen.getByTestId('account-provider-icon')).toHaveTextContent('mail');
+      expect(screen.queryByTestId('account-provider-mark')).toBeNull();
+    });
+
+    it('shows the note in a tinted, centered callout', () => {
+      open(signedIn(named), language);
+      expect(screen.queryByText('Your progress stays on this device.')).toBeNull();
+      const note = screen.getByTestId('account-note');
+      expect(note).toHaveTextContent(NOTE);
+      expect(StyleSheet.flatten(note.props.style).backgroundColor).toBe(TINTS[language].fill);
+      expect(StyleSheet.flatten(screen.getByText(NOTE).props.style).textAlign).toBe('center');
+    });
+
+    it('asks for a username in a tinted card with a filled button that opens the username step', () => {
+      const dispatch = open(signedIn(unnamed), language);
+      expect(screen.getByText('Learner')).toBeOnTheScreen();
+      expect(screen.queryByText('Change')).toBeNull();
+      expect(StyleSheet.flatten(screen.getByTestId('account-username-prompt').props.style).backgroundColor).toBe(CIRCLE[language]);
+      expect(screen.getByText(PROMPT)).toBeOnTheScreen();
+      expect(screen.queryByRole('link', { name: 'Set a username' })).toBeNull();
+      const button = screen.getByRole('button', { name: 'Set a username' });
+      expect(StyleSheet.flatten(button.props.style).backgroundColor).toBe(TINTS[language].hex);
+      fireEvent.press(button);
+      expect(dispatch).toHaveBeenCalledWith({ type: 'usernameEntryChosen' });
+      const order = testIdsInOrder(screen.toJSON());
+      expect(order.indexOf('account-username-prompt')).toBeLessThan(order.indexOf('account-sign-out'));
+    });
+
+    it('ends Sign out with a log-out icon and Delete with a trash icon under a divider', () => {
+      open(signedIn(named), language);
+      const signOut = within(screen.getByTestId('account-sign-out'));
+      expect(signOut.getByTestId('account-sign-out-icon')).toHaveTextContent('log-out');
+      const order = testIdsInOrder(screen.toJSON());
+      expect(order.indexOf('account-delete-divider')).toBeGreaterThan(order.indexOf('account-sign-out'));
+      expect(order.indexOf('account-delete-divider')).toBeLessThan(order.indexOf('account-delete'));
+      const labelAt = order.indexOf('account-delete-label');
+      expect(labelAt).toBeGreaterThan(-1);
+      expect(order.indexOf('account-delete-icon')).toBeGreaterThan(labelAt);
+      expect(screen.getByTestId('account-delete-icon')).toHaveTextContent('trash-2');
+    });
+  });
+
+  it('shows the email and the first letter of the name for a learner without a username', () => {
+    open(signedIn({ ...unnamed, provider: 'email' }), 'cajun');
+    expect(screen.getByTestId('account-avatar')).toHaveTextContent('L');
+    expect(screen.getByText('ada@example.com')).toBeOnTheScreen();
   });
 });
