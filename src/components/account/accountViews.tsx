@@ -601,7 +601,6 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
         loading={signingOut}
         testID="account-sign-out"
       />
-      <View style={styles.divider} testID="account-delete-divider" />
       <DestructiveButton label={SIGNED_IN.delete} onPress={() => dispatch({ type: 'deleteRequested' })} accentColor={accentColor} disabled={signingOut} testID="account-delete" />
     </View>
   );
@@ -679,7 +678,6 @@ const styles = StyleSheet.create({
   profile: { alignItems: 'center', gap: 4 },
   avatar: { alignItems: 'center', borderRadius: 28, height: 56, justifyContent: 'center', width: 56 },
   initial: { fontSize: 24, fontWeight: '800' },
-  divider: { backgroundColor: '#CBD5E1', height: 1 },
   provider: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   providerText: { color: '#64748B', fontWeight: '600' },
   card: { alignItems: 'stretch', borderRadius: 12, gap: 10, padding: 12 },
