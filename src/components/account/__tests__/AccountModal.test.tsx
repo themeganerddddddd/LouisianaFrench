@@ -319,7 +319,8 @@ describe('username step view', () => {
     const line = screen.getByText('Ada is available.');
     expect(line).toBeOnTheScreen();
     expect(StyleSheet.flatten(line.props.style).color).toBe('#102A43');
-    expect(line.parent && within(line.parent).queryByTestId('account-username-available-icon')).toBeNull();
+    expect(screen.getAllByTestId('account-username-available-icon')).toHaveLength(1);
+    expect(line).toHaveProp('testID', 'account-username-available');
     const check = within(screen.getByTestId('account-username-field')).getByTestId('account-username-available-icon');
     expect(check).toHaveTextContent('check-circle');
     expect(check.props.color ?? StyleSheet.flatten(check.props.style)?.color).toBe(hex);
@@ -331,6 +332,7 @@ describe('username step view', () => {
     const line = screen.getByTestId('account-provider-line');
     expect(line).toHaveTextContent('Signed in with Google');
     expect(within(line).getByTestId('account-provider-mark')).toBeOnTheScreen();
+    expect(StyleSheet.flatten(line.props.style).alignSelf).toBe('center');
     const tree = JSON.stringify(screen.toJSON());
     expect(tree.indexOf('Signed in with Google')).toBeLessThan(tree.indexOf('your_username'));
 
@@ -535,6 +537,16 @@ describe('change username view', () => {
       expect(StyleSheet.flatten(line.props.style).color).toBe('#102A43');
       expect(screen.queryByRole('alert')).toBeNull();
       expect(StyleSheet.flatten(screen.getByLabelText('Username').props.style).borderColor).not.toBe('#DC2626');
+      expect(save().props.accessibilityState.disabled).toBe(true);
+      expect(line).toHaveProp('testID', 'account-username-notice');
+      expect(screen.queryByTestId('account-username-available')).toBeNull();
+    });
+
+    it('keeps Save disabled and the notice after the learner edits the name', async () => {
+      await tooSoon('2026-12-23T12:00:00.000Z');
+      await screen.findByText(/You can change your username again on/);
+      fireEvent.changeText(screen.getByLabelText('Username'), 'Elisab');
+      expect(screen.getByText(/You can change your username again on/)).toBeOnTheScreen();
       expect(save().props.accessibilityState.disabled).toBe(true);
     });
 
