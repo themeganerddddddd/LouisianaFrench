@@ -1684,3 +1684,30 @@ Snapshots:   0 total
 Time:        2.075 s
 Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx.
 === Item 4: lock while signing out: no red, the code already disables these controls; the test is a regression guard (1 passed) ===
+=== Item 5: hide trailing icon while loading ===
+
+> louisiana-french-v5@1.0.0 test
+> jest --watchAll=false src/components/account -t hides the log-out icon
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › shows the spinner and hides the log-out icon while signing out
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796008346282, "alternate": null, "child": [FiberNode], "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "Text", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 0, "tag": 5, "treeBaseDuration": 0, "type": "Text", "updateQueue": null}}
+
+      1090 |     expect(screen.getByTestId('account-sign-out-spinner')).toBeOnTheScreen();
+      1091 |     expect(screen.getByTestId('account-sign-out-label')).toBeOnTheScreen();
+    > 1092 |     expect(screen.queryByTestId('account-sign-out-icon')).toBeNull();
+           |                                                           ^
+      1093 |   });
+      1094 |
+      1095 |   it('locks Change, Set a username and Delete while signing out', () => {
+
+      at Object.toBeNull (src/components/account/__tests__/AccountModal.test.tsx:1092:59)
+
+Test Suites: 1 failed, 1 skipped, 1 of 2 total
+Tests:       1 failed, 146 skipped, 147 total
+Snapshots:   0 total
+Time:        1.489 s
+Ran all test suites matching src/components/account with tests matching "hides the log-out icon".

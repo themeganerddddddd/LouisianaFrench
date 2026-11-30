@@ -1085,6 +1085,13 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
     });
   });
 
+  it('shows the spinner and hides the log-out icon while signing out', () => {
+    open({ kind: 'signedIn', identity: named, signingOut: true }, 'cajun');
+    expect(screen.getByTestId('account-sign-out-spinner')).toBeOnTheScreen();
+    expect(screen.getByTestId('account-sign-out-label')).toBeOnTheScreen();
+    expect(screen.queryByTestId('account-sign-out-icon')).toBeNull();
+  });
+
   it('locks Change, Set a username and Delete while signing out', () => {
     const signingOut = (identity: Identity): AccountView => ({ kind: 'signedIn', identity, signingOut: true });
     const dispatch = open(signingOut(named), 'cajun');
