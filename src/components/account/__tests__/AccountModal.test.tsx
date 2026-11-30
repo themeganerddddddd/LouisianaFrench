@@ -311,14 +311,38 @@ describe('username step view', () => {
     expect(screen.getByText('Ada is available.').props.accessibilityLiveRegion).toBe('polite');
   });
 
-  it('shows that the typed name is available', () => {
+  it.each([['cajun', '#2771CB'], ['kreole', '#08834C']] as const)('shows that the typed name is available, with a check inside the %s field and dark text', (language, hex) => {
     openUsername(username({
       draft: 'Ada',
       availability: { status: 'settled', value: 'Ada', reply: 'available' }
-    }), jest.fn(), accentFor('kreole'));
-    expect(screen.getByText('Ada is available.')).toBeOnTheScreen();
-    expect(StyleSheet.flatten(screen.getByTestId('account-username-available').props.style).color).toBe('#08834C');
+    }), jest.fn(), accentFor(language));
+    const line = screen.getByText('Ada is available.');
+    expect(line).toBeOnTheScreen();
+    expect(StyleSheet.flatten(line.props.style).color).toBe('#102A43');
+    expect(line.parent && within(line.parent).queryByTestId('account-username-available-icon')).toBeNull();
+    const check = within(screen.getByTestId('account-username-field')).getByTestId('account-username-available-icon');
+    expect(check).toHaveTextContent('check-circle');
+    expect(check.props.color ?? StyleSheet.flatten(check.props.style)?.color).toBe(hex);
     expect(screen.getByRole('button', { name: 'Save username' }).props.accessibilityState.disabled).toBe(false);
+  });
+
+  it('shows a Google provider line above the field, and none for email', () => {
+    openUsername(username());
+    const line = screen.getByTestId('account-provider-line');
+    expect(line).toHaveTextContent('Signed in with Google');
+    expect(within(line).getByTestId('account-provider-mark')).toBeOnTheScreen();
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('Signed in with Google')).toBeLessThan(tree.indexOf('your_username'));
+
+    screen.unmount();
+    openUsername(username({ identity: { id: 'ada', email: 'ada@example.com', username: null, provider: 'email' } }));
+    expect(screen.queryByTestId('account-provider-line')).toBeNull();
+    expect(screen.queryByText(/Signed in with/)).toBeNull();
+  });
+
+  it('draws the rules helper as small grey text', () => {
+    openUsername(username());
+    expect(StyleSheet.flatten(screen.getByText(HELPER).props.style)).toMatchObject({ color: '#64748B', fontSize: 13 });
   });
 
   it('shows only the rules when the availability check cannot reach the server', () => {
@@ -429,10 +453,11 @@ describe('change username view', () => {
   const HELPER_17A = 'You can fix a typo for 24 hours after you first set your username. After that, you can change it once every 30 days.';
   const named: Identity = { ...learner, username: 'Elise' };
 
+  const closed = jest.fn();
   function Flow({ account }: { account: AccountConnector }) {
     const [stable] = useState(() => account);
     const { view, dispatch } = useAccountMachine(stable, named);
-    return <AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor('cajun')} onClose={() => {}} />;
+    return <AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor('cajun')} onClose={closed} />;
   }
 
   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
@@ -442,20 +467,28 @@ describe('change username view', () => {
 
   const save = () => screen.getByRole('button', { name: 'Save username' });
 
-  it('opens from Signed in with the current name, the 17A helper and Save disabled', () => {
+  it('opens from Signed in with the current name, the 17A helper under the field and Save disabled', () => {
     changing(jest.fn(async () => ({ ok: false as const, reason: 'network' as const })));
-    expect(screen.getByText(HELPER_17A)).toBeOnTheScreen();
+    const helper = screen.getByText(HELPER_17A);
+    expect(StyleSheet.flatten(helper.props.style)).toMatchObject({ color: '#64748B', fontSize: 13 });
+    const tree = JSON.stringify(screen.toJSON());
+    expect(tree.indexOf('your_username')).toBeLessThan(tree.indexOf('You can fix a typo'));
+    expect(screen.queryByText(HELPER)).toBeNull();
     expect(screen.getByLabelText('Username').props.value).toBe('Elise');
     expect(save().props.accessibilityState.disabled).toBe(true);
     fireEvent.press(save());
   });
 
-  it('does not call the RPC for an identical value, and cancels back to Signed in', () => {
+  it('has no Cancel or Skip link, and Close leaves the name unchanged and closes the modal', () => {
     const setUsername = jest.fn(async () => ({ ok: false as const, reason: 'network' as const }));
+    closed.mockClear();
     changing(setUsername);
     fireEvent.press(save());
     expect(setUsername).not.toHaveBeenCalled();
-    fireEvent.press(screen.getByRole('link', { name: 'Cancel' }));
+    expect(screen.queryByRole('link', { name: 'Cancel' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Skip for now' })).toBeNull();
+    fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(closed).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Elise')).toBeOnTheScreen();
     expect(screen.getByRole('link', { name: 'Change username' })).toBeOnTheScreen();
   });
@@ -482,14 +515,32 @@ describe('change username view', () => {
     await waitFor(() => expect(screen.getByText(copy)).toBeOnTheScreen());
   });
 
-  it('shows the date from retryAt when a change is too soon', async () => {
-    changing(jest.fn(async () => ({ ok: false as const, reason: 'too_soon' as const, retryAt: '2026-12-24T12:00:00.000Z' })));
-    fireEvent.changeText(screen.getByLabelText('Username'), 'Elisa');
-    await waitFor(() => expect(save().props.accessibilityState.disabled).toBeFalsy());
-    fireEvent.press(save());
-    const date = new Date('2026-12-24T12:00:00.000Z').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-    await waitFor(() => expect(screen.getByText(`You can change your username again on ${date}.`)).toBeOnTheScreen());
-    expect(date).toContain('2026');
+  describe('too soon', () => {
+    afterEach(() => jest.useRealTimers());
+
+    async function tooSoon(retryAt: string) {
+      jest.useFakeTimers({ now: new Date('2026-11-29T12:00:00.000Z'), doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'queueMicrotask', 'nextTick'] });
+      changing(jest.fn(async () => ({ ok: false as const, reason: 'too_soon' as const, retryAt })));
+      fireEvent.changeText(screen.getByLabelText('Username'), 'Elisa');
+      await waitFor(() => expect(save().props.accessibilityState.disabled).toBeFalsy());
+      fireEvent.press(save());
+    }
+
+    it('says the date without the year in the current year, in dark ink, with a neutral field and Save disabled', async () => {
+      await tooSoon('2026-12-23T12:00:00.000Z');
+      const line = await screen.findByText(/You can change your username again on/);
+      expect(line).toHaveTextContent('You can change your username again on December 23.');
+      expect(line).not.toHaveTextContent('2026');
+      expect(StyleSheet.flatten(line.props.style).color).toBe('#102A43');
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(StyleSheet.flatten(screen.getByLabelText('Username').props.style).borderColor).not.toBe('#DC2626');
+      expect(save().props.accessibilityState.disabled).toBe(true);
+    });
+
+    it('keeps the year when the date is in another year', async () => {
+      await tooSoon('2027-01-05T12:00:00.000Z');
+      expect(await screen.findByText('You can change your username again on January 5, 2027.')).toBeOnTheScreen();
+    });
   });
 
   it.each([

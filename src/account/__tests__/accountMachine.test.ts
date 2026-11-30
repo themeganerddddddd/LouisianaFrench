@@ -13,7 +13,8 @@ import {
   type DeleteResult,
   type Identity,
   type Provider,
-  type Submit
+  type Submit,
+  usernameSaveBlocked
 } from '../accountMachine';
 import { isValidUsernameFormat } from '../usernameFormat';
 
@@ -754,6 +755,22 @@ describe('username step', () => {
       submit: { status: 'submitting' },
       availability: { status: 'settled', value: 'Ada', reply: 'available' }
     });
+  });
+
+  it('blocks Save after too_soon, and unblocks it when the learner edits the value', () => {
+    const base = blankStep();
+    if (base.kind !== 'username') throw new Error('expected the username step');
+    const soon = { ...base, draft: 'Ada', submit: { status: 'failed' as const, failure: 'too_soon' as const, retryAt: '2026-12-24T00:00:00.000Z' } };
+    expect(usernameSaveBlocked(soon)).toBe(true);
+    expect(step(soon, { type: 'usernameSaved' }).effect).toBeNull();
+    expect(usernameSaveBlocked({ ...soon, submit: { status: 'failed', failure: 'network' } })).toBe(false);
+    expect(usernameSaveBlocked(reduce(soon, { type: 'usernameEdited', value: 'Adam' }))).toBe(false);
+  });
+
+  it('keeps the current name when Close skips change mode', () => {
+    const named: Identity = { ...unnamed, username: 'Elise' };
+    const view: AccountView = { ...(blankStep(named) as Extract<AccountView, { kind: 'username' }>), mode: 'change', draft: 'Elisa' };
+    expect(reduce(view, { type: 'usernameSkipped' })).toEqual({ kind: 'signedIn', identity: named, signingOut: false });
   });
 
   it('stays signed in when a null username has no profileRead flag', () => {
