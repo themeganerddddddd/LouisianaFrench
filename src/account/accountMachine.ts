@@ -31,7 +31,7 @@ export type AccountView =
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
   | { kind: 'forgot'; email: string; submit: Submit }
   | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp'; email: string }
-  | { kind: 'setNewPassword'; password: string; submit: Submit }
+  | { kind: 'setNewPassword'; password: string; submit: Submit; sessionEnded?: true }
   | { kind: 'passwordSaved'; identity: Identity }
   | { kind: 'username'; identity: Identity; draft: string; availability: UsernameAvailability; submit: UsernameSubmit; mode: 'first' | 'change' }
   | { kind: 'usernameSaved'; identity: Identity & { username: string } }
@@ -111,9 +111,11 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
     return view;
   }
   if (event.type === 'opened') {
-    // A late sign-out kills the recovery session under a retry; that retry can only fail, so leave now (BIO-99).
-    const sessionEnded = view.kind === 'setNewPassword' && event.identity === null;
-    if (!sessionEnded && (formStatus(view) === 'submitting' || formStatus(view) === 'oauth')) return view;
+    // The recovery session is gone, so the learner must sign in again once this save settles.
+    if (view.kind === 'setNewPassword' && view.submit.status === 'submitting' && event.identity === null) {
+      return { ...view, sessionEnded: true };
+    }
+    if (formStatus(view) === 'submitting' || formStatus(view) === 'oauth') return view;
     if (view.kind === 'username' && view.submit.status === 'submitting') return view;
     if (event.identity?.username === null && event.profileRead === true) return openUsername(event.identity);
     return initialView(event.identity);
@@ -249,6 +251,7 @@ function applyLinkFailure(view: AccountView, failure: SubmitFailure): AccountVie
 
 function applyAuth(view: FormView, result: AuthResult): AccountView {
   if (!formBusy(view.submit)) return view;
+  if (view.kind === 'setNewPassword' && view.sessionEnded) return initialView(null);
   if (!result.ok) {
     if (result.failure === 'oauthCancelled') return { ...view, submit: EDITING };
     if (result.failure === 'wrongCredentials' && view.kind === 'signIn') {
