@@ -660,6 +660,44 @@ describe('account connector', () => {
     }).toEqual({ kind: 'signIn', dismiss: true, retryOk: false });
   });
 
+  // Stores sessions as supabase-js does: a save copies the stored session when it starts and writes
+  // that copy back when it succeeds, an exchange stores a new session, and a sign-out clears it.
+  function storedSession(token: string | null, { holdSignOuts = false } = {}) {
+    type Stored = { access_token: string; user: typeof SESSION_USER } | null;
+    let stored: Stored = token ? { access_token: token, user: SESSION_USER } : null;
+    const writes: (string | null)[] = [];
+    const store = (next: Stored) => {
+      stored = next;
+      writes.push(next?.access_token ?? null);
+    };
+    const saves: (() => void)[] = [];
+    const exchanges: (() => void)[] = [];
+    const signOuts: (() => void)[] = [];
+    const fake = client({
+      getSession: async () => ({ data: { session: stored } }),
+      updateUser: () => {
+        const read = stored;
+        return new Promise((resolve) => saves.push(() => {
+          store(read);
+          resolve({ data: { user: SESSION_USER }, error: null });
+        }));
+      },
+      exchangeCodeForSession: (code: string) => new Promise((resolve) => exchanges.push(() => {
+        store({ access_token: code, user: SESSION_USER });
+        resolve({ data: { session: { user: SESSION_USER } }, error: null });
+      })),
+      signOut: () => new Promise((resolve) => {
+        const end = () => {
+          store(null);
+          resolve({ error: null });
+        };
+        if (holdSignOuts) signOuts.push(end);
+        else end();
+      })
+    });
+    return { client: fake, saves, exchanges, signOuts, writes, stored: () => stored?.access_token ?? null };
+  }
+
   describe('a late sign-out while a set-new-password retry is saving', () => {
     // The retry read the session before the sign-out, so the server answers it, not supabase-js.
     const SAME_PASSWORD = {
@@ -753,18 +791,8 @@ describe('account connector', () => {
     it('signs out again and announces no one when the retry succeeds after the sign-out', async () => {
       jest.useFakeTimers();
       try {
-        const log: string[] = [];
-        const saves: ((value: unknown) => void)[] = [];
-        const identity = createIdentityConnector({
-          client: client({
-            getSession: async () => ({ data: { session: null } }),
-            updateUser: () => new Promise((resolve) => { saves.push(resolve); }),
-            signOut: async () => {
-              log.push('signOut');
-              return { error: null };
-            }
-          })
-        });
+        const session = storedSession('recovery');
+        const identity = createIdentityConnector({ client: session.client });
         const heard: unknown[] = [];
         identity.subscribe((next: unknown) => heard.push(next));
         const { result } = renderHook(() => useAccountMachine(identity.account, null));
@@ -779,22 +807,21 @@ describe('account connector', () => {
           result.current.dispatch({ type: 'submitted' });
         }, 15000);
         await step(() => result.current.dispatch({ type: 'submitted' }));
-        await step(() => saves[0]({ data: { user: SESSION_USER }, error: null }));
-        // supabase-js saves the session the retry read at its start, which the sign-out ended.
-        await step(() => {
-          log.push('retry saved the old session');
-          saves[1]({ data: { user: SESSION_USER }, error: null });
-        });
+        await step(() => session.saves[0]());
+        await step(() => session.saves[1]());
 
         expect({
           announced: heard.filter((next) => next !== null),
           identity: await identity.getIdentity(),
-          log,
+          writes: session.writes,
+          stored: session.stored(),
           view: { kind: result.current.view.kind, dismiss: canDismiss(result.current.view) }
         }).toEqual({
           announced: [],
           identity: null,
-          log: ['signOut', 'retry saved the old session', 'signOut'],
+          // The late save, its sign-out, the retry saving the session it read, and the second sign-out.
+          writes: ['recovery', null, 'recovery', null],
+          stored: null,
           view: { kind: 'signIn', dismiss: true }
         });
       } finally {
