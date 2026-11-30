@@ -659,6 +659,55 @@ describe('account connector', () => {
     }).toEqual({ kind: 'signIn', dismiss: true, retryOk: false });
   });
 
+  it('leaves set-new-password when the late sign-out lands while a retry is still saving', async () => {
+    const signOuts: unknown[] = [];
+    const releases: Array<(value: unknown) => void> = [];
+    const connector = openConnector({
+      timeoutMs: 20,
+      client: client({
+        updateUser: () => new Promise((resolve) => { releases.push(resolve); }),
+        signOut: async (input: unknown) => {
+          signOuts.push(input);
+          return { error: null };
+        }
+      })
+    });
+    const slot: { view?: ReturnType<typeof useAccountMachine>['view']; dispatch?: ReturnType<typeof useAccountMachine>['dispatch'] } = {};
+    function Screen() {
+      const machine = useAccountMachine(connector, null);
+      slot.view = machine.view;
+      slot.dispatch = machine.dispatch;
+      return null;
+    }
+    render(createElement(Screen));
+    const dispatch = slot.dispatch;
+    if (!dispatch) throw new Error('the screen did not render');
+    await act(async () => {
+      dispatch({ type: 'recoveryLinkOpened' });
+      dispatch({ type: 'edited', field: 'password', value: 'new-password' });
+      dispatch({ type: 'submitted' });
+      await new Promise((resolve) => setTimeout(resolve, 40));
+    });
+    await act(async () => {
+      dispatch({ type: 'submitted' });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(slot.view).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+
+    await act(async () => {
+      releases[0]({ data: { user: SESSION_USER }, error: null });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await act(async () => {
+      releases[1]({ data: { user: null }, error: { message: 'Auth session missing!' } });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    const settled = slot.view;
+    if (!settled) throw new Error('the screen disappeared');
+    expect(signOuts).toEqual([{ scope: 'local' }]);
+    expect({ kind: settled.kind, dismiss: canDismiss(settled) }).toEqual({ kind: 'signIn', dismiss: true });
+  });
+
   it('does not read a bare code as email confirmation while Google is open', async () => {
     const calls: string[] = [];
     let consume: (url: string) => Promise<unknown> = async () => null;
