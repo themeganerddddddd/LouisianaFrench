@@ -190,7 +190,10 @@ export function createAccountConnector({
       if (leave) signedOutThrough = attempt
       void client.auth.signOut({ scope: 'local' }).catch(() => undefined).then(() => {
         onIdentity(null)
-        if (leave) onLate(leave)
+        if (!leave) return
+        // The session stays stored until the logout request returns, so a save started meanwhile read it.
+        signedOutThrough = attempt
+        onLate(leave)
       })
     })
   }
