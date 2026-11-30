@@ -437,7 +437,7 @@ describe('change username view', () => {
 
   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
-    fireEvent.press(screen.getByRole('link', { name: 'Change' }));
+    fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
   }
 
   const save = () => screen.getByRole('button', { name: 'Save username' });
@@ -457,7 +457,7 @@ describe('change username view', () => {
     expect(setUsername).not.toHaveBeenCalled();
     fireEvent.press(screen.getByRole('link', { name: 'Cancel' }));
     expect(screen.getByText('Elise')).toBeOnTheScreen();
-    expect(screen.getByRole('link', { name: 'Change' })).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'Change username' })).toBeOnTheScreen();
   });
 
   it('enables Save for a re-cased value, calls the RPC and returns to Signed in with the new name', async () => {
@@ -1016,7 +1016,7 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
       const order = testIdsInOrder(screen.toJSON());
       expect(order.indexOf('account-name')).toBeLessThan(order.indexOf('account-username-entry'));
       expect(order.indexOf('account-username-entry')).toBeLessThan(order.indexOf('account-email'));
-      const change = screen.getByRole('link', { name: 'Change' });
+      const change = screen.getByRole('link', { name: 'Change username' });
       expect(StyleSheet.flatten(screen.getByText('Change').props.style).color).toBe(TINTS[language].hex);
       fireEvent.press(change);
       expect(dispatch).toHaveBeenCalledWith({ type: 'usernameEntryChosen' });

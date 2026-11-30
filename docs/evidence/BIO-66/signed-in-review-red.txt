@@ -80,3 +80,1606 @@ Tests:       2 failed, 122 skipped, 124 total
 Snapshots:   0 total
 Time:        0.883 s, estimated 1 s
 Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx with tests matching "email small and grey".
+=== Item 3: Change link named Change username ===
+
+> louisiana-french-v5@1.0.0 test
+> jest --watchAll=false src/components/account/__tests__/AccountModal.test.tsx
+
+  console.error
+    An update to Deleting inside a test was not wrapped in act(...).
+    
+    When testing, code that causes React state updates should be wrapped into act(...):
+    
+    act(() => {
+      /* fire events that update state */
+    });
+    /* assert on the output */
+    
+    This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      16 |     const effect = effectFor(current, next)
+      17 |     viewRef.current = next
+    > 18 |     setView(next)
+         |     ^
+      19 |     if (effect) void runAccountEffect(effect, connector, (settled) => dispatchRef.current(settled))
+      20 |   }, [connector])
+      21 |   dispatchRef.current = dispatch
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at dispatchSetStateInternal (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6483:13)
+      at dispatchSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6440:7)
+      at Object.setView (src/account/useAccountMachine.ts:18:5)
+      at current (src/account/useAccountMachine.ts:19:83)
+      at dispatch (src/account/runAccountEffects.ts:34:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx
+  ● change username view › opens from Signed in with the current name, the 17A helper and Save disabled
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at Object.changing (src/components/account/__tests__/AccountModal.test.tsx:446:5)
+
+  ● change username view › does not call the RPC for an identical value, and cancels back to Signed in
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at Object.changing (src/components/account/__tests__/AccountModal.test.tsx:455:5)
+
+  ● change username view › enables Save for a re-cased value, calls the RPC and returns to Signed in with the new name
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at Object.changing (src/components/account/__tests__/AccountModal.test.tsx:465:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● change username view › shows the taken copy when Save is refused
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at changing (src/components/account/__tests__/AccountModal.test.tsx:478:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (src/components/account/__tests__/AccountModal.test.tsx:483:4)
+
+  ● change username view › shows the reserved copy when Save is refused
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at changing (src/components/account/__tests__/AccountModal.test.tsx:478:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (src/components/account/__tests__/AccountModal.test.tsx:483:4)
+
+  ● change username view › shows the date from retryAt when a change is too soon
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at Object.changing (src/components/account/__tests__/AccountModal.test.tsx:486:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at Object.<anonymous> (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12)
+
+  ● change username view › shows the taken copy and stays in change mode when Save is refused
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at changing (src/components/account/__tests__/AccountModal.test.tsx:499:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (src/components/account/__tests__/AccountModal.test.tsx:506:4)
+
+  ● change username view › shows the reserved copy and stays in change mode when Save is refused
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mElise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      438 |   function changing(setUsername: AccountConnector['setUsername'], checkUsername: AccountConnector['checkUsername'] = async () => ({ status: 'current' })) {
+      439 |     render(<Flow account={{ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername }} />);
+    > 440 |     fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+          |                            ^
+      441 |   }
+      442 |
+      443 |   const save = () => screen.getByRole('button', { name: 'Save username' });
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:440:28)
+      at changing (src/components/account/__tests__/AccountModal.test.tsx:499:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:22:7
+      at ../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:14:12
+      at apply (src/components/account/__tests__/AccountModal.test.tsx:506:4)
+
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › in the cajun accent › puts a Change link right under the name, and it opens the username step
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mÉ[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mÉlise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Image[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-mark"[39m
+                [36m/>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Google[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1017 |       expect(order.indexOf('account-name')).toBeLessThan(order.indexOf('account-username-entry'));
+      1018 |       expect(order.indexOf('account-username-entry')).toBeLessThan(order.indexOf('account-email'));
+    > 1019 |       const change = screen.getByRole('link', { name: 'Change username' });
+           |                             ^
+      1020 |       expect(StyleSheet.flatten(screen.getByText('Change').props.style).color).toBe(TINTS[language].hex);
+      1021 |       fireEvent.press(change);
+      1022 |       expect(dispatch).toHaveBeenCalledWith({ type: 'usernameEntryChosen' });
+
+      at Object.getByRole (src/components/account/__tests__/AccountModal.test.tsx:1019:29)
+
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › in the kreole accent › puts a Change link right under the name, and it opens the username step
+
+    Unable to find an element with role: link, name: Change username
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mÉ[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mÉlise[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View>[39m
+                [36m<Image[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-mark"[39m
+                [36m/>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Google[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1017 |       expect(order.indexOf('account-name')).toBeLessThan(order.indexOf('account-username-entry'));
+      1018 |       expect(order.indexOf('account-username-entry')).toBeLessThan(order.indexOf('account-email'));
+    > 1019 |       const change = screen.getByRole('link', { name: 'Change username' });
+           |                             ^
+      1020 |       expect(StyleSheet.flatten(screen.getByText('Change').props.style).color).toBe(TINTS[language].hex);
+      1021 |       fireEvent.press(change);
+      1022 |       expect(dispatch).toHaveBeenCalledWith({ type: 'usernameEntryChosen' });
+
+      at Object.getByRole (src/components/account/__tests__/AccountModal.test.tsx:1019:29)
+
+Test Suites: 1 failed, 1 total
+Tests:       10 failed, 114 passed, 124 total
+Snapshots:   0 total
+Time:        2.075 s
+Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx.
