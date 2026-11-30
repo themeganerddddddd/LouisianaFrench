@@ -186,7 +186,8 @@ export function createAccountConnector({
   function settleLate<R>(pending: Promise<R>, mine: number, hasUser: (result: R) => boolean, leave?: AccountEvent) {
     void pending.then((result) => {
       if (!hasUser(result) || !orphaned(mine) || !client) return
-      signedOutThrough = attempt
+      // A late link or Google exchange signs out its own new session, not the one in-flight saves read.
+      if (leave) signedOutThrough = attempt
       void client.auth.signOut({ scope: 'local' }).catch(() => undefined).then(() => {
         onIdentity(null)
         if (leave) onLate(leave)
