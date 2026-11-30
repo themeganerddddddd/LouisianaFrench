@@ -1,0 +1,89 @@
+FAIL ../agent-ab2aa3bdd0cdae816/src/account/__tests__/accountConnector.test.ts
+  ● account connector › a late sign-out while a set-new-password retry is saving › keeps the spinner, then opens a dismissible sign in when the retry fails
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "kind": "setNewPassword",
+    +   "kind": "signIn",
+        "submit": Object {
+    -     "status": "submitting",
+    +     "status": "editing",
+        },
+      }
+
+      718 |     it('keeps the spinner, then opens a dismissible sign in when the retry fails', async () => {
+      719 |       const { step, view, settleRetry } = await lateSignOutDuringRetry();
+    > 720 |       expect(view()).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+          |                      ^
+      721 |
+      722 |       await step(() => settleRetry(SAME_PASSWORD));
+      723 |       expect({ kind: view().kind, dismiss: canDismiss(view()) }).toEqual({ kind: 'signIn', dismiss: true });
+
+      at Object.toMatchObject (src/account/__tests__/accountConnector.test.ts:720:22)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● account connector › a late sign-out while a set-new-password retry is saving › keeps the spinner, then opens a dismissible sign in when the retry succeeds
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "kind": "setNewPassword",
+    +   "kind": "signIn",
+        "submit": Object {
+    -     "status": "submitting",
+    +     "status": "editing",
+        },
+      }
+
+      726 |     it('keeps the spinner, then opens a dismissible sign in when the retry succeeds', async () => {
+      727 |       const { step, view, settleRetry } = await lateSignOutDuringRetry();
+    > 728 |       expect(view()).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+          |                      ^
+      729 |
+      730 |       await step(() => settleRetry({ data: { user: SESSION_USER }, error: null }));
+      731 |       expect({ kind: view().kind, dismiss: canDismiss(view()) }).toEqual({ kind: 'signIn', dismiss: true });
+
+      at Object.toMatchObject (src/account/__tests__/accountConnector.test.ts:728:22)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● account connector › a late sign-out while a set-new-password retry is saving › lets a new sign in start only after the retry settles, so the retry cannot fail it
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 6
+
+    - Array []
+    + Array [
+    +   Object {
+    +     "email": "ada@example.com",
+    +     "password": "new-password",
+    +   },
+    + ]
+
+      741 |       };
+      742 |       await step(signIn);
+    > 743 |       expect(signIns).toEqual([]);
+          |                       ^
+      744 |       expect(view()).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+      745 |
+      746 |       await step(() => settleRetry(SAME_PASSWORD));
+
+      at Object.toEqual (src/account/__tests__/accountConnector.test.ts:743:23)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       3 failed, 43 skipped, 1 passed, 47 total
+Snapshots:   0 total
+Time:        0.592 s, estimated 4 s
+Ran all test suites matching src/account/__tests__/accountConnector.test.ts with tests matching "set-new-password".

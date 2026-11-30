@@ -1,0 +1,32 @@
+FAIL src/account/__tests__/accountConnector.test.ts
+  ● account connector › leaves set-new-password when the late sign-out lands while a retry is still saving
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 2
+    + Received  + 2
+
+      Object {
+    -   "dismiss": true,
+    -   "kind": "signIn",
+    +   "dismiss": false,
+    +   "kind": "setNewPassword",
+      }
+
+      706 |     if (!settled) throw new Error('the screen disappeared');
+      707 |     expect(signOuts).toEqual([{ scope: 'local' }]);
+    > 708 |     expect({ kind: settled.kind, dismiss: canDismiss(settled) }).toEqual({ kind: 'signIn', dismiss: true });
+          |                                                                  ^
+      709 |   });
+      710 |
+      711 |   it('does not read a bare code as email confirmation while Google is open', async () => {
+
+      at Object.toEqual (src/account/__tests__/accountConnector.test.ts:708:66)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 44 skipped, 45 total
+Snapshots:   0 total
+Time:        3.328 s
+Ran all test suites matching src/account/__tests__/accountConnector.test.ts with tests matching "late sign-out lands".
