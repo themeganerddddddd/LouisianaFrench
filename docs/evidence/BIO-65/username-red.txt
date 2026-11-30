@@ -1,0 +1,25 @@
+  ● username step › blocks Save after too_soon, and unblocks it when the learner edits the value
+    Expected: true
+    Received: false
+  ● Console
+  ● username step view › shows that the typed name is available, with a check inside the cajun field and dark text
+    Expected: "#102A43"
+    Received: "#2771CB"
+  ● username step view › shows that the typed name is available, with a check inside the kreole field and dark text
+    Expected: "#102A43"
+    Received: "#08834C"
+  ● username step view › shows a Google provider line above the field, and none for email
+    Unable to find an element with testID: account-provider-line
+  ● username step view › draws the rules helper as small grey text
+    Received has value: undefined
+  ● change username view › opens from Signed in with the current name, the 17A helper under the field and Save disabled
+    Received has value: undefined
+  ● change username view › has no Cancel or Skip link, and Close leaves the name unchanged and closes the modal
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796008779140, "alternate": null, "child": [FiberNode], "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "View", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 1048577, "tag": 5, "treeBaseDuration": 0, "type": "View", "updateQueue": null}}
+  ● change username view › too soon › says the date without the year in the current year, in dark ink, with a neutral field and Save disabled
+    Expected element to have text content:
+    Received:
+  ● change username view › too soon › keeps the year when the date is in another year
+    Unable to find an element with text: You can change your username again on January 5, 2027.
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       9 failed, 208 passed, 217 total

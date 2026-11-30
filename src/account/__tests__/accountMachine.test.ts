@@ -13,7 +13,8 @@ import {
   type DeleteResult,
   type Identity,
   type Provider,
-  type Submit
+  type Submit,
+  usernameSaveBlocked
 } from '../accountMachine';
 import { isValidUsernameFormat } from '../usernameFormat';
 
@@ -754,6 +755,40 @@ describe('username step', () => {
       submit: { status: 'submitting' },
       availability: { status: 'settled', value: 'Ada', reply: 'available' }
     });
+  });
+
+  it('blocks Save after too_soon, and keeps it blocked, with the retry date, while the learner edits', () => {
+    const base = blankStep();
+    if (base.kind !== 'username') throw new Error('expected the username step');
+    const soon = { ...base, draft: 'Ada', submit: { status: 'failed' as const, failure: 'too_soon' as const, retryAt: '2026-12-24T00:00:00.000Z' } };
+    expect(usernameSaveBlocked(soon)).toBe(true);
+    expect(step(soon, { type: 'usernameSaved' }).effect).toBeNull();
+    expect(usernameSaveBlocked({ ...soon, submit: { status: 'failed', failure: 'network' } })).toBe(false);
+    const edited = reduce(soon, { type: 'usernameEdited', value: 'Adam' });
+    expect(usernameSaveBlocked(edited)).toBe(true);
+    expect(edited).toMatchObject({ draft: 'Adam', submit: soon.submit });
+    expect(reduce(edited, { type: 'usernameEdited', value: 'x' })).toMatchObject({ draft: 'x', submit: soon.submit });
+  });
+
+  it('clears a network failure when the learner edits the value', () => {
+    const base = blankStep();
+    if (base.kind !== 'username') throw new Error('expected the username step');
+    const failed = { ...base, draft: 'Ada', submit: { status: 'failed' as const, failure: 'network' as const } };
+    expect(reduce(failed, { type: 'usernameEdited', value: 'Adam' })).toMatchObject({ submit: { status: 'editing' } });
+  });
+
+  it('requires the retry date on a too_soon failure', () => {
+    const base = blankStep();
+    if (base.kind !== 'username') throw new Error('expected the username step');
+    // @ts-expect-error too_soon without retryAt must not type-check
+    const missing: AccountView = { ...base, submit: { status: 'failed', failure: 'too_soon' } };
+    expect(missing.kind).toBe('username');
+  });
+
+  it('keeps the current name when Close skips change mode', () => {
+    const named: Identity = { ...unnamed, username: 'Elise' };
+    const view: AccountView = { ...(blankStep(named) as Extract<AccountView, { kind: 'username' }>), mode: 'change', draft: 'Elisa' };
+    expect(reduce(view, { type: 'usernameSkipped' })).toEqual({ kind: 'signedIn', identity: named, signingOut: false });
   });
 
   it('stays signed in when a null username has no profileRead flag', () => {
