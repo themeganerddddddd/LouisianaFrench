@@ -4,7 +4,7 @@ The modal is not mounted on Home. `SHOW_ACCOUNT_MENU_ENTRY` stays false. Shots c
 
 The stub connector answers `taken...@` with "email taken", a password under 8 characters with "weak password", and anything else with "confirm your email". The set_username paths (session plus name, taken, empty name) are covered by the jest tests, not by these shots.
 
-Board numbers are my reading of the ticket, since the mockups could not be opened: 3A is the empty Create view, 3B is the email-taken error, 3C is the weak-password error, 10 is Confirm your email, and 20A is Create with Continue with Google loading.
+Board numbers are my reading of the ticket, since the mockups could not be opened: 3A is the empty Create view, 3B is the email-taken error, 3C is the weak-password error, 10 is Confirm your email, and 20A is the default Create view with Username (optional) and its helper. The Google loading shots on Create are not a board; they are named c4d-create-google-loading.
 
 ## Click path
 
@@ -13,7 +13,7 @@ Board numbers are my reading of the ticket, since the mockups could not be opene
 3. Type `Elise_1`, `taken@x.com`, and `longenough1`, then tap **Create account**. "That email is already registered." shows under Email (3B).
 4. On a fresh sheet type `ada@x.com` and `abc`, then tap **Create account**. The hint turns into the red error under Password (3C).
 5. On a fresh sheet type `Elise_1`, `ada@x.com`, and `longenough1`, then tap **Create account**. **Confirm your email** opens (10).
-6. On a fresh sheet tap **Continue with Google**. A spinner replaces the Google mark and Close is gone (20A).
+6. On a fresh sheet tap **Continue with Google**. A spinner replaces the Google mark and Close is gone.
 
 ## Regression
 
