@@ -1025,6 +1025,15 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
       expect(screen.queryByText('Set a username')).toBeNull();
     });
 
+    it('draws the email small and grey, like the provider line', () => {
+      open(signedIn(named), language);
+      const email = StyleSheet.flatten(screen.getByTestId('account-email').props.style);
+      const provider = StyleSheet.flatten(screen.getByText('Signed in with Google').props.style);
+      expect(email.color).toBe('#64748B');
+      expect(email.color).toBe(provider.color);
+      expect(email.fontSize).toBe(13);
+    });
+
     it('shows the Google mark on the Google provider line', () => {
       open(signedIn(named), language);
       expect(screen.getByText('Signed in with Google')).toBeOnTheScreen();

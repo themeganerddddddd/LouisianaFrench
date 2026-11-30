@@ -41,3 +41,42 @@ Tests:       2 failed, 120 skipped, 122 total
 Snapshots:   0 total
 Time:        1.953 s, estimated 3 s
 Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx with tests matching "no rule between".
+=== Item 2: email small and grey ===
+
+> louisiana-french-v5@1.0.0 test
+> jest --watchAll=false src/components/account/__tests__/AccountModal.test.tsx -t email small and grey
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › in the cajun accent › draws the email small and grey, like the provider line
+
+    TypeError: Cannot read properties of undefined (reading 'color')
+
+      1030 |       const email = StyleSheet.flatten(screen.getByTestId('account-email').props.style);
+      1031 |       const provider = StyleSheet.flatten(screen.getByText('Signed in with Google').props.style);
+    > 1032 |       expect(email.color).toBe('#64748B');
+           |                    ^
+      1033 |       expect(email.color).toBe(provider.color);
+      1034 |       expect(email.fontSize).toBe(13);
+      1035 |     });
+
+      at Object.color (src/components/account/__tests__/AccountModal.test.tsx:1032:20)
+
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › in the kreole accent › draws the email small and grey, like the provider line
+
+    TypeError: Cannot read properties of undefined (reading 'color')
+
+      1030 |       const email = StyleSheet.flatten(screen.getByTestId('account-email').props.style);
+      1031 |       const provider = StyleSheet.flatten(screen.getByText('Signed in with Google').props.style);
+    > 1032 |       expect(email.color).toBe('#64748B');
+           |                    ^
+      1033 |       expect(email.color).toBe(provider.color);
+      1034 |       expect(email.fontSize).toBe(13);
+      1035 |     });
+
+      at Object.color (src/components/account/__tests__/AccountModal.test.tsx:1032:20)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 122 skipped, 124 total
+Snapshots:   0 total
+Time:        0.883 s, estimated 1 s
+Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx with tests matching "email small and grey".
