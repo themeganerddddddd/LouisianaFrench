@@ -4,7 +4,7 @@ Emulator `emulator-5580` only (`lf-api35`, Expo Go). `emulator-5554` was left al
 
 `SHOW_ACCOUNT_MENU_ENTRY` stays false. The modal is not mounted on Home. These shots use a local harness that is not in this commit. The harness opened first, with a Louisiana French and a Kouri-Vini switch, then one button per sheet. Close returned to the list. Google loading has no Close, so the app was reopened for the next sheet.
 
-Board names follow the review: 1B is the wrong password, 2A is Google loading, and 2B is the Kouri-Vini sign-in card. The Google failure is not a board number.
+Board names follow the review: 1B is the wrong password, 2A is the email sign-in loading (see parity-README.md; the Google loading shots are not a board), and 2B is the Kouri-Vini sign-in card. The Google failure is not a board number.
 
 ## Click path
 
@@ -38,8 +38,8 @@ No crash, blank screen, or stuck control on those paths. Recording was not start
 | c4a-2b-sign-in-kv.png | 2B Sign in, Kouri-Vini |
 | c4a-1b-wrong-password-lf.png | 1B Wrong password, Louisiana French |
 | c4a-1b-wrong-password-kv.png | 1B Wrong password, Kouri-Vini |
-| c4a-2a-google-loading-lf.png | 2A Google loading, Louisiana French |
-| c4a-2a-google-loading-kv.png | 2A Google loading, Kouri-Vini |
+| c4a-google-loading-lf.png | Google loading (not a board), Louisiana French |
+| c4a-google-loading-kv.png | Google loading (not a board), Kouri-Vini |
 | c4a-google-failed-lf.png | Google failure, Louisiana French |
 | c4a-google-failed-kv.png | Google failure, Kouri-Vini |
 | c4a-4a-forgot-lf.png | 4A Forgot, with Back to sign in, Louisiana French |

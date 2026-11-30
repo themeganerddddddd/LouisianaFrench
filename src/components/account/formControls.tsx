@@ -18,6 +18,8 @@ const ERROR_TEXT = '#B91C1C';
 const INK = '#102A43';
 const WHITE = '#FFFFFF';
 const INSET = 16;
+const PASSWORD_TOGGLE = { show: 'Show', hide: 'Hide', showLabel: 'Show password', hideLabel: 'Hide password' }; // TBD-copy
+const TOGGLE_ROOM = 52;
 
 type FieldProps = {
   label: string;
@@ -41,6 +43,7 @@ type ButtonProps = {
   disabled?: boolean;
   loading?: boolean;
   testID?: string;
+  start?: boolean;
 };
 
 type Kind = 'primary' | 'secondary' | 'link' | 'destructive';
@@ -91,8 +94,10 @@ const labelStyle: TextStyle = { color: INK, fontSize: 12, fontWeight: '700', mar
 const errorText: TextStyle = { color: ERROR_TEXT, flexShrink: 1, fontSize: 13, fontWeight: '700' };
 const errorRow: ViewStyle = { alignItems: 'flex-start', flexDirection: 'row', gap: 6, marginTop: 6 };
 const title: TextStyle = { flexShrink: 1, fontSize: 15, fontWeight: '800' };
+const toggleText: TextStyle = { color: INK, fontSize: 13, fontWeight: '600' };
 const fieldWrap: ViewStyle = { justifyContent: 'center' };
 const trailingSlot: ViewStyle = { bottom: 0, justifyContent: 'center', position: 'absolute', top: 0 };
+const startAligned: ViewStyle = { alignSelf: 'flex-start', paddingHorizontal: 0 };
 const frame: ViewStyle = {
   alignItems: 'center',
   borderRadius: 12,
@@ -119,6 +124,7 @@ export function Field({
   trailing
 }: FieldProps) {
   const { focused, onFocus, onBlur } = useFocused();
+  const [revealed, setRevealed] = useState(false);
   const inputStyle = fieldStyle(focused, Boolean(error), accentColor);
   const pad = typeof inputStyle.paddingHorizontal === 'number' ? inputStyle.paddingHorizontal : INSET;
   return (
@@ -128,19 +134,34 @@ export function Field({
         <TextInput
           accessibilityHint={error}
           accessibilityLabel={label}
-          autoCapitalize={autoCapitalize}
+          autoCapitalize={secureTextEntry ? 'none' : autoCapitalize}
+          autoCorrect={secureTextEntry ? false : undefined}
           editable={editable}
           keyboardType={keyboardType}
           onBlur={onBlur}
           onChangeText={onChangeText}
           onFocus={onFocus}
           placeholder={placeholder}
-          secureTextEntry={secureTextEntry}
-          style={trailing ? [inputStyle, { paddingRight: pad + 26 }] : inputStyle}
+          secureTextEntry={secureTextEntry && !revealed}
+          style={secureTextEntry ? [inputStyle, { paddingRight: pad + TOGGLE_ROOM }] : trailing ? [inputStyle, { paddingRight: pad + 26 }] : inputStyle}
           testID={testID}
           value={value}
         />
         {trailing ? <View pointerEvents="none" style={[trailingSlot, { right: pad }]}>{trailing}</View> : null}
+        {secureTextEntry ? (
+          <Pressable
+            accessibilityLabel={revealed ? PASSWORD_TOGGLE.hideLabel : PASSWORD_TOGGLE.showLabel}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: editable === false }}
+            disabled={editable === false}
+            hitSlop={{ left: 8, right: 8 }}
+            onPress={() => setRevealed((shown) => !shown)}
+            style={[trailingSlot, { right: pad }]}
+            testID={testID ? `${testID}-toggle` : undefined}
+          >
+            <Text style={toggleText}>{revealed ? PASSWORD_TOGGLE.hide : PASSWORD_TOGGLE.show}</Text>
+          </Pressable>
+        ) : null}
       </View>
       {error ? (
         <View style={errorRow}>
@@ -176,7 +197,8 @@ function Control({
   testID,
   loading,
   confirm,
-  kind
+  kind,
+  start
 }: ButtonProps & { confirm?: boolean; kind: Kind }) {
   const blocked = Boolean(disabled || loading);
   const { focused, onFocus, onBlur } = useFocused();
@@ -198,6 +220,7 @@ function Control({
           opacity: blocked ? 0.55 : 1,
           width: kind === 'primary' ? '100%' : undefined
         },
+        start ? startAligned : null,
         focusRing(focused && !blocked, accentColor)
       ]}
       testID={testID}

@@ -512,8 +512,8 @@ describe('create account view', () => {
   const base = connector(async () => ({ ok: false, failure: 'unknown' }));
 
   function fill(name: string) {
-    fireEvent.press(screen.getByRole('link', { name: 'Create account' }));
-    if (name) fireEvent.changeText(screen.getByLabelText('Username'), name);
+    fireEvent.press(screen.getByRole('link', { name: 'Create an account' }));
+    if (name) fireEvent.changeText(screen.getByLabelText('Username (optional)'), name);
     fireEvent.changeText(screen.getByLabelText('Email'), 'ada@example.com');
     fireEvent.changeText(screen.getByLabelText('Password'), 'secret12');
     fireEvent.press(screen.getByRole('button', { name: 'Create account' }));
@@ -521,7 +521,7 @@ describe('create account view', () => {
 
   it('shows Username, Email, Password with the hint, Google, and no Display name', () => {
     sheet(createView());
-    expect(screen.getByLabelText('Username')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Username (optional)')).toBeOnTheScreen();
     expect(screen.getByLabelText('Email')).toBeOnTheScreen();
     expect(screen.getByLabelText('Password')).toBeOnTheScreen();
     expect(screen.getByText('At least 8 characters.')).toBeOnTheScreen();
@@ -534,7 +534,7 @@ describe('create account view', () => {
     expect(screen.getByLabelText('Email').props.accessibilityHint).toBe('That email is already registered.');
     screen.unmount();
     sheet(createView({ submit: { status: 'failed', failure: 'weakPassword' } }));
-    expect(screen.getByLabelText('Password').props.accessibilityHint).toBe('At least 8 characters.');
+    expect(screen.getByLabelText('Password').props.accessibilityHint).toBe('Use at least 8 characters.');
   });
 
   it('does not show the password hint as an error for a wrong-credentials failure', () => {
@@ -859,6 +859,109 @@ describe('account header and T-Boy, as on the boards', () => {
       expect(within(header).getByRole('button', { name: 'Back' })).toBeOnTheScreen();
       expect(within(header).getByTestId('account-close')).toBeOnTheScreen();
       expect(within(header).queryByText('Delete your account?')).toBeNull();
+    });
+  });
+});
+
+
+function testIdsInOrder(node: unknown): string[] {
+  if (!node || typeof node !== 'object') return [];
+  if (Array.isArray(node)) return node.flatMap(testIdsInOrder);
+  const { props, children } = node as { props?: { testID?: string }; children?: unknown };
+  return [...(props?.testID ? [props.testID] : []), ...testIdsInOrder(children)];
+}
+
+describe('Sign in and Create, as on boards 1A, 3A, 3C and 20A', () => {
+  const create: AccountView = { kind: 'create', username: '', email: '', password: '', submit: { status: 'editing' } };
+
+  describe.each(['cajun', 'kreole'] as const)('in the %s accent', (language) => {
+    const accent = accentFor(language);
+
+    it('Sign in draws an "or" between Continue with Google and the email field, with the multicolor Google mark', () => {
+      sheet(idle, accent);
+      expect(within(screen.getByTestId('account-or')).getByText('or')).toBeOnTheScreen();
+      expect(within(screen.getByTestId('account-google')).getByTestId('account-google-mark')).toBeOnTheScreen();
+    });
+
+    it('Sign in shows Show in the password field, and it reveals then hides the password', () => {
+      sheet({ ...idle, password: 'secret12' }, accent);
+      expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+      fireEvent.press(screen.getByRole('button', { name: 'Show password' }));
+      expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(false);
+      expect(screen.getByText('Hide')).toBeOnTheScreen();
+      fireEvent.press(screen.getByRole('button', { name: 'Hide password' }));
+      expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+      expect(screen.getByText('Show')).toBeOnTheScreen();
+    });
+
+    it('Sign in left-aligns Forgot password? and Create an account', () => {
+      sheet(idle, accent);
+      expect(screen.getByRole('link', { name: 'Create an account' })).toBeOnTheScreen();
+      for (const id of ['account-forgot', 'account-create']) {
+        expect(StyleSheet.flatten(screen.getByTestId(id).props.style).alignSelf).toBe('flex-start');
+      }
+    });
+
+    it('Create draws an "or", Username (optional), the always-visible username helper and the back link', () => {
+      sheet(create, accent);
+      expect(within(screen.getByTestId('account-or')).getByText('or')).toBeOnTheScreen();
+      expect(screen.getByLabelText('Username (optional)')).toBeOnTheScreen();
+      expect(screen.getByText('3–20 characters. Start with a letter.')).toBeOnTheScreen();
+      expect(screen.getByRole('link', { name: 'I already have an account' })).toBeOnTheScreen();
+    });
+
+    it('Create keeps the hint "At least 8 characters." and shows "Use at least 8 characters." as the error, with Show', () => {
+      sheet(create, accent);
+      expect(screen.getByText('At least 8 characters.')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Show password' })).toBeOnTheScreen();
+      screen.unmount();
+      sheet({ ...create, submit: { status: 'failed', failure: 'weakPassword' } }, accent);
+      expect(screen.getByText('Use at least 8 characters.')).toBeOnTheScreen();
+      expect(screen.queryByText('At least 8 characters.')).toBeNull();
+    });
+
+    it('Set new password shows Show and the short-password error "Use at least 8 characters."', () => {
+      sheet({ ...replacing, submit: { status: 'failed', failure: 'weakPassword' } }, accent);
+      expect(screen.getByText('Use at least 8 characters.')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'Show password' })).toBeOnTheScreen();
+    });
+
+    it('Sign in and Create draw the "or" after Continue with Google and before the first field', () => {
+      for (const view of [idle, create]) {
+        const shown = sheet(view, accent);
+        const order = testIdsInOrder(screen.toJSON());
+        const first = view.kind === 'create' ? 'account-username' : 'account-email';
+        expect(order.indexOf('account-google')).toBeGreaterThanOrEqual(0);
+        expect(order.indexOf('account-or')).toBeGreaterThan(order.indexOf('account-google'));
+        expect(order.indexOf(first)).toBeGreaterThan(order.indexOf('account-or'));
+        shown.unmount();
+      }
+    });
+
+    it('Sign in draws the "or" between two rules and Create draws a bare "or", as on the boards', () => {
+      const signIn = sheet(idle, accent);
+      expect(screen.getByTestId('account-or').children).toHaveLength(3);
+      signIn.unmount();
+      sheet(create, accent);
+      expect(screen.getByTestId('account-or').children).toHaveLength(1);
+      expect(within(screen.getByTestId('account-or')).getByText('or')).toBeOnTheScreen();
+    });
+
+    it('locks Show while the sign-in is loading or Google is open', () => {
+      for (const view of [submitting, oauth]) {
+        const shown = sheet(view, accent);
+        const toggle = screen.getByRole('button', { name: 'Show password' });
+        expect(toggle.props.accessibilityState.disabled).toBe(true);
+        fireEvent.press(toggle);
+        expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+        shown.unmount();
+      }
+    });
+
+    it('hides the username helper while the username error shows', () => {
+      sheet({ ...create, username: 'ab', submit: { status: 'failed', failure: 'invalidUsername' } }, accent);
+      expect(screen.getByRole('alert')).toHaveTextContent(LENGTH);
+      expect(screen.queryByText('3–20 characters. Start with a letter.')).toBeNull();
     });
   });
 });

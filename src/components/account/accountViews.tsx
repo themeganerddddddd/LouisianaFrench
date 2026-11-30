@@ -1,4 +1,4 @@
-import { Feather, FontAwesome5 } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } 
 // English placeholders. Louisiana French and Kouri-Vini are TBD-copy.
 const GOOGLE = { // TBD-copy
   label: 'Continue with Google',
+  or: 'or',
   failed: 'Google sign-in did not finish. Try again.'
 };
 
@@ -19,7 +20,7 @@ const SIGN_IN = { // TBD-copy
   password: 'Password',
   submit: 'Sign in',
   forgot: 'Forgot password?',
-  create: 'Create account',
+  create: 'Create an account',
   wrongPassword: 'That email or password is not right.',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
@@ -29,13 +30,15 @@ const SIGN_IN = { // TBD-copy
 const CREATE = { // TBD-copy
   title: 'Create an account',
   says: "A username, an email, and a password. That's the account.",
-  username: 'Username',
+  username: 'Username (optional)',
+  usernameHelper: '3–20 characters. Start with a letter.',
   email: 'Email',
   password: 'Password',
   passwordHint: 'At least 8 characters.',
+  passwordShort: 'Use at least 8 characters.',
   emailTaken: 'That email is already registered.',
   submit: 'Create account',
-  back: 'Sign in',
+  back: 'I already have an account',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
   failed: 'Sign-up failed.'
@@ -85,6 +88,7 @@ const NEW_PASSWORD = { // TBD-copy
   says: 'Choose a new password. Home stays closed until it is saved.',
   label: 'New password',
   hint: 'At least 8 characters.',
+  short: 'Use at least 8 characters.',
   submit: 'Save password',
   network: 'The network failed. Try again.',
   unavailable: 'Sign-in is unavailable.',
@@ -128,6 +132,7 @@ const DELETE = { // TBD-copy
 };
 
 const T_BOY = require('../../../assets/images/mainscreen.png');
+const GOOGLE_G = require('../../../assets/images/google-g.png');
 
 // Opaque, so the bubble tail can cover the bubble border it overlaps.
 function tint(accentColor: string, amount: number): string {
@@ -223,6 +228,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
       <TBoySays text={SIGN_IN.says} accentColor={accentColor} />
       {failedAt(view.submit, 'google') ? <GoogleError /> : null}
       <GoogleButton locked={locked} oauth={oauth} dispatch={dispatch} accentColor={accentColor} />
+      <OrDivider rules />
       <Field
         label={SIGN_IN.email}
         value={view.email}
@@ -257,6 +263,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
         onPress={() => dispatch({ type: 'navigated', to: 'forgot' })}
         accentColor={accentColor}
         disabled={locked}
+        start
         testID="account-forgot"
       />
       <LinkButton
@@ -264,6 +271,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
         onPress={() => dispatch({ type: 'navigated', to: 'create' })}
         accentColor={accentColor}
         disabled={locked}
+        start
         testID="account-create"
       />
     </View>
@@ -272,12 +280,14 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
 
 export function CreateView({ view, dispatch, accentColor }: { view: Create; dispatch: Dispatch; accentColor: string }) {
   const locked = busy(view.submit.status);
-  const weak = errorAt(view.submit, 'password', (failure) => failure === 'weakPassword' ? CREATE.passwordHint : undefined);
+  const usernameError = errorAt(view.submit, 'username', () => formatError(view.username));
+  const weak = errorAt(view.submit, 'password', (failure) => failure === 'weakPassword' ? CREATE.passwordShort : undefined);
   return (
     <View style={styles.stack}>
       <TBoySays text={CREATE.says} accentColor={accentColor} />
       {failedAt(view.submit, 'google') ? <GoogleError /> : null}
       <GoogleButton locked={locked} oauth={view.submit.status === 'oauth'} dispatch={dispatch} accentColor={accentColor} />
+      <OrDivider />
       <Field
         label={CREATE.username}
         value={view.username}
@@ -286,9 +296,10 @@ export function CreateView({ view, dispatch, accentColor }: { view: Create; disp
         accentColor={accentColor}
         editable={!locked}
         autoCapitalize="none"
-        error={errorAt(view.submit, 'username', () => formatError(view.username))}
+        error={usernameError}
         testID="account-username"
       />
+      {usernameError ? null : <Text style={styles.helper}>{CREATE.usernameHelper}</Text>}
       <Field
         label={CREATE.email}
         value={view.email}
@@ -310,7 +321,7 @@ export function CreateView({ view, dispatch, accentColor }: { view: Create; disp
         error={weak}
         testID="account-password"
       />
-      {weak ? null : <Text>{CREATE.passwordHint}</Text>}
+      {weak ? null : <Text style={styles.helper}>{CREATE.passwordHint}</Text>}
       <PrimaryButton
         label={CREATE.submit}
         onPress={() => dispatch({ type: 'submitted' })}
@@ -397,10 +408,20 @@ function GoogleButton({ locked, oauth, dispatch, accentColor }: {
       {oauth ? (
         <ActivityIndicator color={accentColor} testID="account-google-spinner" />
       ) : (
-        <FontAwesome5 name="google" size={18} color="#DB4437" />
+        <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-google-mark" />
       )}
       <Text style={styles.googleLabel}>{GOOGLE.label}</Text>
     </Pressable>
+  );
+}
+
+function OrDivider({ rules = false }: { rules?: boolean }) {
+  return (
+    <View style={styles.or} testID="account-or">
+      {rules ? <View style={styles.rule} /> : null}
+      <Text style={styles.orText}>{GOOGLE.or}</Text>
+      {rules ? <View style={styles.rule} /> : null}
+    </View>
   );
 }
 
@@ -481,7 +502,7 @@ export function InboxView({ view, dispatch, accentColor }: { view: Inbox; dispat
 export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewPassword; dispatch: Dispatch; accentColor: string }) {
   const locked = busy(view.submit.status);
   const error = view.submit.status === 'failed'
-    ? view.submit.failure === 'weakPassword' ? NEW_PASSWORD.hint : otherFailure(view.submit.failure, NEW_PASSWORD)
+    ? view.submit.failure === 'weakPassword' ? NEW_PASSWORD.short : otherFailure(view.submit.failure, NEW_PASSWORD)
     : undefined;
   return (
     <View style={styles.stack}>
@@ -496,7 +517,7 @@ export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewP
         error={error}
         testID="account-new-password"
       />
-      {error ? null : <Text>{NEW_PASSWORD.hint}</Text>}
+      {error ? null : <Text style={styles.helper}>{NEW_PASSWORD.hint}</Text>}
       <PrimaryButton
         label={NEW_PASSWORD.submit}
         onPress={() => dispatch({ type: 'submitted' })}
@@ -630,6 +651,11 @@ const styles = StyleSheet.create({
     borderWidth: 1, flexDirection: 'row', gap: 8, justifyContent: 'center', minHeight: 48
   },
   googleLabel: { color: '#102A43', fontSize: 15, fontWeight: '800' },
+  googleMark: { height: 18, width: 18 },
+  or: { alignItems: 'center', flexDirection: 'row', gap: 10, justifyContent: 'center' },
+  rule: { backgroundColor: '#CBD5E1', flex: 1, height: 1 },
+  orText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
+  helper: { color: '#64748B', fontSize: 13 },
   locked: { opacity: 0.55 },
   error: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   status: { alignItems: 'center', flexDirection: 'row', gap: 6 },

@@ -1,0 +1,30 @@
+Sign in and Create parity (PR B), red on e38d15b plus the new tests: no Show toggle, no "or" divider, no Google mark, old copy.
+
+● Field password toggle › gives a secure field a Show toggle that flips to Hide and back, with an accessibility label
+Unable to find an element with role: button, name: Show password
+● create account view › shows Username, Email, Password with the hint, Google, and no Display name
+Unable to find an element with accessibility label: Username (optional)
+● create account view › shows emailTaken under Email and the hint as an error for a weak password
+Expected: "Use at least 8 characters."
+Received: "At least 8 characters."
+● create account view › sends the typed name to sign-up and goes on without the step when it was saved
+Unable to find an element with role: link, name: Create an account
+● create account view › lands in the step with the typed value and the taken error when set_username failed
+● create account view › lands in the step for an empty username with a session
+● create account view › shows Confirm your email for confirmSignUp and calls no RPC
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Sign in draws an "or" between Continue with Google and the email field, with the multicolor Google mark
+Unable to find an element with testID: account-or
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Sign in shows Show in the password field, and it reveals then hides the password
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Sign in left-aligns Forgot password? and Create an account
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Create draws an "or", Username (optional), the always-visible username helper and the back link
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Create keeps the hint "At least 8 characters." and shows "Use at least 8 characters." as the error, with Show
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Set new password shows Show and the short-password error "Use at least 8 characters."
+Unable to find an element with text: Use at least 8 characters.
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Sign in draws an "or" between Continue with Google and the email field, with the multicolor Google mark
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Sign in shows Show in the password field, and it reveals then hides the password
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Sign in left-aligns Forgot password? and Create an account
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Create draws an "or", Username (optional), the always-visible username helper and the back link
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Create keeps the hint "At least 8 characters." and shows "Use at least 8 characters." as the error, with Show
+● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Set new password shows Show and the short-password error "Use at least 8 characters."
+Test Suites: 2 failed, 2 total
+Tests:       19 failed, 89 passed, 108 total
