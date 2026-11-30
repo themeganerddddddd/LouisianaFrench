@@ -228,7 +228,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
       <TBoySays text={SIGN_IN.says} accentColor={accentColor} />
       {failedAt(view.submit, 'google') ? <GoogleError /> : null}
       <GoogleButton locked={locked} oauth={oauth} dispatch={dispatch} accentColor={accentColor} />
-      <OrDivider />
+      <OrDivider rules />
       <Field
         label={SIGN_IN.email}
         value={view.email}
@@ -280,6 +280,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
 
 export function CreateView({ view, dispatch, accentColor }: { view: Create; dispatch: Dispatch; accentColor: string }) {
   const locked = busy(view.submit.status);
+  const usernameError = errorAt(view.submit, 'username', () => formatError(view.username));
   const weak = errorAt(view.submit, 'password', (failure) => failure === 'weakPassword' ? CREATE.passwordShort : undefined);
   return (
     <View style={styles.stack}>
@@ -295,10 +296,10 @@ export function CreateView({ view, dispatch, accentColor }: { view: Create; disp
         accentColor={accentColor}
         editable={!locked}
         autoCapitalize="none"
-        error={errorAt(view.submit, 'username', () => formatError(view.username))}
+        error={usernameError}
         testID="account-username"
       />
-      <Text style={styles.helper}>{CREATE.usernameHelper}</Text>
+      {usernameError ? null : <Text style={styles.helper}>{CREATE.usernameHelper}</Text>}
       <Field
         label={CREATE.email}
         value={view.email}
@@ -414,12 +415,12 @@ function GoogleButton({ locked, oauth, dispatch, accentColor }: {
   );
 }
 
-function OrDivider() {
+function OrDivider({ rules = false }: { rules?: boolean }) {
   return (
     <View style={styles.or} testID="account-or">
-      <View style={styles.rule} />
+      {rules ? <View style={styles.rule} /> : null}
       <Text style={styles.orText}>{GOOGLE.or}</Text>
-      <View style={styles.rule} />
+      {rules ? <View style={styles.rule} /> : null}
     </View>
   );
 }
@@ -651,7 +652,7 @@ const styles = StyleSheet.create({
   },
   googleLabel: { color: '#102A43', fontSize: 15, fontWeight: '800' },
   googleMark: { height: 18, width: 18 },
-  or: { alignItems: 'center', flexDirection: 'row', gap: 10 },
+  or: { alignItems: 'center', flexDirection: 'row', gap: 10, justifyContent: 'center' },
   rule: { backgroundColor: '#CBD5E1', flex: 1, height: 1 },
   orText: { color: '#64748B', fontSize: 13, fontWeight: '600' },
   helper: { color: '#64748B', fontSize: 13 },

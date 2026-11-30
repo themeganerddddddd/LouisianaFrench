@@ -1,6 +1,6 @@
 """Render Google's official four-color "G" mark to assets/images/google-g.png.
 
-react-native-svg is not installed, so the app ships a PNG. Run: python3 scripts/make_google_g.py
+react-native-svg is not installed, so the app ships a PNG. Needs Pillow (pip install pillow). Run: python3 scripts/make_google_g.py
 The paths are Google's 48x48 sign-in mark; shapes are filled at 8x and downsampled for smooth edges.
 """
 import re

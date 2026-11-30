@@ -134,7 +134,8 @@ export function Field({
         <TextInput
           accessibilityHint={error}
           accessibilityLabel={label}
-          autoCapitalize={autoCapitalize}
+          autoCapitalize={secureTextEntry ? 'none' : autoCapitalize}
+          autoCorrect={secureTextEntry ? false : undefined}
           editable={editable}
           keyboardType={keyboardType}
           onBlur={onBlur}
@@ -151,6 +152,8 @@ export function Field({
           <Pressable
             accessibilityLabel={revealed ? PASSWORD_TOGGLE.hideLabel : PASSWORD_TOGGLE.showLabel}
             accessibilityRole="button"
+            accessibilityState={{ disabled: editable === false }}
+            disabled={editable === false}
             hitSlop={{ left: 8, right: 8 }}
             onPress={() => setRevealed((shown) => !shown)}
             style={[trailingSlot, { right: pad }]}
