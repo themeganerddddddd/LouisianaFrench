@@ -1,7 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { act, render } from '@testing-library/react-native';
+import { act, render, renderHook } from '@testing-library/react-native';
 import { createElement } from 'react';
 
+import { createIdentityConnector } from '../../identity/connector';
 import { createAccountConnector, type AccountClient } from '../accountConnector';
 import { canDismiss } from '../accountMachine';
 import { runAccountEffect } from '../runAccountEffects';
@@ -659,6 +660,44 @@ describe('account connector', () => {
     }).toEqual({ kind: 'signIn', dismiss: true, retryOk: false });
   });
 
+  // Stores sessions as supabase-js does: a save copies the stored session when it starts and writes
+  // that copy back when it succeeds, an exchange stores a new session, and a sign-out clears it.
+  function storedSession(token: string | null, { holdSignOuts = false } = {}) {
+    type Stored = { access_token: string; user: typeof SESSION_USER } | null;
+    let stored: Stored = token ? { access_token: token, user: SESSION_USER } : null;
+    const writes: (string | null)[] = [];
+    const store = (next: Stored) => {
+      stored = next;
+      writes.push(next?.access_token ?? null);
+    };
+    const saves: (() => void)[] = [];
+    const exchanges: (() => void)[] = [];
+    const signOuts: (() => void)[] = [];
+    const fake = client({
+      getSession: async () => ({ data: { session: stored } }),
+      updateUser: () => {
+        const read = stored;
+        return new Promise((resolve) => saves.push(() => {
+          store(read);
+          resolve({ data: { user: SESSION_USER }, error: null });
+        }));
+      },
+      exchangeCodeForSession: (code: string) => new Promise((resolve) => exchanges.push(() => {
+        store({ access_token: code, user: SESSION_USER });
+        resolve({ data: { session: { user: SESSION_USER } }, error: null });
+      })),
+      signOut: () => new Promise((resolve) => {
+        const end = () => {
+          store(null);
+          resolve({ error: null });
+        };
+        if (holdSignOuts) signOuts.push(end);
+        else end();
+      })
+    });
+    return { client: fake, saves, exchanges, signOuts, writes, stored: () => stored?.access_token ?? null };
+  }
+
   describe('a late sign-out while a set-new-password retry is saving', () => {
     // The retry read the session before the sign-out, so the server answers it, not supabase-js.
     const SAME_PASSWORD = {
@@ -748,6 +787,110 @@ describe('account connector', () => {
       expect(signIns).toEqual([{ email: 'ada@example.com', password: 'new-password' }]);
       expect(view()).toMatchObject({ kind: 'signedIn', identity: { id: 'learner-1' } });
     });
+
+    it('signs out again and announces no one when the retry succeeds after the sign-out', async () => {
+      jest.useFakeTimers();
+      try {
+        const session = storedSession('recovery');
+        const identity = createIdentityConnector({ client: session.client });
+        const heard: unknown[] = [];
+        identity.subscribe((next: unknown) => heard.push(next));
+        const { result } = renderHook(() => useAccountMachine(identity.account, null));
+        const step = (run: () => void, ms = 0) => act(async () => {
+          run();
+          await jest.advanceTimersByTimeAsync(ms);
+        });
+
+        await step(() => {
+          result.current.dispatch({ type: 'recoveryLinkOpened' });
+          result.current.dispatch({ type: 'edited', field: 'password', value: 'new-password' });
+          result.current.dispatch({ type: 'submitted' });
+        }, 15000);
+        await step(() => result.current.dispatch({ type: 'submitted' }));
+        await step(() => session.saves[0]());
+        await step(() => session.saves[1]());
+
+        expect({
+          announced: heard.filter((next) => next !== null),
+          identity: await identity.getIdentity(),
+          writes: session.writes,
+          stored: session.stored(),
+          view: { kind: result.current.view.kind, dismiss: canDismiss(result.current.view) }
+        }).toEqual({
+          announced: [],
+          identity: null,
+          // The late save, its sign-out, the retry saving the session it read, and the second sign-out.
+          writes: ['recovery', null, 'recovery', null],
+          stored: null,
+          view: { kind: 'signIn', dismiss: true }
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
+  it('announces a save that succeeds after a late email link signs out its own session', async () => {
+    jest.useFakeTimers();
+    try {
+      const session = storedSession(null);
+      const heard: unknown[] = [];
+      const connector = openConnector({ client: session.client, onIdentity: (next) => heard.push(next) });
+      const learner = { id: 'learner-1', email: 'ada@example.com', username: null, provider: 'email' };
+
+      const recovery = connector.consumeAuthUrl(`${REDIRECT}?code=recovery&type=recovery`);
+      session.exchanges[0]();
+      expect(await recovery).toEqual({ type: 'recoveryLinkOpened' });
+      const second = connector.consumeAuthUrl(`${REDIRECT}?code=second&type=signup`);
+      await jest.advanceTimersByTimeAsync(15000);
+      expect(await second).toEqual({ type: 'linkFailed', failure: 'network' });
+      const save = connector.updatePassword('new-password');
+      session.exchanges[1]();
+      await jest.advanceTimersByTimeAsync(0);
+      session.saves[0]();
+
+      expect({ save: await save, heard, writes: session.writes, stored: session.stored() }).toEqual({
+        save: { ok: true, profileRead: false, identity: learner },
+        heard: [learner, null, learner],
+        // The second link's late sign-out ends its own session, not the recovery session the save read.
+        writes: ['recovery', 'second', null, 'recovery'],
+        stored: 'recovery'
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('signs out a retry that started while a late save was still signing out', async () => {
+    jest.useFakeTimers();
+    try {
+      const session = storedSession('recovery', { holdSignOuts: true });
+      const endSignOuts = () => session.signOuts.splice(0).forEach((end) => end());
+      const heard: unknown[] = [];
+      const connector = openConnector({ client: session.client, onIdentity: (next) => heard.push(next) });
+
+      const first = connector.updatePassword('new-password');
+      await jest.advanceTimersByTimeAsync(15000);
+      expect(await first).toEqual({ ok: false, failure: 'network' });
+      session.saves[0]();
+      await jest.advanceTimersByTimeAsync(0);
+      const retry = connector.updatePassword('new-password');
+      endSignOuts();
+      await jest.advanceTimersByTimeAsync(0);
+      session.saves[1]();
+      await jest.advanceTimersByTimeAsync(0);
+      endSignOuts();
+
+      expect({ retry: await retry, heard, writes: session.writes, stored: session.stored() }).toEqual({
+        retry: { ok: false, failure: 'unknown' },
+        heard: [null, null],
+        // The retry read the recovery session before the late sign-out removed it, and writes it back.
+        writes: ['recovery', null, 'recovery', null],
+        stored: null
+      });
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('does not read a bare code as email confirmation while Google is open', async () => {

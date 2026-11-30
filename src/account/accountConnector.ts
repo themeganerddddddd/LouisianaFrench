@@ -170,6 +170,7 @@ export function createAccountConnector({
   const unavailable: AuthResult = { ok: false, failure: 'unavailable' }
   let attempt = 0
   let succeeded = 0
+  let signedOutThrough = 0
   let oauthInFlight = false
   let onLate: (event: AccountEvent) => void = () => {}
   function beginAttempt() {
@@ -185,9 +186,14 @@ export function createAccountConnector({
   function settleLate<R>(pending: Promise<R>, mine: number, hasUser: (result: R) => boolean, leave?: AccountEvent) {
     void pending.then((result) => {
       if (!hasUser(result) || !orphaned(mine) || !client) return
+      // A late link or Google exchange signs out its own new session, not the one in-flight saves read.
+      if (leave) signedOutThrough = attempt
       void client.auth.signOut({ scope: 'local' }).catch(() => undefined).then(() => {
         onIdentity(null)
-        if (leave) onLate(leave)
+        if (!leave) return
+        // The session stays stored until the logout request returns, so a save started meanwhile read it.
+        signedOutThrough = attempt
+        onLate(leave)
       })
     })
   }
@@ -240,6 +246,11 @@ export function createAccountConnector({
       }
       const user = updated.data?.user || updated.data?.session?.user
       if (updated.error || !user) return fail(updated.error)
+      if (mine <= signedOutThrough) {
+        // supabase-js re-saves the session this save read, which the late sign-out ended.
+        await endLocalSession()
+        return { ok: false, failure: 'unknown' }
+      }
       noteSuccess(mine)
       return announce(await signedIn(client, user, 'email'))
     },
