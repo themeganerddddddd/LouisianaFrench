@@ -659,53 +659,95 @@ describe('account connector', () => {
     }).toEqual({ kind: 'signIn', dismiss: true, retryOk: false });
   });
 
-  it('leaves set-new-password when the late sign-out lands while a retry is still saving', async () => {
-    const signOuts: unknown[] = [];
-    const releases: ((value: unknown) => void)[] = [];
-    const connector = openConnector({
-      timeoutMs: 20,
-      client: client({
-        updateUser: () => new Promise((resolve) => { releases.push(resolve); }),
-        signOut: async (input: unknown) => {
-          signOuts.push(input);
-          return { error: null };
-        }
-      })
-    });
-    const slot: { view?: ReturnType<typeof useAccountMachine>['view']; dispatch?: ReturnType<typeof useAccountMachine>['dispatch'] } = {};
-    function Screen() {
-      const machine = useAccountMachine(connector, null);
-      slot.view = machine.view;
-      slot.dispatch = machine.dispatch;
-      return null;
-    }
-    render(createElement(Screen));
-    const dispatch = slot.dispatch;
-    if (!dispatch) throw new Error('the screen did not render');
-    await act(async () => {
-      dispatch({ type: 'recoveryLinkOpened' });
-      dispatch({ type: 'edited', field: 'password', value: 'new-password' });
-      dispatch({ type: 'submitted' });
-      await new Promise((resolve) => setTimeout(resolve, 40));
-    });
-    await act(async () => {
-      dispatch({ type: 'submitted' });
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    expect(slot.view).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+  describe('a late sign-out while a set-new-password retry is saving', () => {
+    // The retry read the session before the sign-out, so the server answers it, not supabase-js.
+    const SAME_PASSWORD = {
+      data: { user: null },
+      error: { code: 'same_password', message: 'New password should be different from the old password.' }
+    };
 
-    await act(async () => {
-      releases[0]({ data: { user: SESSION_USER }, error: null });
-      await new Promise((resolve) => setTimeout(resolve, 0));
+    async function lateSignOutDuringRetry() {
+      const signOuts: unknown[] = [];
+      const signIns: unknown[] = [];
+      const saves: ((value: unknown) => void)[] = [];
+      const connector = openConnector({
+        timeoutMs: 20,
+        client: client({
+          updateUser: () => new Promise((resolve) => { saves.push(resolve); }),
+          signInWithPassword: async (input: unknown) => {
+            signIns.push(input);
+            return { data: { session: { user: SESSION_USER } }, error: null };
+          },
+          signOut: async (input: unknown) => {
+            signOuts.push(input);
+            return { error: null };
+          }
+        })
+      });
+      const slot: { view?: ReturnType<typeof useAccountMachine>['view']; dispatch?: ReturnType<typeof useAccountMachine>['dispatch'] } = {};
+      function Screen() {
+        const machine = useAccountMachine(connector, null);
+        slot.view = machine.view;
+        slot.dispatch = machine.dispatch;
+        return null;
+      }
+      render(createElement(Screen));
+      const dispatch = slot.dispatch;
+      if (!dispatch) throw new Error('the screen did not render');
+      async function step(run: () => void, waitMs = 0) {
+        await act(async () => {
+          run();
+          await new Promise((resolve) => setTimeout(resolve, waitMs));
+        });
+      }
+      function view() {
+        if (!slot.view) throw new Error('the screen disappeared');
+        return slot.view;
+      }
+      await step(() => {
+        dispatch({ type: 'recoveryLinkOpened' });
+        dispatch({ type: 'edited', field: 'password', value: 'new-password' });
+        dispatch({ type: 'submitted' });
+      }, 40);
+      await step(() => dispatch({ type: 'submitted' }));
+      await step(() => saves[0]({ data: { user: SESSION_USER }, error: null }));
+      expect(signOuts).toEqual([{ scope: 'local' }]);
+      return { dispatch, step, view, settleRetry: saves[1], signIns };
+    }
+
+    it('keeps the spinner, then opens a dismissible sign in when the retry fails', async () => {
+      const { step, view, settleRetry } = await lateSignOutDuringRetry();
+      expect(view()).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+
+      await step(() => settleRetry(SAME_PASSWORD));
+      expect({ kind: view().kind, dismiss: canDismiss(view()) }).toEqual({ kind: 'signIn', dismiss: true });
     });
-    await act(async () => {
-      releases[1]({ data: { user: null }, error: { message: 'Auth session missing!' } });
-      await new Promise((resolve) => setTimeout(resolve, 0));
+
+    it('keeps the spinner, then opens a dismissible sign in when the retry succeeds', async () => {
+      const { step, view, settleRetry } = await lateSignOutDuringRetry();
+      expect(view()).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+
+      await step(() => settleRetry({ data: { user: SESSION_USER }, error: null }));
+      expect({ kind: view().kind, dismiss: canDismiss(view()) }).toEqual({ kind: 'signIn', dismiss: true });
     });
-    const settled = slot.view;
-    if (!settled) throw new Error('the screen disappeared');
-    expect(signOuts).toEqual([{ scope: 'local' }]);
-    expect({ kind: settled.kind, dismiss: canDismiss(settled) }).toEqual({ kind: 'signIn', dismiss: true });
+
+    it('lets a new sign in start only after the retry settles, so the retry cannot fail it', async () => {
+      const { dispatch, step, view, settleRetry, signIns } = await lateSignOutDuringRetry();
+      const signIn = () => {
+        dispatch({ type: 'navigated', to: 'signIn' });
+        dispatch({ type: 'edited', field: 'email', value: 'ada@example.com' });
+        dispatch({ type: 'edited', field: 'password', value: 'new-password' });
+        dispatch({ type: 'submitted' });
+      };
+      await step(signIn);
+      expect(signIns).toEqual([]);
+      expect(view()).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+
+      await step(() => settleRetry(SAME_PASSWORD));
+      await step(signIn);
+      expect(signIns).toEqual([{ email: 'ada@example.com', password: 'new-password' }]);
+      expect(view()).toMatchObject({ kind: 'signedIn', identity: { id: 'learner-1' } });
+    });
   });
 
   it('does not read a bare code as email confirmation while Google is open', async () => {
