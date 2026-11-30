@@ -495,14 +495,15 @@ describe('change username view', () => {
     expect(screen.getByRole('link', { name: 'Change username' })).toBeOnTheScreen();
   });
 
-  it('enables Save for a re-cased value, calls the RPC and returns to Signed in with the new name', async () => {
+  it('enables Save for a re-cased value, calls the RPC and shows Username saved, then Signed in on Continue', async () => {
     const setUsername = jest.fn(async (name: string) => ({ ok: true as const, username: name }));
     changing(setUsername);
     fireEvent.changeText(screen.getByLabelText('Username'), 'ELISE');
     await waitFor(() => expect(save().props.accessibilityState.disabled).toBeFalsy());
     fireEvent.press(save());
     expect(setUsername).toHaveBeenCalledWith('ELISE');
-    await waitFor(() => expect(screen.getByTestId('account-avatar')).toHaveTextContent('E'));
+    fireEvent.press(await screen.findByTestId('account-continue'));
+    expect(screen.getByTestId('account-avatar')).toHaveTextContent('E');
     expect(screen.getByText('ELISE')).toBeOnTheScreen();
   });
 
@@ -1177,5 +1178,76 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
     open(signedIn({ ...unnamed, provider: 'email' }), 'cajun');
     expect(screen.getByTestId('account-avatar')).toHaveTextContent('L');
     expect(screen.getByText('ada@example.com')).toBeOnTheScreen();
+  });
+});
+
+describe('Username saved (17D)', () => {
+  const elise: Identity = { ...learner, username: 'Elise' };
+  const nameless: Identity = { ...learner, username: null };
+
+  function renamed(from: Identity, accent: string, onClose = jest.fn()) {
+    const setUsername = jest.fn(async (name: string) => ({ ok: true as const, username: name }));
+    function Flow() {
+      const [account] = useState<AccountConnector>(() => ({ ...connector(async () => ({ ok: false, failure: 'unknown' })), setUsername, checkUsername: async () => ({ status: 'current' }) }));
+      const { view, dispatch } = useAccountMachine(account, from);
+      return <AccountModal visible view={view} dispatch={dispatch} accentColor={accent} onClose={onClose} />;
+    }
+    render(<Flow />);
+    fireEvent.press(screen.getByTestId('account-username-entry'));
+    return onClose;
+  }
+
+  async function saveAs(name: string) {
+    fireEvent.changeText(screen.getByLabelText('Username'), name);
+    const button = screen.getByRole('button', { name: 'Save username' });
+    await waitFor(() => expect(button.props.accessibilityState.disabled).toBeFalsy());
+    fireEvent.press(button);
+  }
+
+  describe.each(['cajun', 'kreole'] as const)('in the %s accent', (language) => {
+    const accent = accentFor(language);
+
+    it('shows a check, the title, the name in the T-Boy bubble and a filled Continue, with no Close', async () => {
+      renamed(elise, accent);
+      await saveAs('ELISE');
+      expect(await screen.findByText('Username saved')).toBeOnTheScreen();
+      expect(screen.getByTestId('account-icon')).toHaveProp('color', accent);
+      expect(screen.getByTestId('account-bubble')).toHaveTextContent("You're on the board as ELISE.");
+      expect(screen.queryByTestId('account-close')).toBeNull();
+      expect(StyleSheet.flatten(screen.getByTestId('account-continue').props.style).backgroundColor).toBe(accent);
+    });
+
+    it('Continue lands on Signed in with the new name and keeps the modal open', async () => {
+      const onClose = renamed(elise, accent);
+      await saveAs('ELISE');
+      fireEvent.press(await screen.findByTestId('account-continue'));
+      expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it('the backdrop closes the modal onto Signed in with the new name', async () => {
+      const onClose = renamed(elise, accent);
+      await saveAs('ELISE');
+      await screen.findByText('Username saved');
+      fireEvent.press(screen.getByTestId('account-backdrop'));
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+    });
+
+    it('Android back does the same', async () => {
+      const onClose = renamed(elise, accent);
+      await saveAs('ELISE');
+      await screen.findByText('Username saved');
+      act(() => { screen.UNSAFE_getByType(Modal).props.onRequestClose(); });
+      expect(onClose).toHaveBeenCalledTimes(1);
+      expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+    });
+
+    it('a first-run save still goes straight to Signed in', async () => {
+      renamed(nameless, accent);
+      await saveAs('Ada');
+      await waitFor(() => expect(screen.getByTestId('account-name')).toHaveTextContent('Ada'));
+      expect(screen.queryByText('Username saved')).toBeNull();
+    });
   });
 });

@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import {
+  canDismiss,
   effectFor,
   reduce,
   usernameSaveBlocked,
@@ -57,10 +58,34 @@ describe('change username', () => {
     expect(reduce(open, { type: 'usernameSkipped' })).toEqual({ kind: 'signedIn', identity: named, signingOut: false });
   });
 
-  it('returns to Signed in with the new name on success', () => {
-    const saving: AccountView = { ...(open as Extract<AccountView, { kind: 'username' }>), draft: 'Céline', submit: { status: 'submitting' } };
-    expect(reduce(saving, { type: 'usernameSettled', result: { ok: true, username: 'Céline' } })).toEqual({
-      kind: 'signedIn', identity: { ...named, username: 'Céline' }, signingOut: false
+  const saving: AccountView = { ...(open as Extract<AccountView, { kind: 'username' }>), draft: 'Céline', submit: { status: 'submitting' } };
+  const renamed = { ...named, username: 'Céline' };
+  const saved: AccountView = { kind: 'usernameSaved', identity: renamed };
+
+  it('shows Username saved with the new name after a change-mode save, with no effect', () => {
+    expect(step(saving, { type: 'usernameSettled', result: { ok: true, username: 'Céline' } })).toEqual({ next: saved, effect: null });
+  });
+
+  it('still goes straight to Signed in after a first-run save', () => {
+    const first: AccountView = { ...(saving as Extract<AccountView, { kind: 'username' }>), identity: unnamed, mode: 'first' };
+    expect(reduce(first, { type: 'usernameSettled', result: { ok: true, username: 'Céline' } })).toEqual({
+      kind: 'signedIn', identity: renamed, signingOut: false
     });
+  });
+
+  it('leaves Username saved for Signed in with the new name on opened', () => {
+    expect(reduce(saved, { type: 'opened', identity: renamed })).toEqual({ kind: 'signedIn', identity: renamed, signingOut: false });
+  });
+
+  it('can be dismissed, and ignores every other event', () => {
+    expect(canDismiss(saved)).toBe(true);
+    const others: AccountEvent[] = [{ type: 'submitted' }, { type: 'navigated', to: 'signIn' }, { type: 'usernameSkipped' }, { type: 'signedOut' }, { type: 'usernameSaved' }];
+    for (const event of others) expect(reduce(saved, event)).toBe(saved);
+  });
+
+  it('handles the app-wide link events on Username saved like on Password saved', () => {
+    expect(reduce(saved, { type: 'opened', identity: null })).toMatchObject({ kind: 'signIn' });
+    expect(reduce(saved, { type: 'recoveryLinkOpened' })).toMatchObject({ kind: 'setNewPassword' });
+    expect(reduce(saved, { type: 'linkFailed', failure: 'unknown' })).toBe(saved);
   });
 });

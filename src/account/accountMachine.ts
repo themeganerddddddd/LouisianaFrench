@@ -34,6 +34,7 @@ export type AccountView =
   | { kind: 'setNewPassword'; password: string; submit: Submit }
   | { kind: 'passwordSaved'; identity: Identity }
   | { kind: 'username'; identity: Identity; draft: string; availability: UsernameAvailability; submit: UsernameSubmit; mode: 'first' | 'change' }
+  | { kind: 'usernameSaved'; identity: Identity & { username: string } }
   | { kind: 'signedIn'; identity: Identity; signingOut: boolean }
   | { kind: 'deleteAccount'; identity: Identity; deletion: Deletion }
   | { kind: 'accountDeleted' };
@@ -96,7 +97,8 @@ export function canDismiss(view: AccountView): boolean {
     case 'create':
     case 'forgot': return !formBusy(view.submit);
     case 'username': return view.submit.status !== 'submitting';
-    case 'inbox': return true;
+    case 'inbox':
+    case 'usernameSaved': return true;
     case 'setNewPassword':
     case 'passwordSaved':
     case 'accountDeleted': return false;
@@ -126,6 +128,7 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
       return reduceUsername(view, event);
     case 'inbox':
     case 'passwordSaved':
+    case 'usernameSaved':
     case 'accountDeleted':
       return event.type === 'navigated' ? navigate(view, event.to) : view;
     case 'signedIn':
@@ -329,7 +332,10 @@ function saveBlocked(view: UsernameView): boolean {
 }
 
 function settleUsername(view: UsernameView, result: SetUsernameResult): AccountView {
-  if (result.ok) return { kind: 'signedIn', identity: { ...view.identity, username: result.username }, signingOut: false };
+  if (result.ok) {
+    const identity = { ...view.identity, username: result.username };
+    return view.mode === 'change' ? { kind: 'usernameSaved', identity } : { kind: 'signedIn', identity, signingOut: false };
+  }
   if (result.reason === 'taken' || result.reason === 'reserved' || result.reason === 'invalid') {
     return {
       ...view,
