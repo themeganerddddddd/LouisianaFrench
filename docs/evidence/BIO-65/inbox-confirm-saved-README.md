@@ -1,6 +1,6 @@
 # Check your inbox, Confirm your email and Password saved parity (board-parity PR C)
 
-Third PR in the series. Boards 4B, 10A, 10B and 5B (BIO-65, BIO-66). Stacked on #509. The red log is `inbox-confirm-saved-red.txt`.
+Third PR in the series. Boards 4B, 10A, 10B and 5B (BIO-65, BIO-66), on main after #509 merged. The red log is `inbox-confirm-saved-red.txt`.
 
 Real `HomeScreen` on `emulator-5580` (`lf-api35`, Expo Go, `lfv`, Metro on this worktree). Android only. iOS was not driven.
 
@@ -22,8 +22,8 @@ A fresh install with the harness reverted and the flag false: Home (`inbox-reg-0
 ## Differences from the boards that remain
 
 - Icons: the boards draw a filled envelope (and a filled envelope with a check). Feather and MaterialCommunityIcons only offer outlined envelopes, so the icons are outlined (no new library).
-- The body line is dark ink here and grey on 4B and 10. The outlined "Back to sign in" label is dark ink (the shared SecondaryButton) and accent blue on the boards.
+- The body line is dark ink here and grey on 4B and 10. The outlined "Back to sign in" label is dark ink, which matches board 10B (navy).
 - The bubble text is centered here and left-aligned on the boards (the shared T-Boy block from PR A).
 - The icon sits a little lower under Close than on the boards, because the shell draws Close on its own row for these views.
-- 5B: the board was not re-opened for this PR; the grab follows the audit (check icon, centered title, T-Boy line, Continue).
+- 5B: checked against the board in review. The layout matches; the board's check is bolder and larger than Feather's `check` at size 28.
 - 2A: the boards keep Close and grey the password field. Here Show dims with the field, as the PR B README notes.
