@@ -576,7 +576,7 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
         {identity.username === null ? null : (
           <LinkButton label={SIGNED_IN.change} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         )}
-        <Text testID="account-email">{identity.email}</Text>
+        <Text style={styles.helper} testID="account-email">{identity.email}</Text>
         <View style={styles.provider}>
           {identity.provider === 'google'
             ? <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-provider-mark" />
