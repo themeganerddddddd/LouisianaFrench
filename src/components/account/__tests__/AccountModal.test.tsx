@@ -1085,6 +1085,21 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
     });
   });
 
+  it('locks Change, Set a username and Delete while signing out', () => {
+    const signingOut = (identity: Identity): AccountView => ({ kind: 'signedIn', identity, signingOut: true });
+    const dispatch = open(signingOut(named), 'cajun');
+    fireEvent.press(screen.getByRole('link', { name: 'Change username' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Delete account' }));
+    expect(screen.getByRole('link', { name: 'Change username' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete account' })).toBeDisabled();
+    expect(dispatch).not.toHaveBeenCalled();
+    screen.unmount();
+    const other = open(signingOut(unnamed), 'cajun');
+    fireEvent.press(screen.getByRole('button', { name: 'Set a username' }));
+    expect(screen.getByRole('button', { name: 'Set a username' })).toBeDisabled();
+    expect(other).not.toHaveBeenCalled();
+  });
+
   it('shows the email and the first letter of the name for a learner without a username', () => {
     open(signedIn({ ...unnamed, provider: 'email' }), 'cajun');
     expect(screen.getByTestId('account-avatar')).toHaveTextContent('L');

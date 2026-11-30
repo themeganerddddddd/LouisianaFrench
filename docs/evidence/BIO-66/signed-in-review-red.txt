@@ -1683,3 +1683,4 @@ Tests:       10 failed, 114 passed, 124 total
 Snapshots:   0 total
 Time:        2.075 s
 Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx.
+=== Item 4: lock while signing out: no red, the code already disables these controls; the test is a regression guard (1 passed) ===
