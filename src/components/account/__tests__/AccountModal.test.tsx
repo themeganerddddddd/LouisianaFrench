@@ -1063,13 +1063,12 @@ describe('Signed in, as on boards 6A, 16A, 16C, 18B and 18C', () => {
       expect(order.indexOf('account-username-prompt')).toBeLessThan(order.indexOf('account-sign-out'));
     });
 
-    it('ends Sign out with a log-out icon and Delete with a trash icon under a divider', () => {
+    it('ends Sign out with a log-out icon and Delete with a trash icon, with no rule between them', () => {
       open(signedIn(named), language);
       const signOut = within(screen.getByTestId('account-sign-out'));
       expect(signOut.getByTestId('account-sign-out-icon')).toHaveTextContent('log-out');
       const order = testIdsInOrder(screen.toJSON());
-      expect(order.indexOf('account-delete-divider')).toBeGreaterThan(order.indexOf('account-sign-out'));
-      expect(order.indexOf('account-delete-divider')).toBeLessThan(order.indexOf('account-delete'));
+      expect(screen.queryByTestId('account-delete-divider')).toBeNull();
       const labelAt = order.indexOf('account-delete-label');
       expect(labelAt).toBeGreaterThan(-1);
       expect(order.indexOf('account-delete-icon')).toBeGreaterThan(labelAt);

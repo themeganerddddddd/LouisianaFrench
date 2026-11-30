@@ -1,0 +1,43 @@
+=== Item 1: no divider above Delete ===
+
+> louisiana-french-v5@1.0.0 test
+> jest --watchAll=false src/components/account/__tests__/AccountModal.test.tsx -t no rule between
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › in the cajun accent › ends Sign out with a log-out icon and Delete with a trash icon, with no rule between them
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796008271952, "alternate": null, "child": null, "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "View", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 0, "tag": 5, "treeBaseDuration": 0, "type": "View", "updateQueue": null}}
+
+      1069 |       expect(signOut.getByTestId('account-sign-out-icon')).toHaveTextContent('log-out');
+      1070 |       const order = testIdsInOrder(screen.toJSON());
+    > 1071 |       expect(screen.queryByTestId('account-delete-divider')).toBeNull();
+           |                                                              ^
+      1072 |       const labelAt = order.indexOf('account-delete-label');
+      1073 |       expect(labelAt).toBeGreaterThan(-1);
+      1074 |       expect(order.indexOf('account-delete-icon')).toBeGreaterThan(labelAt);
+
+      at Object.toBeNull (src/components/account/__tests__/AccountModal.test.tsx:1071:62)
+
+  ● Signed in, as on boards 6A, 16A, 16C, 18B and 18C › in the kreole accent › ends Sign out with a log-out icon and Delete with a trash icon, with no rule between them
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796008272634, "alternate": null, "child": null, "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "View", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 0, "tag": 5, "treeBaseDuration": 0, "type": "View", "updateQueue": null}}
+
+      1069 |       expect(signOut.getByTestId('account-sign-out-icon')).toHaveTextContent('log-out');
+      1070 |       const order = testIdsInOrder(screen.toJSON());
+    > 1071 |       expect(screen.queryByTestId('account-delete-divider')).toBeNull();
+           |                                                              ^
+      1072 |       const labelAt = order.indexOf('account-delete-label');
+      1073 |       expect(labelAt).toBeGreaterThan(-1);
+      1074 |       expect(order.indexOf('account-delete-icon')).toBeGreaterThan(labelAt);
+
+      at Object.toBeNull (src/components/account/__tests__/AccountModal.test.tsx:1071:62)
+
+Test Suites: 1 failed, 1 total
+Tests:       2 failed, 120 skipped, 122 total
+Snapshots:   0 total
+Time:        1.953 s, estimated 3 s
+Ran all test suites matching src/components/account/__tests__/AccountModal.test.tsx with tests matching "no rule between".
