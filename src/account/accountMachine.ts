@@ -27,7 +27,7 @@ export type UsernameSubmit =
   | { status: 'failed'; failure: 'taken' | 'reserved' | 'invalid' | 'network' }
   | { status: 'failed'; failure: 'too_soon'; retryAt: string };
 export type AccountView =
-  | { kind: 'signIn'; email: string; password: string; submit: Submit }
+  | { kind: 'signIn'; email: string; password: string; submit: Submit; notice?: 'passwordSaved' }
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
   | { kind: 'forgot'; email: string; submit: Submit }
   | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp'; email: string }
@@ -44,7 +44,8 @@ export type AuthResult =
   | { ok: false; failure: AuthFailure };
 export type DeleteResult = { ok: true } | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' };
 export type AccountEvent =
-  | { type: 'opened'; identity: Identity | null; profileRead?: boolean }
+  | { type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never }
+  | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
   | { type: 'recoveryLinkOpened' }
   | { type: 'linkFailed'; failure: SubmitFailure }
   | { type: 'navigated'; to: 'signIn' | 'create' | 'forgot' }
@@ -85,6 +86,11 @@ export function initialView(identity: Identity | null): AccountView {
   return { kind: 'signIn', email: '', password: '', submit: EDITING };
 }
 
+// The password changed but the learner never saw it succeed, so Sign in says so.
+function savedSignIn(): AccountView {
+  return { kind: 'signIn', email: '', password: '', submit: EDITING, notice: 'passwordSaved' };
+}
+
 export function isDeleteArmed(deletion: Deletion): boolean {
   return deletion.phase === 'confirm' && deletion.typed === DELETE_WORD;
 }
@@ -111,14 +117,14 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
     return view;
   }
   if (event.type === 'opened') {
-    // The recovery session is gone, so the learner must sign in again once this save settles.
+    // The late save landed, so the password changed and the recovery session is gone. Sign in once this save settles.
     if (view.kind === 'setNewPassword' && view.submit.status === 'submitting' && event.identity === null) {
       return { ...view, sessionEnded: true };
     }
     if (formStatus(view) === 'submitting' || formStatus(view) === 'oauth') return view;
     if (view.kind === 'username' && view.submit.status === 'submitting') return view;
     if (event.identity?.username === null && event.profileRead === true) return openUsername(event.identity);
-    return initialView(event.identity);
+    return event.passwordSaved ? savedSignIn() : initialView(event.identity);
   }
   if (event.type === 'recoveryLinkOpened') return { kind: 'setNewPassword', password: '', submit: EDITING };
   if (event.type === 'linkFailed') return applyLinkFailure(view, event.failure);
@@ -251,7 +257,7 @@ function applyLinkFailure(view: AccountView, failure: SubmitFailure): AccountVie
 
 function applyAuth(view: FormView, result: AuthResult): AccountView {
   if (!formBusy(view.submit)) return view;
-  if (view.kind === 'setNewPassword' && view.sessionEnded) return initialView(null);
+  if (view.kind === 'setNewPassword' && view.sessionEnded) return savedSignIn();
   if (!result.ok) {
     if (result.failure === 'oauthCancelled') return { ...view, submit: EDITING };
     if (result.failure === 'wrongCredentials' && view.kind === 'signIn') {

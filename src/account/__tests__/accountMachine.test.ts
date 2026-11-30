@@ -846,3 +846,24 @@ describe('create account results', () => {
     }
   });
 });
+
+describe('sign in after a late password save', () => {
+  const settling: AccountView = { kind: 'setNewPassword', password: 'new-password', submit: { status: 'submitting' } };
+  const failedView: AccountView = { kind: 'setNewPassword', password: 'new-password', submit: { status: 'failed', failure: 'network' } };
+  const late = { type: 'opened', identity: null, passwordSaved: true } as const;
+  const noticed = { kind: 'signIn', email: '', password: '', submit: editing, notice: 'passwordSaved' };
+
+  it('opens Sign in with the notice from idle', () => {
+    expect(reduce(failedView, late)).toEqual(noticed);
+  });
+
+  it('keeps the spinner through a late sign-out, then opens Sign in with the notice when the retry settles', () => {
+    const waiting = reduce(settling, late);
+    expect(waiting).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+    expect(reduce(waiting, { type: 'authSettled', result: { ok: false, failure: 'unknown' } })).toEqual(noticed);
+  });
+
+  it('opens a plain Sign in for an ordinary sign-out', () => {
+    expect(reduce(failedView, { type: 'opened', identity: null })).toEqual(initialView(null));
+  });
+});
