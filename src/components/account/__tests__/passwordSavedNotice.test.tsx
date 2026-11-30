@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import { createAccountConnector, type AccountClient } from '../../../account/accountConnector';
-import { initialView, reduce, type AccountView } from '../../../account/accountMachine';
 import { useAccountMachine } from '../../../account/useAccountMachine';
 import { accentFor } from '../../../theme/languageAccent';
 import { AccountModal } from '../AccountModal';
@@ -106,6 +105,32 @@ describe.each(['cajun', 'kreole'] as const)('Sign in after a late password save,
     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
   });
 
+  it('announces the message politely and not as an alert', async () => {
+    const { saves, send, saveNewPassword } = rig(language);
+    await saveNewPassword();
+    await send(() => saves[0]({ data: { user: USER }, error: null }));
+    expect(screen.getByText(NOTICE).props.accessibilityLiveRegion).toBe('polite');
+  });
+
+  it.each([
+    ['succeeds', { data: { user: USER }, error: null }, 'Password saved'],
+    ['fails', SAME_PASSWORD, 'Could not save the password.']
+  ])('says it when the late sign-out finishes after a retry that %s', async (_name, retry, meanwhile) => {
+    const { saves, signOuts, hold, send, saveNewPassword, dispatch } = rig(language);
+    hold();
+    await saveNewPassword();
+    await send(() => saves[0]({ data: { user: USER }, error: null }));
+    await send(() => dispatch({ type: 'submitted' }));
+    await send(() => saves[1](retry));
+    expect(screen.getByText(meanwhile)).toBeOnTheScreen();
+    expect(screen.queryByText(NOTICE)).toBeNull();
+
+    await send(() => signOuts.splice(0).forEach((end) => end()));
+    await send(() => signOuts.splice(0).forEach((end) => end()));
+    expect(screen.getByTestId('account-forgot')).toBeOnTheScreen();
+    expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+  });
+
   it('leaves the message off a Sign in opened any other way', async () => {
     const { send, dispatch } = rig(language);
     expect(screen.queryByText(NOTICE)).toBeNull();
@@ -130,25 +155,5 @@ describe.each(['cajun', 'kreole'] as const)('Sign in after a late password save,
     fireEvent.press(screen.getByTestId('account-create'));
     fireEvent.press(screen.getByTestId('account-create-back'));
     expect(screen.queryByText(NOTICE)).toBeNull();
-  });
-});
-
-describe('the late-save notice in the machine', () => {
-  const settling: AccountView = { kind: 'setNewPassword', password: 'new-password', submit: { status: 'submitting' } };
-  const failedView: AccountView = { kind: 'setNewPassword', password: 'new-password', submit: { status: 'failed', failure: 'network' } };
-
-  it('opens Sign in with the notice after a late save, from idle or from a retry', () => {
-    const late = { type: 'opened', identity: null, passwordSaved: true } as const;
-    const expected = { kind: 'signIn', email: '', password: '', submit: { status: 'editing' }, notice: 'passwordSaved' };
-    expect(reduce(failedView, late)).toEqual(expected);
-    const waiting = reduce(settling, late);
-    expect(waiting).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
-    expect(reduce(waiting, { type: 'authSettled', result: { ok: false, failure: 'unknown' } })).toEqual(expected);
-  });
-
-  it('opens a plain Sign in for an ordinary sign-out', () => {
-    expect(reduce(failedView, { type: 'opened', identity: null })).toEqual(initialView(null));
-    const waiting = reduce(settling, { type: 'opened', identity: null });
-    expect(reduce(waiting, { type: 'authSettled', result: { ok: false, failure: 'unknown' } })).toEqual(initialView(null));
   });
 });

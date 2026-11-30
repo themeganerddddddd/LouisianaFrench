@@ -261,7 +261,7 @@ export function SignInView({ view, dispatch, accentColor }: { view: SignIn; disp
       <TBoySays text={SIGN_IN.says} accentColor={accentColor} />
       {view.notice ? (
         <View style={[styles.callout, { backgroundColor: tint(accentColor, 0.08), borderColor: tint(accentColor, 0.3) }]} testID="account-notice">
-          <Text>{SIGN_IN[view.notice]}</Text>
+          <Text accessibilityLiveRegion="polite">{SIGN_IN[view.notice]}</Text>
         </View>
       ) : null}
       {failedAt(view.submit, 'google') ? <GoogleError /> : null}

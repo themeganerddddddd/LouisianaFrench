@@ -31,7 +31,7 @@ export type AccountView =
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
   | { kind: 'forgot'; email: string; submit: Submit }
   | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp'; email: string }
-  | { kind: 'setNewPassword'; password: string; submit: Submit; sessionEnded?: 'passwordSaved' | 'other' }
+  | { kind: 'setNewPassword'; password: string; submit: Submit; sessionEnded?: true }
   | { kind: 'passwordSaved'; identity: Identity }
   | { kind: 'username'; identity: Identity; draft: string; availability: UsernameAvailability; submit: UsernameSubmit; mode: 'first' | 'change' }
   | { kind: 'usernameSaved'; identity: Identity & { username: string } }
@@ -44,7 +44,8 @@ export type AuthResult =
   | { ok: false; failure: AuthFailure };
 export type DeleteResult = { ok: true } | { ok: false; failure: 'network' | 'notSignedIn' | 'unknown' };
 export type AccountEvent =
-  | { type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: true }
+  | { type: 'opened'; identity: Identity | null; profileRead?: boolean; passwordSaved?: never }
+  | { type: 'opened'; identity: null; profileRead?: never; passwordSaved: true }
   | { type: 'recoveryLinkOpened' }
   | { type: 'linkFailed'; failure: SubmitFailure }
   | { type: 'navigated'; to: 'signIn' | 'create' | 'forgot' }
@@ -116,9 +117,9 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
     return view;
   }
   if (event.type === 'opened') {
-    // The recovery session is gone, so the learner must sign in again once this save settles.
+    // The late save landed, so the password changed and the recovery session is gone. Sign in once this save settles.
     if (view.kind === 'setNewPassword' && view.submit.status === 'submitting' && event.identity === null) {
-      return { ...view, sessionEnded: event.passwordSaved || view.sessionEnded === 'passwordSaved' ? 'passwordSaved' : 'other' };
+      return { ...view, sessionEnded: true };
     }
     if (formStatus(view) === 'submitting' || formStatus(view) === 'oauth') return view;
     if (view.kind === 'username' && view.submit.status === 'submitting') return view;
@@ -256,7 +257,7 @@ function applyLinkFailure(view: AccountView, failure: SubmitFailure): AccountVie
 
 function applyAuth(view: FormView, result: AuthResult): AccountView {
   if (!formBusy(view.submit)) return view;
-  if (view.kind === 'setNewPassword' && view.sessionEnded) return view.sessionEnded === 'passwordSaved' ? savedSignIn() : initialView(null);
+  if (view.kind === 'setNewPassword' && view.sessionEnded) return savedSignIn();
   if (!result.ok) {
     if (result.failure === 'oauthCancelled') return { ...view, submit: EDITING };
     if (result.failure === 'wrongCredentials' && view.kind === 'signIn') {
