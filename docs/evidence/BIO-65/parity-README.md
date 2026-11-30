@@ -6,7 +6,7 @@ Real `HomeScreen` on `emulator-5580` (`lf-api35`, Expo Go, `lfv`, Metro on this 
 
 Uncommitted harness, reverted before commit: `SHOW_ACCOUNT_MENU_ENTRY = true` and local account stubs in `HomeScreen`. Sign-in with the password `hang` never answers (the loading state), any other password is "wrong". Sign-up with fewer than 8 characters returns the weak-password failure, otherwise "confirm your email". Google never answers. No Dev or Prod account was touched, and no auth request left the device. The flag is false in every commit.
 
-Click path, per Language (Louisiana French first, then the flag on Home for Kouri-Vini): About menu (pelican) → Account → Sign in (1A) → type an email, type `hang`, Sign in (2A, email loading). Relaunch, About menu → Account → Create an account → default view (20A) → type a username (`logan`), then `logan@exa` in Email (3A, focused, the password already typed and masked) → type `abc123` in Password, Create account (3C). In Louisiana French I also typed `secret12` and tapped Show to check the toggle on the device.
+Click path, per Language (Louisiana French first, then the flag on Home for Kouri-Vini): About menu (pelican) → Account → Sign in (1A) → type an email, type `hang`, Sign in (2A, email loading). Relaunch, About menu → Account → Create an account → default view (20A) → type a username (`abxyz` in Louisiana French, `logan` in Kouri-Vini), then `logan@exa` in Email (3A, focused, the password already typed and masked) → type `abc123` in Password, Create account (3C). In Louisiana French I also typed `secret12` and tapped Show to check the toggle on the device.
 
 | Board | View | Files |
 | --- | --- | --- |
