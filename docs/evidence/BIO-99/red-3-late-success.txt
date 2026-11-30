@@ -1,0 +1,53 @@
+FAIL src/account/__tests__/accountConnector.test.ts
+  ● account connector › a late sign-out while a set-new-password retry is saving › signs out again and announces no one when the retry succeeds after the sign-out
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  3
+    + Received  + 14
+
+    @@ -1,12 +1,23 @@
+      Object {
+    -   "announced": Array [],
+    -   "identity": null,
+    +   "announced": Array [
+    +     Object {
+    +       "email": "ada@example.com",
+    +       "id": "learner-1",
+    +       "provider": "email",
+    +       "username": null,
+    +     },
+    +   ],
+    +   "identity": Object {
+    +     "email": "ada@example.com",
+    +     "id": "learner-1",
+    +     "provider": "email",
+    +     "username": null,
+    +   },
+        "log": Array [
+          "signOut",
+          "retry saved the old session",
+    -     "signOut",
+        ],
+        "view": Object {
+          "dismiss": true,
+          "kind": "signIn",
+        },
+
+      792 |           log,
+      793 |           view: { kind: result.current.view.kind, dismiss: canDismiss(result.current.view) }
+    > 794 |         }).toEqual({
+          |            ^
+      795 |           announced: [],
+      796 |           identity: null,
+      797 |           log: ['signOut', 'retry saved the old session', 'signOut'],
+
+      at Object.toEqual (src/account/__tests__/accountConnector.test.ts:794:12)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 44 skipped, 3 passed, 48 total
+Snapshots:   0 total
+Time:        0.97 s, estimated 4 s
+Ran all test suites matching src/account/__tests__/accountConnector.test.ts with tests matching "late sign-out while a set-new-password retry".

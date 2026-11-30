@@ -1,7 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { act, render } from '@testing-library/react-native';
+import { act, render, renderHook } from '@testing-library/react-native';
 import { createElement } from 'react';
 
+import { createIdentityConnector } from '../../identity/connector';
 import { createAccountConnector, type AccountClient } from '../accountConnector';
 import { canDismiss } from '../accountMachine';
 import { runAccountEffect } from '../runAccountEffects';
@@ -747,6 +748,58 @@ describe('account connector', () => {
       await step(signIn);
       expect(signIns).toEqual([{ email: 'ada@example.com', password: 'new-password' }]);
       expect(view()).toMatchObject({ kind: 'signedIn', identity: { id: 'learner-1' } });
+    });
+
+    it('signs out again and announces no one when the retry succeeds after the sign-out', async () => {
+      jest.useFakeTimers();
+      try {
+        const log: string[] = [];
+        const saves: ((value: unknown) => void)[] = [];
+        const identity = createIdentityConnector({
+          client: client({
+            getSession: async () => ({ data: { session: null } }),
+            updateUser: () => new Promise((resolve) => { saves.push(resolve); }),
+            signOut: async () => {
+              log.push('signOut');
+              return { error: null };
+            }
+          })
+        });
+        const heard: unknown[] = [];
+        identity.subscribe((next: unknown) => heard.push(next));
+        const { result } = renderHook(() => useAccountMachine(identity.account, null));
+        const step = (run: () => void, ms = 0) => act(async () => {
+          run();
+          await jest.advanceTimersByTimeAsync(ms);
+        });
+
+        await step(() => {
+          result.current.dispatch({ type: 'recoveryLinkOpened' });
+          result.current.dispatch({ type: 'edited', field: 'password', value: 'new-password' });
+          result.current.dispatch({ type: 'submitted' });
+        }, 15000);
+        await step(() => result.current.dispatch({ type: 'submitted' }));
+        await step(() => saves[0]({ data: { user: SESSION_USER }, error: null }));
+        // supabase-js saves the session the retry read at its start, which the sign-out ended.
+        await step(() => {
+          log.push('retry saved the old session');
+          saves[1]({ data: { user: SESSION_USER }, error: null });
+        });
+
+        expect({
+          announced: heard.filter((next) => next !== null),
+          identity: await identity.getIdentity(),
+          log,
+          view: { kind: result.current.view.kind, dismiss: canDismiss(result.current.view) }
+        }).toEqual({
+          announced: [],
+          identity: null,
+          log: ['signOut', 'retry saved the old session', 'signOut'],
+          view: { kind: 'signIn', dismiss: true }
+        });
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 
