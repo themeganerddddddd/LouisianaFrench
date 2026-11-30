@@ -321,6 +321,7 @@ export function usernameSaveBlocked(view: AccountView): boolean {
 
 function saveBlocked(view: UsernameView): boolean {
   if (!isValidUsernameFormat(view.draft) || view.draft === view.identity.username) return true;
+  if (view.submit.status === 'failed' && view.submit.failure === 'too_soon') return true;
   const found = view.availability;
   if (found.status !== 'settled' || found.value !== view.draft) return false;
   return found.reply === 'taken' || found.reply === 'reserved' || found.reply === 'invalid';

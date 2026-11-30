@@ -2,7 +2,7 @@ import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Submit, type SubmitFailure } from '../../account/accountMachine';
+import { DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Identity, type Submit, type SubmitFailure } from '../../account/accountMachine';
 import { usernameFormatIssue } from '../../account/usernameFormat';
 import TBoySpeechBubble from '../TBoySpeechBubble';
 import { DestructiveButton, Field, LinkButton, PrimaryButton, SecondaryButton } from './formControls';
@@ -85,8 +85,7 @@ const USERNAME = { // TBD-copy
   change: {
     title: 'Change username',
     says: 'This is how other learners will see you.',
-    body: 'You can fix a typo for 24 hours after you first set your username. After that, you can change it once every 30 days.',
-    skip: 'Cancel'
+    helper: 'You can fix a typo for 24 hours after you first set your username. After that, you can change it once every 30 days.'
   },
   tooSoon: (date: string) => `You can change your username again on ${date}.`
 };
@@ -188,17 +187,29 @@ function IconCircle({ children, accentColor }: { children: ReactNode; accentColo
   return <View style={[styles.iconCircle, { backgroundColor: tint(accentColor, 0.12) }]} testID="account-icon-circle">{children}</View>;
 }
 
+function ProviderLine({ provider }: { provider: Identity['provider'] }) {
+  return (
+    <View style={styles.provider} testID="account-provider-line">
+      {provider === 'google'
+        ? <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-provider-mark" />
+        : <Feather accessible={false} color="#64748B" name="mail" size={16} testID="account-provider-icon" />}
+      <Text style={styles.providerText}>{provider === 'google' ? SIGNED_IN.google : SIGNED_IN.email}</Text>
+    </View>
+  );
+}
+
 function formatError(draft: string): string | undefined {
   const issue = usernameFormatIssue(draft);
   return issue ? USERNAME[issue] : undefined;
 }
 
-function usernameMessage(view: Username): { kind: 'error' | 'checking' | 'available' | 'helper'; text: string } {
+function usernameMessage(view: Username): { kind: 'error' | 'checking' | 'available' | 'helper' | 'notice'; text: string } {
   const invalid = formatError(view.draft);
   if (invalid) return { kind: 'error', text: invalid };
   if (view.submit.status === 'failed' && view.submit.failure === 'too_soon' && view.submit.retryAt) {
-    const date = new Date(view.submit.retryAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
-    return { kind: 'error', text: USERNAME.tooSoon(date) };
+    const retry = new Date(view.submit.retryAt);
+    const year = retry.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const };
+    return { kind: 'notice', text: USERNAME.tooSoon(retry.toLocaleDateString(undefined, { ...year, month: 'long', day: 'numeric' })) };
   }
   const found = view.availability;
   if (found.status === 'checking' && found.value === view.draft) return { kind: 'checking', text: USERNAME.checking };
@@ -207,7 +218,7 @@ function usernameMessage(view: Username): { kind: 'error' | 'checking' | 'availa
     if (found.reply === 'taken') return { kind: 'error', text: USERNAME.taken };
     if (found.reply === 'reserved' || found.reply === 'invalid') return { kind: 'error', text: USERNAME.reserved };
   }
-  return { kind: 'helper', text: USERNAME.helper };
+  return { kind: 'helper', text: view.mode === 'change' ? USERNAME.change.helper : USERNAME.helper };
 }
 
 function busy(status: string): boolean {
@@ -450,10 +461,15 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
   const locked = view.submit.status === 'submitting';
   const message = usernameMessage(view);
   const changing = view.mode === 'change';
+  const trailing = message.kind === 'checking'
+    ? <CheckingRing color={accentColor} />
+    : message.kind === 'available'
+      ? <Feather accessible={false} color={accentColor} name="check-circle" size={18} testID="account-username-available-icon" />
+      : undefined;
   return (
     <View style={styles.stack}>
       <TBoySays text={changing ? USERNAME.change.says : USERNAME.says} accentColor={accentColor} />
-      {changing ? <Text>{USERNAME.change.body}</Text> : null}
+      {view.identity.provider === 'google' && !changing ? <ProviderLine provider="google" /> : null}
       <Field
         label={USERNAME.label}
         value={view.draft}
@@ -464,20 +480,17 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
         autoCapitalize="none"
         error={message.kind === 'error' ? message.text : undefined}
         testID="account-username"
-        trailing={message.kind === 'checking' ? <CheckingRing color={accentColor} /> : undefined}
+        trailing={trailing}
       />
       {message.kind === 'checking' ? (
         <View>
           <Text accessibilityLiveRegion="polite" style={styles.checking}>{message.text}</Text>
         </View>
       ) : null}
-      {message.kind === 'available' ? (
-        <View style={styles.status}>
-          <Feather accessible={false} color={accentColor} name="check" size={16} />
-          <Text accessibilityLiveRegion="polite" style={[styles.available, { color: accentColor }]} testID="account-username-available">{message.text}</Text>
-        </View>
+      {message.kind === 'available' || message.kind === 'notice' ? (
+        <Text accessibilityLiveRegion="polite" style={styles.ink} testID="account-username-available">{message.text}</Text>
       ) : null}
-      {message.kind === 'helper' ? <Text>{message.text}</Text> : null}
+      {message.kind === 'helper' ? <Text style={styles.helper}>{message.text}</Text> : null}
       <PrimaryButton
         label={USERNAME.save}
         onPress={() => dispatch({ type: 'usernameSaved' })}
@@ -486,13 +499,15 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
         loading={locked}
         testID="account-username-save"
       />
-      <LinkButton
-        label={changing ? USERNAME.change.skip : USERNAME.skip}
-        onPress={() => dispatch({ type: 'usernameSkipped' })}
-        accentColor={accentColor}
-        disabled={locked}
-        testID="account-username-skip"
-      />
+      {changing ? null : (
+        <LinkButton
+          label={USERNAME.skip}
+          onPress={() => dispatch({ type: 'usernameSkipped' })}
+          accentColor={accentColor}
+          disabled={locked}
+          testID="account-username-skip"
+        />
+      )}
     </View>
   );
 }
@@ -578,12 +593,7 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
           <LinkButton label={SIGNED_IN.change} accessibilityLabel={SIGNED_IN.changeLabel} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         )}
         <Text style={styles.helper} testID="account-email">{identity.email}</Text>
-        <View style={styles.provider}>
-          {identity.provider === 'google'
-            ? <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-provider-mark" />
-            : <Feather accessible={false} color="#64748B" name="mail" size={16} testID="account-provider-icon" />}
-          <Text style={styles.providerText}>{identity.provider === 'google' ? SIGNED_IN.google : SIGNED_IN.email}</Text>
-        </View>
+        <ProviderLine provider={identity.provider} />
       </View>
       <View style={[styles.card, { backgroundColor: tint(accentColor, 0.08) }]} testID="account-note">
         <Text style={styles.centered}>{SIGNED_IN.note}</Text>
@@ -695,12 +705,11 @@ const styles = StyleSheet.create({
   helper: { color: '#64748B', fontSize: 13 },
   locked: { opacity: 0.55 },
   error: { alignItems: 'center', flexDirection: 'row', gap: 6 },
-  status: { alignItems: 'center', flexDirection: 'row', gap: 6 },
   checking: { color: '#64748B', fontSize: 13, fontWeight: '600' },
   ring: {
     borderRadius: 9, borderTopColor: 'transparent', borderWidth: 2, height: 18, width: 18
   },
-  available: { flexShrink: 1, fontSize: 13, fontWeight: '700' },
+  ink: { color: '#102A43', flexShrink: 1, fontSize: 13, fontWeight: '700' },
   errorText: { color: '#B91C1C', flexShrink: 1, fontSize: 13, fontWeight: '700' },
   title: { color: '#102A43', fontSize: 20, fontWeight: '800' },
   lost: { gap: 4 },

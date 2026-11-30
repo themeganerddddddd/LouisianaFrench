@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Modal, StyleSheet } from 'react-native';
@@ -516,7 +516,7 @@ describe('change username view', () => {
   });
 
   describe('too soon', () => {
-    afterEach(() => jest.useRealTimers());
+    afterEach(() => { jest.useRealTimers(); });
 
     async function tooSoon(retryAt: string) {
       jest.useFakeTimers({ now: new Date('2026-11-29T12:00:00.000Z'), doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate', 'clearImmediate', 'queueMicrotask', 'nextTick'] });
@@ -529,7 +529,8 @@ describe('change username view', () => {
     it('says the date without the year in the current year, in dark ink, with a neutral field and Save disabled', async () => {
       await tooSoon('2026-12-23T12:00:00.000Z');
       const line = await screen.findByText(/You can change your username again on/);
-      expect(line).toHaveTextContent('You can change your username again on December 23.');
+      const date = new Date('2026-12-23T12:00:00.000Z').toLocaleDateString(undefined, { month: 'long', day: 'numeric' });
+      expect(line).toHaveTextContent(`You can change your username again on ${date}.`);
       expect(line).not.toHaveTextContent('2026');
       expect(StyleSheet.flatten(line.props.style).color).toBe('#102A43');
       expect(screen.queryByRole('alert')).toBeNull();
@@ -539,7 +540,9 @@ describe('change username view', () => {
 
     it('keeps the year when the date is in another year', async () => {
       await tooSoon('2027-01-05T12:00:00.000Z');
-      expect(await screen.findByText('You can change your username again on January 5, 2027.')).toBeOnTheScreen();
+      const date = new Date('2027-01-05T12:00:00.000Z').toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+      expect(date).toContain('2027');
+      expect(await screen.findByText(`You can change your username again on ${date}.`)).toBeOnTheScreen();
     });
   });
 
