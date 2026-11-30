@@ -44,6 +44,7 @@ type ButtonProps = {
   loading?: boolean;
   testID?: string;
   start?: boolean;
+  accessibilityLabel?: string;
   icon?: ComponentProps<typeof Feather>['name'];
 };
 
@@ -200,7 +201,8 @@ function Control({
   confirm,
   kind,
   start,
-  icon
+  icon,
+  accessibilityLabel
 }: ButtonProps & { confirm?: boolean; kind: Kind }) {
   const blocked = Boolean(disabled || loading);
   const { focused, onFocus, onBlur } = useFocused();
@@ -208,6 +210,7 @@ function Control({
   const trailing = icon ?? (kind === 'destructive' && !confirm ? 'trash-2' : undefined);
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole={kind === 'link' ? 'link' : 'button'}
       accessibilityState={{ disabled: blocked, busy: Boolean(loading) }}
       onBlur={onBlur}

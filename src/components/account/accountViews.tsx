@@ -119,6 +119,7 @@ const SIGNED_IN = { // TBD-copy
   prompt: 'Choose a username so people know you on the board.',
   setUsername: 'Set a username',
   change: 'Change',
+  changeLabel: 'Change username',
   delete: 'Delete account'
 };
 
@@ -574,7 +575,7 @@ export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; 
         </View>
         <Text style={styles.title} testID="account-name">{name}</Text>
         {identity.username === null ? null : (
-          <LinkButton label={SIGNED_IN.change} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
+          <LinkButton label={SIGNED_IN.change} accessibilityLabel={SIGNED_IN.changeLabel} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
         )}
         <Text style={styles.helper} testID="account-email">{identity.email}</Text>
         <View style={styles.provider}>
