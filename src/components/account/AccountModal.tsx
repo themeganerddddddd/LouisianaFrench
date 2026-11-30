@@ -1,7 +1,7 @@
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { canDismiss, type AccountEvent, type AccountView } from '../../account/accountMachine';
-import { accountHeading, AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameView } from './accountViews';
+import { accountHeading, AccountDeletedView, CreateView, DeleteAccountView, DeleteBackLink, ForgotView, InboxView, PasswordSavedView, SetNewPasswordView, SignedInView, SignInView, UsernameSavedView, UsernameView } from './accountViews';
 
 type Props = {
   visible: boolean;
@@ -14,9 +14,11 @@ type Props = {
 export function AccountModal({ visible, view, dispatch, onClose, accentColor }: Props) {
   const dismiss = canDismiss(view);
   const heading = accountHeading(view);
+  const showClose = dismiss && view.kind !== 'usernameSaved';
   function close() {
     if (!dismiss) return;
     if (view.kind === 'username') dispatch({ type: 'usernameSkipped' });
+    if (view.kind === 'usernameSaved') dispatch({ type: 'opened', identity: view.identity });
     onClose();
   }
 
@@ -24,13 +26,13 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
     <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
       <Pressable style={styles.scrim} onPress={close} testID="account-backdrop">
         <Pressable onPress={() => {}} testID="account-modal" style={styles.card}>
-          {dismiss || heading ? (
+          {showClose || heading ? (
             <View style={styles.header} testID="account-header">
               {dismiss && view.kind === 'deleteAccount' ? (
                 <DeleteBackLink onPress={() => dispatch({ type: 'deleteCancelled' })} accentColor={accentColor} />
               ) : null}
               {heading ? <Text accessibilityRole="header" style={styles[heading.style]}>{heading.text}</Text> : null}
-              {dismiss ? (
+              {showClose ? (
                 <Pressable
                   accessibilityLabel="Close"
                   accessibilityRole="button"
@@ -65,6 +67,9 @@ export function AccountModal({ visible, view, dispatch, onClose, accentColor }: 
                 onClose();
               }}
             />
+          ) : null}
+          {view.kind === 'usernameSaved' ? (
+            <UsernameSavedView view={view} accentColor={accentColor} onContinue={(identity) => dispatch({ type: 'opened', identity })} />
           ) : null}
           {view.kind === 'signedIn' ? <SignedInView view={view} dispatch={dispatch} accentColor={accentColor} /> : null}
           {view.kind === 'deleteAccount' ? (

@@ -108,6 +108,12 @@ const SAVED = { // TBD-copy
   next: 'Continue'
 };
 
+const USERNAME_SAVED = { // TBD-copy
+  title: 'Username saved',
+  says: (name: string) => `You're on the board as ${name}.`,
+  next: 'Continue'
+};
+
 const SIGNED_IN = { // TBD-copy
   eyebrow: 'ACCOUNT',
   guest: 'Learner',
@@ -157,6 +163,7 @@ type Forgot = Extract<AccountView, { kind: 'forgot' }>;
 type Username = Extract<AccountView, { kind: 'username' }>;
 type NewPassword = Extract<AccountView, { kind: 'setNewPassword' }>;
 type Saved = Extract<AccountView, { kind: 'passwordSaved' }>;
+type NameSaved = Extract<AccountView, { kind: 'usernameSaved' }>;
 type SignedIn = Extract<AccountView, { kind: 'signedIn' }>;
 type DeleteAccount = Extract<AccountView, { kind: 'deleteAccount' }>;
 
@@ -574,6 +581,19 @@ export function PasswordSavedView({ view, onContinue, accentColor }: { view: Sav
       <Text style={[styles.title, styles.centered]}>{SAVED.title}</Text>
       <TBoySays text={SAVED.says} accentColor={accentColor} />
       <PrimaryButton label={SAVED.next} onPress={() => onContinue(view.identity)} accentColor={accentColor} testID="account-continue" />
+    </View>
+  );
+}
+
+export function UsernameSavedView({ view, onContinue, accentColor }: { view: NameSaved; onContinue: (identity: NameSaved['identity']) => void; accentColor: string }) {
+  return (
+    <View style={styles.stack}>
+      <IconCircle accentColor={accentColor}>
+        <Feather accessible={false} color={accentColor} name="check" size={28} testID="account-icon" />
+      </IconCircle>
+      <Text style={[styles.title, styles.centered]}>{USERNAME_SAVED.title}</Text>
+      <TBoySays text={USERNAME_SAVED.says(view.identity.username ?? '')} accentColor={accentColor} />
+      <PrimaryButton label={USERNAME_SAVED.next} onPress={() => onContinue(view.identity)} accentColor={accentColor} testID="account-continue" />
     </View>
   );
 }
