@@ -861,6 +861,38 @@ describe('account connector', () => {
     }
   });
 
+  it('signs out a retry that started while a late save was still signing out', async () => {
+    jest.useFakeTimers();
+    try {
+      const session = storedSession('recovery', { holdSignOuts: true });
+      const endSignOuts = () => session.signOuts.splice(0).forEach((end) => end());
+      const heard: unknown[] = [];
+      const connector = openConnector({ client: session.client, onIdentity: (next) => heard.push(next) });
+
+      const first = connector.updatePassword('new-password');
+      await jest.advanceTimersByTimeAsync(15000);
+      expect(await first).toEqual({ ok: false, failure: 'network' });
+      session.saves[0]();
+      await jest.advanceTimersByTimeAsync(0);
+      const retry = connector.updatePassword('new-password');
+      endSignOuts();
+      await jest.advanceTimersByTimeAsync(0);
+      session.saves[1]();
+      await jest.advanceTimersByTimeAsync(0);
+      endSignOuts();
+
+      expect({ retry: await retry, heard, writes: session.writes, stored: session.stored() }).toEqual({
+        retry: { ok: false, failure: 'unknown' },
+        heard: [null, null],
+        // The retry read the recovery session before the late sign-out removed it, and writes it back.
+        writes: ['recovery', null, 'recovery', null],
+        stored: null
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('does not read a bare code as email confirmation while Google is open', async () => {
     const calls: string[] = [];
     let consume: (url: string) => Promise<unknown> = async () => null;
