@@ -111,7 +111,9 @@ export function reduce(view: AccountView, event: AccountEvent): AccountView {
     return view;
   }
   if (event.type === 'opened') {
-    if (formStatus(view) === 'submitting' || formStatus(view) === 'oauth') return view;
+    // A late sign-out kills the recovery session under a retry; that retry can only fail, so leave now (BIO-99).
+    const sessionEnded = view.kind === 'setNewPassword' && event.identity === null;
+    if (!sessionEnded && (formStatus(view) === 'submitting' || formStatus(view) === 'oauth')) return view;
     if (view.kind === 'username' && view.submit.status === 'submitting') return view;
     if (event.identity?.username === null && event.profileRead === true) return openUsername(event.identity);
     return initialView(event.identity);
