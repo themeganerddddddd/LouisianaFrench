@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Feather } from '@expo/vector-icons';
 import {
   ActivityIndicator,
@@ -44,6 +44,8 @@ type ButtonProps = {
   loading?: boolean;
   testID?: string;
   start?: boolean;
+  accessibilityLabel?: string;
+  icon?: ComponentProps<typeof Feather>['name'];
 };
 
 type Kind = 'primary' | 'secondary' | 'link' | 'destructive';
@@ -198,13 +200,17 @@ function Control({
   loading,
   confirm,
   kind,
-  start
+  start,
+  icon,
+  accessibilityLabel
 }: ButtonProps & { confirm?: boolean; kind: Kind }) {
   const blocked = Boolean(disabled || loading);
   const { focused, onFocus, onBlur } = useFocused();
   const colors = paint(kind, Boolean(confirm), accentColor);
+  const trailing = icon ?? (kind === 'destructive' && !confirm ? 'trash-2' : undefined);
   return (
     <Pressable
+      accessibilityLabel={accessibilityLabel}
       accessibilityRole={kind === 'link' ? 'link' : 'button'}
       accessibilityState={{ disabled: blocked, busy: Boolean(loading) }}
       onBlur={onBlur}
@@ -228,20 +234,15 @@ function Control({
       {loading ? (
         <ActivityIndicator color={colors.color} testID={testID ? `${testID}-spinner` : undefined} />
       ) : null}
-      {kind === 'destructive' && !confirm ? (
-        <Feather
-          accessible={false}
-          color={ERROR_TEXT}
-          name="trash-2"
-          size={16}
-          testID={testID ? `${testID}-icon` : undefined}
-        />
-      ) : null}
       <Text
         style={[title, { color: colors.color, textDecorationLine: kind === 'link' ? 'none' : undefined }]}
+        testID={testID ? `${testID}-label` : undefined}
       >
         {label}
       </Text>
+      {trailing && !loading ? (
+        <Feather accessible={false} color={colors.color} name={trailing} size={16} testID={testID ? `${testID}-icon` : undefined} />
+      ) : null}
     </Pressable>
   );
 }

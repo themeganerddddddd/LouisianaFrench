@@ -1,0 +1,24 @@
+npx jest AccountModal.test.tsx (before the fix)
+FAIL change username view opens from Signed in with the current name, the 17A helper and Save disabled :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view does not call the RPC for an identical value, and cancels back to Signed in :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view enables Save for a re-cased value, calls the RPC and returns to Signed in with the new name :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view shows the taken copy when Save is refused :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view shows the reserved copy when Save is refused :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view shows the date from retryAt when a change is too soon :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view shows the taken copy and stays in change mode when Save is refused :: Error: Unable to find an element with role: link, name: Change
+FAIL change username view shows the reserved copy and stays in change mode when Save is refused :: Error: Unable to find an element with role: link, name: Change
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent draws the avatar as a tinted circle with the initial in the accent color :: Error: Unable to find an element with testID: account-avatar-circle
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent puts a Change link right under the name, and it opens the username step :: Error: expect(received).toBeLessThan(expected)
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent shows the Google mark on the Google provider line :: Error: Unable to find an element with testID: account-provider-mark
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent keeps "Signed in with Email" with a neutral mail icon :: Error: Unable to find an element with testID: account-provider-icon
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent shows the note in a tinted, centered callout :: Error: expect(received).toBeNull()
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent asks for a username in a tinted card with a filled button that opens the username step :: Error: Unable to find an element with testID: account-username-prompt
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the cajun accent ends Sign out with a log-out icon and Delete with a trash icon under a divider :: Error: Unable to find an element with testID: account-sign-out-icon
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent draws the avatar as a tinted circle with the initial in the accent color :: Error: Unable to find an element with testID: account-avatar-circle
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent puts a Change link right under the name, and it opens the username step :: Error: expect(received).toBeLessThan(expected)
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent shows the Google mark on the Google provider line :: Error: Unable to find an element with testID: account-provider-mark
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent keeps "Signed in with Email" with a neutral mail icon :: Error: Unable to find an element with testID: account-provider-icon
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent shows the note in a tinted, centered callout :: Error: expect(received).toBeNull()
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent asks for a username in a tinted card with a filled button that opens the username step :: Error: Unable to find an element with testID: account-username-prompt
+FAIL Signed in, as on boards 6A, 16A, 16C, 18B and 18C in the kreole accent ends Sign out with a log-out icon and Delete with a trash icon under a divider :: Error: Unable to find an element with testID: account-sign-out-icon
+Tests: 22 failed, 100 passed, 122 total

@@ -114,10 +114,12 @@ const SIGNED_IN = { // TBD-copy
   guest: 'Learner',
   email: 'Signed in with Email',
   google: 'Signed in with Google',
-  note: 'Your progress stays on this device.',
+  note: 'Lessons, XP, and streaks stay on this device.',
   signOut: 'Sign out',
+  prompt: 'Choose a username so people know you on the board.',
   setUsername: 'Set a username',
-  changeUsername: 'Change username',
+  change: 'Change',
+  changeLabel: 'Change username',
   delete: 'Delete account'
 };
 
@@ -564,30 +566,41 @@ export function PasswordSavedView({ view, onContinue, accentColor }: { view: Sav
 export function SignedInView({ view, dispatch, accentColor }: { view: SignedIn; dispatch: Dispatch; accentColor: string }) {
   const { identity, signingOut } = view;
   const name = identity.username ?? SIGNED_IN.guest;
+  const chooseUsername = () => dispatch({ type: 'usernameEntryChosen' });
   return (
     <View style={styles.stack}>
       <View style={styles.profile}>
-        <View style={[styles.avatar, { backgroundColor: accentColor }]}>
-          <Text style={styles.initial} testID="account-avatar">{name.charAt(0).toUpperCase()}</Text>
+        <View style={[styles.avatar, { backgroundColor: tint(accentColor, 0.12) }]} testID="account-avatar-circle">
+          <Text style={[styles.initial, { color: accentColor }]} testID="account-avatar">{name.charAt(0).toUpperCase()}</Text>
         </View>
-        <Text style={styles.title}>{name}</Text>
-        <Text>{identity.email}</Text>
-        <Text>{identity.provider === 'google' ? SIGNED_IN.google : SIGNED_IN.email}</Text>
+        <Text style={styles.title} testID="account-name">{name}</Text>
+        {identity.username === null ? null : (
+          <LinkButton label={SIGNED_IN.change} accessibilityLabel={SIGNED_IN.changeLabel} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
+        )}
+        <Text style={styles.helper} testID="account-email">{identity.email}</Text>
+        <View style={styles.provider}>
+          {identity.provider === 'google'
+            ? <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-provider-mark" />
+            : <Feather accessible={false} color="#64748B" name="mail" size={16} testID="account-provider-icon" />}
+          <Text style={styles.providerText}>{identity.provider === 'google' ? SIGNED_IN.google : SIGNED_IN.email}</Text>
+        </View>
       </View>
-      <Text>{SIGNED_IN.note}</Text>
+      <View style={[styles.card, { backgroundColor: tint(accentColor, 0.08) }]} testID="account-note">
+        <Text style={styles.centered}>{SIGNED_IN.note}</Text>
+      </View>
+      {identity.username === null ? (
+        <View style={[styles.card, { backgroundColor: tint(accentColor, 0.12) }]} testID="account-username-prompt">
+          <Text style={styles.centered}>{SIGNED_IN.prompt}</Text>
+          <PrimaryButton label={SIGNED_IN.setUsername} onPress={chooseUsername} accentColor={accentColor} disabled={signingOut} testID="account-username-entry" />
+        </View>
+      ) : null}
       <SecondaryButton
         label={SIGNED_IN.signOut}
         onPress={() => dispatch({ type: 'signOutRequested' })}
         accentColor={accentColor}
+        icon="log-out"
         loading={signingOut}
         testID="account-sign-out"
-      />
-      <LinkButton
-        label={identity.username === null ? SIGNED_IN.setUsername : SIGNED_IN.changeUsername}
-        onPress={() => dispatch({ type: 'usernameEntryChosen' })}
-        accentColor={accentColor}
-        disabled={signingOut}
-        testID="account-username-entry"
       />
       <DestructiveButton label={SIGNED_IN.delete} onPress={() => dispatch({ type: 'deleteRequested' })} accentColor={accentColor} disabled={signingOut} testID="account-delete" />
     </View>
@@ -665,7 +678,10 @@ export function AccountDeletedView({ onBack, accentColor }: { onBack: () => void
 const styles = StyleSheet.create({
   profile: { alignItems: 'center', gap: 4 },
   avatar: { alignItems: 'center', borderRadius: 28, height: 56, justifyContent: 'center', width: 56 },
-  initial: { color: '#FFFFFF', fontSize: 24, fontWeight: '800' },
+  initial: { fontSize: 24, fontWeight: '800' },
+  provider: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  providerText: { color: '#64748B', fontWeight: '600' },
+  card: { alignItems: 'stretch', borderRadius: 12, gap: 10, padding: 12 },
   stack: { gap: 12 },
   google: {
     alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#64748B', borderRadius: 12,
