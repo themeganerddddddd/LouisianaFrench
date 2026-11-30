@@ -559,7 +559,7 @@ describe('create account view', () => {
     render(<Host account={{ ...base, signUp }} />);
     fill('Elise');
     await waitFor(() => expect(screen.getByText('Choose a username')).toBeOnTheScreen());
-    expect(screen.getByLabelText('Username (optional)').props.value).toBe('Elise');
+    expect(screen.getByLabelText('Username').props.value).toBe('Elise');
     expect(screen.getAllByText('That username is taken.').length).toBeGreaterThan(0);
   });
 
@@ -568,7 +568,7 @@ describe('create account view', () => {
     render(<Host account={{ ...base, signUp }} />);
     fill('');
     await waitFor(() => expect(screen.getByText('Choose a username')).toBeOnTheScreen());
-    expect(screen.getByLabelText('Username (optional)').props.value).toBe('');
+    expect(screen.getByLabelText('Username').props.value).toBe('');
   });
 
   it('shows Confirm your email for confirmSignUp and calls no RPC', async () => {
