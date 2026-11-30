@@ -241,7 +241,7 @@ export function createAccountConnector({
       const updated = await firstOf(pending, timeoutMs)
       if (updated === 'timeout') {
         // The late save signs the recovery session out. Sign in can be dismissed.
-        settleLate(pending, mine, (result) => !!(result.data?.user || result.data?.session?.user), { type: 'opened', identity: null })
+        settleLate(pending, mine, (result) => !!(result.data?.user || result.data?.session?.user), { type: 'opened', identity: null, passwordSaved: true })
         return { ok: false, failure: 'network' }
       }
       const user = updated.data?.user || updated.data?.session?.user
