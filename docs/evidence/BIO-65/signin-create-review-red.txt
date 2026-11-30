@@ -1,0 +1,120 @@
+FAIL src/components/account/__tests__/formControls.test.tsx
+  ● Field password toggle › locks the toggle with the field
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      45 |     renderField({ secureTextEntry: true, label: 'Password', testID: 'pw', editable: false });
+      46 |     const toggle = screen.getByRole('button', { name: 'Show password' });
+    > 47 |     expect(toggle.props.accessibilityState.disabled).toBe(true);
+         |                                                      ^
+      48 |     fireEvent.press(toggle);
+      49 |     expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+      50 |   });
+
+
+  ● Field password toggle › keeps a password from being capitalized or autocorrected, even when shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: undefined
+
+      54 |     fireEvent.press(screen.getByRole('button', { name: 'Show password' }));
+      55 |     const input = screen.getByLabelText('Password');
+    > 56 |     expect(input.props.autoCapitalize).toBe('none');
+         |                                        ^
+      57 |     expect(input.props.autoCorrect).toBe(false);
+      58 |   });
+      59 |
+
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx (7.908 s)
+  ● Console
+
+    console.error
+      An update to Deleting inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      16 |     const effect = effectFor(current, next)
+      17 |     viewRef.current = next
+    > 18 |     setView(next)
+         |     ^
+      19 |     if (effect) void runAccountEffect(effect, connector, (settled) => dispatchRef.current(settled))
+      20 |   }, [connector])
+      21 |   dispatchRef.current = dispatch
+
+
+  ● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › Sign in draws the "or" between two rules and Create draws a bare "or", as on the boards
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 3
+    Received array:  [{"_fiber": [FiberNode]}, {"_fiber": [FiberNode]}, {"_fiber": [FiberNode]}]
+
+      944 |       signIn.unmount();
+      945 |       sheet(create, accent);
+    > 946 |       expect(screen.getByTestId('account-or').children).toHaveLength(1);
+          |                                                         ^
+      947 |       expect(within(screen.getByTestId('account-or')).getByText('or')).toBeOnTheScreen();
+      948 |     });
+      949 |
+
+
+  ● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › locks Show while the sign-in is loading or Google is open
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: undefined
+
+      952 |         const shown = sheet(view, accent);
+      953 |         const toggle = screen.getByRole('button', { name: 'Show password' });
+    > 954 |         expect(toggle.props.accessibilityState.disabled).toBe(true);
+          |                                                          ^
+      955 |         fireEvent.press(toggle);
+      956 |         expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+      957 |         shown.unmount();
+
+
+  ● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the cajun accent › hides the username helper while the username error shows
+
+    expect(received).toBeNull()
+
+    Received: {"_fiber": {"_debugHookTypes": null, "_debugInfo": null, "_debugNeedsRemount": false, "_debugOwner": [FiberNode], "_debugStack": [Error: react-stack-top-frame], "_debugTask": null, "actualDuration": 0, "actualStartTime": 1796004291194, "alternate": null, "child": [FiberNode], "childLanes": 0, "deletions": null, "dependencies": null, "elementType": "Text", "flags": 0, "index": 0, "key": null, "lanes": 0, "memoizedProps": [Object], "memoizedState": null, "mode": 3, "pendingProps": [Object], "ref": null, "refCleanup": null, "return": [FiberNode], "selfBaseDuration": 0, "sibling": null, "stateNode": [Object], "subtreeFlags": 0, "tag": 5, "treeBaseDuration": 0, "type": "Text", "updateQueue": null}}
+
+      962 |       sheet({ ...create, username: 'ab', submit: { status: 'failed', failure: 'invalidUsername' } }, accent);
+      963 |       expect(screen.getByRole('alert')).toHaveTextContent(LENGTH);
+    > 964 |       expect(screen.queryByText('3–20 characters. Start with a letter.')).toBeNull();
+          |                                                                           ^
+      965 |     });
+      966 |   });
+      967 | });
+
+
+  ● Sign in and Create, as on boards 1A, 3A, 3C and 20A › in the kreole accent › Sign in draws the "or" between two rules and Create draws a bare "or", as on the boards
+
+    expect(received).toHaveLength(expected)
+
+    Expected length: 1
+    Received length: 3
+    Received array:  [{"_fiber": [FiberNode]}, {"_fiber": [FiberNode]}, {"_fiber": [FiberNode]}]
+
+      944 |       signIn.unmount();
+      945 |       sheet(create, accent);
+    > 946 |       expect(screen.getByTestId('account-or').children).toHaveLength(1);
+          |                                                         ^
+      947 |       expect(within(screen.getByTestId('account-or')).getByText('or')).toBeOnTheScreen();
+      948 |     });
+      949 |

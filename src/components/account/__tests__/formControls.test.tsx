@@ -41,6 +41,22 @@ describe('Field password toggle', () => {
     expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
   });
 
+  it('locks the toggle with the field', () => {
+    renderField({ secureTextEntry: true, label: 'Password', testID: 'pw', editable: false });
+    const toggle = screen.getByRole('button', { name: 'Show password' });
+    expect(toggle.props.accessibilityState.disabled).toBe(true);
+    fireEvent.press(toggle);
+    expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+  });
+
+  it('keeps a password from being capitalized or autocorrected, even when shown', () => {
+    renderField({ secureTextEntry: true, label: 'Password', testID: 'pw' });
+    fireEvent.press(screen.getByRole('button', { name: 'Show password' }));
+    const input = screen.getByLabelText('Password');
+    expect(input.props.autoCapitalize).toBe('none');
+    expect(input.props.autoCorrect).toBe(false);
+  });
+
   it('gives a plain field no toggle', () => {
     renderField();
     expect(screen.queryByRole('button')).toBeNull();

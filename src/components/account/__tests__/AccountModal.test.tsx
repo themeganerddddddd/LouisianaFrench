@@ -864,6 +864,13 @@ describe('account header and T-Boy, as on the boards', () => {
 });
 
 
+function testIdsInOrder(node: unknown): string[] {
+  if (!node || typeof node !== 'object') return [];
+  if (Array.isArray(node)) return node.flatMap(testIdsInOrder);
+  const { props, children } = node as { props?: { testID?: string }; children?: unknown };
+  return [...(props?.testID ? [props.testID] : []), ...testIdsInOrder(children)];
+}
+
 describe('Sign in and Create, as on boards 1A, 3A, 3C and 20A', () => {
   const create: AccountView = { kind: 'create', username: '', email: '', password: '', submit: { status: 'editing' } };
 
@@ -917,6 +924,44 @@ describe('Sign in and Create, as on boards 1A, 3A, 3C and 20A', () => {
       sheet({ ...replacing, submit: { status: 'failed', failure: 'weakPassword' } }, accent);
       expect(screen.getByText('Use at least 8 characters.')).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'Show password' })).toBeOnTheScreen();
+    });
+
+    it('Sign in and Create draw the "or" after Continue with Google and before the first field', () => {
+      for (const view of [idle, create]) {
+        const shown = sheet(view, accent);
+        const order = testIdsInOrder(screen.toJSON());
+        const first = view.kind === 'create' ? 'account-username' : 'account-email';
+        expect(order.indexOf('account-google')).toBeGreaterThanOrEqual(0);
+        expect(order.indexOf('account-or')).toBeGreaterThan(order.indexOf('account-google'));
+        expect(order.indexOf(first)).toBeGreaterThan(order.indexOf('account-or'));
+        shown.unmount();
+      }
+    });
+
+    it('Sign in draws the "or" between two rules and Create draws a bare "or", as on the boards', () => {
+      const signIn = sheet(idle, accent);
+      expect(screen.getByTestId('account-or').children).toHaveLength(3);
+      signIn.unmount();
+      sheet(create, accent);
+      expect(screen.getByTestId('account-or').children).toHaveLength(1);
+      expect(within(screen.getByTestId('account-or')).getByText('or')).toBeOnTheScreen();
+    });
+
+    it('locks Show while the sign-in is loading or Google is open', () => {
+      for (const view of [submitting, oauth]) {
+        const shown = sheet(view, accent);
+        const toggle = screen.getByRole('button', { name: 'Show password' });
+        expect(toggle.props.accessibilityState.disabled).toBe(true);
+        fireEvent.press(toggle);
+        expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+        shown.unmount();
+      }
+    });
+
+    it('hides the username helper while the username error shows', () => {
+      sheet({ ...create, username: 'ab', submit: { status: 'failed', failure: 'invalidUsername' } }, accent);
+      expect(screen.getByRole('alert')).toHaveTextContent(LENGTH);
+      expect(screen.queryByText('3–20 characters. Start with a letter.')).toBeNull();
     });
   });
 });
