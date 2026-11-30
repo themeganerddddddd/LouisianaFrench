@@ -34,7 +34,7 @@ export type AccountView =
   | { kind: 'setNewPassword'; password: string; submit: Submit }
   | { kind: 'passwordSaved'; identity: Identity }
   | { kind: 'username'; identity: Identity; draft: string; availability: UsernameAvailability; submit: UsernameSubmit; mode: 'first' | 'change' }
-  | { kind: 'usernameSaved'; identity: Identity }
+  | { kind: 'usernameSaved'; identity: Identity & { username: string } }
   | { kind: 'signedIn'; identity: Identity; signingOut: boolean }
   | { kind: 'deleteAccount'; identity: Identity; deletion: Deletion }
   | { kind: 'accountDeleted' };

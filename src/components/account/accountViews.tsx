@@ -592,7 +592,7 @@ export function UsernameSavedView({ view, onContinue, accentColor }: { view: Nam
         <Feather accessible={false} color={accentColor} name="check" size={28} testID="account-icon" />
       </IconCircle>
       <Text style={[styles.title, styles.centered]}>{USERNAME_SAVED.title}</Text>
-      <TBoySays text={USERNAME_SAVED.says(view.identity.username ?? '')} accentColor={accentColor} />
+      <TBoySays text={USERNAME_SAVED.says(view.identity.username)} accentColor={accentColor} />
       <PrimaryButton label={USERNAME_SAVED.next} onPress={() => onContinue(view.identity)} accentColor={accentColor} testID="account-continue" />
     </View>
   );

@@ -13,7 +13,7 @@ Click path: tap **named lf**, **Change username**, clear the field, type `Elise_
 | 17D Username saved (LF blue, KV green) | `username-saved-17D-lf.png`, `username-saved-17D-kv.png` |
 | Signed in after Continue (LF, KV) | `username-saved-signed-in-lf.png`, `username-saved-signed-in-kv.png` |
 
-Close, the backdrop and Android back are covered by Jest in both accents; they were not driven on the emulator.
+17D has no Close button. Jest checks that Close is absent, and that the backdrop and Android back return to Signed in with the new name, in both accents. They were not driven on the emulator.
 
 ## Regression
 
@@ -25,3 +25,5 @@ Real `App.js`, fresh install, harness reverted: Home (`username-saved-reg-01-hom
 - Font is the Expo Go default.
 - LF and KV copy for the three strings is MISSING (TBD-copy) on the Page; English is used in both.
 - First-run save still skips 17D (board 17 is the change flow).
+- On the board the card fills the frame, with Continue pinned at the bottom. The app's card is compact.
+- On the board the bubble text is left-aligned on one line. The app centers it and wraps it to two lines (the shared T-Boy bubble).

@@ -59,7 +59,7 @@ describe('change username', () => {
   });
 
   const saving: AccountView = { ...(open as Extract<AccountView, { kind: 'username' }>), draft: 'Céline', submit: { status: 'submitting' } };
-  const renamed: Identity = { ...named, username: 'Céline' };
+  const renamed = { ...named, username: 'Céline' };
   const saved: AccountView = { kind: 'usernameSaved', identity: renamed };
 
   it('shows Username saved with the new name after a change-mode save, with no effect', () => {
@@ -81,5 +81,11 @@ describe('change username', () => {
     expect(canDismiss(saved)).toBe(true);
     const others: AccountEvent[] = [{ type: 'submitted' }, { type: 'navigated', to: 'signIn' }, { type: 'usernameSkipped' }, { type: 'signedOut' }, { type: 'usernameSaved' }];
     for (const event of others) expect(reduce(saved, event)).toBe(saved);
+  });
+
+  it('handles the app-wide link events on Username saved like on Password saved', () => {
+    expect(reduce(saved, { type: 'opened', identity: null })).toMatchObject({ kind: 'signIn' });
+    expect(reduce(saved, { type: 'recoveryLinkOpened' })).toMatchObject({ kind: 'setNewPassword' });
+    expect(reduce(saved, { type: 'linkFailed', failure: 'unknown' })).toBe(saved);
   });
 });
