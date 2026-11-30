@@ -187,9 +187,9 @@ function IconCircle({ children, accentColor }: { children: ReactNode; accentColo
   return <View style={[styles.iconCircle, { backgroundColor: tint(accentColor, 0.12) }]} testID="account-icon-circle">{children}</View>;
 }
 
-function ProviderLine({ provider }: { provider: Identity['provider'] }) {
+function ProviderLine({ provider, centered }: { provider: Identity['provider']; centered?: boolean }) {
   return (
-    <View style={styles.provider} testID="account-provider-line">
+    <View style={[styles.provider, centered && styles.selfCentered]} testID="account-provider-line">
       {provider === 'google'
         ? <Image source={GOOGLE_G} style={styles.googleMark} accessible={false} testID="account-provider-mark" />
         : <Feather accessible={false} color="#64748B" name="mail" size={16} testID="account-provider-icon" />}
@@ -206,7 +206,7 @@ function formatError(draft: string): string | undefined {
 function usernameMessage(view: Username): { kind: 'error' | 'checking' | 'available' | 'helper' | 'notice'; text: string } {
   const invalid = formatError(view.draft);
   if (invalid) return { kind: 'error', text: invalid };
-  if (view.submit.status === 'failed' && view.submit.failure === 'too_soon' && view.submit.retryAt) {
+  if (view.submit.status === 'failed' && view.submit.failure === 'too_soon') {
     const retry = new Date(view.submit.retryAt);
     const year = retry.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' as const };
     return { kind: 'notice', text: USERNAME.tooSoon(retry.toLocaleDateString(undefined, { ...year, month: 'long', day: 'numeric' })) };
@@ -469,7 +469,7 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
   return (
     <View style={styles.stack}>
       <TBoySays text={changing ? USERNAME.change.says : USERNAME.says} accentColor={accentColor} />
-      {view.identity.provider === 'google' && !changing ? <ProviderLine provider="google" /> : null}
+      {view.identity.provider === 'google' && !changing ? <ProviderLine provider="google" centered /> : null}
       <Field
         label={USERNAME.label}
         value={view.draft}
@@ -488,7 +488,7 @@ export function UsernameView({ view, dispatch, accentColor }: { view: Username; 
         </View>
       ) : null}
       {message.kind === 'available' || message.kind === 'notice' ? (
-        <Text accessibilityLiveRegion="polite" style={styles.ink} testID="account-username-available">{message.text}</Text>
+        <Text accessibilityLiveRegion="polite" style={styles.ink} testID={message.kind === 'notice' ? 'account-username-notice' : 'account-username-available'}>{message.text}</Text>
       ) : null}
       {message.kind === 'helper' ? <Text style={styles.helper}>{message.text}</Text> : null}
       <PrimaryButton
@@ -690,6 +690,7 @@ const styles = StyleSheet.create({
   avatar: { alignItems: 'center', borderRadius: 28, height: 56, justifyContent: 'center', width: 56 },
   initial: { fontSize: 24, fontWeight: '800' },
   provider: { alignItems: 'center', flexDirection: 'row', gap: 6 },
+  selfCentered: { alignSelf: 'center' },
   providerText: { color: '#64748B', fontWeight: '600' },
   card: { alignItems: 'stretch', borderRadius: 12, gap: 10, padding: 12 },
   stack: { gap: 12 },

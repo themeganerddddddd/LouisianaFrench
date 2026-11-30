@@ -24,7 +24,8 @@ export type UsernameAvailability =
 export type UsernameSubmit =
   | { status: 'editing' }
   | { status: 'submitting' }
-  | { status: 'failed'; failure: 'taken' | 'reserved' | 'invalid' | 'network' | 'too_soon'; retryAt?: string };
+  | { status: 'failed'; failure: 'taken' | 'reserved' | 'invalid' | 'network' }
+  | { status: 'failed'; failure: 'too_soon'; retryAt: string };
 export type AccountView =
   | { kind: 'signIn'; email: string; password: string; submit: Submit }
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
@@ -310,7 +311,7 @@ function reduceUsername(view: UsernameView, event: AccountEvent): AccountView {
 }
 
 function editUsername(view: UsernameView, value: string): UsernameView {
-  const submit: UsernameSubmit = { status: 'editing' };
+  const submit: UsernameSubmit = view.submit.status === 'failed' && view.submit.failure === 'too_soon' ? view.submit : { status: 'editing' };
   if (!isValidUsernameFormat(value)) return { ...view, draft: value, submit, availability: { status: 'unchecked' } };
   return { ...view, draft: value, submit, availability: { status: 'checking', value } };
 }
