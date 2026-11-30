@@ -1,0 +1,62 @@
+FAIL src/account/__tests__/accountConnector.test.ts
+  ● account connector › announces a save that succeeds after a late email link signs out its own session
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 15
+    + Received  +  5
+
+    @@ -5,30 +5,20 @@
+            "id": "learner-1",
+            "provider": "email",
+            "username": null,
+          },
+          null,
+    -     Object {
+    -       "email": "ada@example.com",
+    -       "id": "learner-1",
+    -       "provider": "email",
+    -       "username": null,
+    -     },
+    +     null,
+        ],
+        "save": Object {
+    -     "identity": Object {
+    -       "email": "ada@example.com",
+    -       "id": "learner-1",
+    -       "provider": "email",
+    -       "username": null,
+    +     "failure": "unknown",
+    +     "ok": false,
+        },
+    -     "ok": true,
+    -     "profileRead": false,
+    -   },
+    -   "stored": "recovery",
+    +   "stored": null,
+        "writes": Array [
+          "recovery",
+          "second",
+          null,
+          "recovery",
+    +     null,
+        ],
+      }
+
+      850 |       session.saves[0]();
+      851 |
+    > 852 |       expect({ save: await save, heard, writes: session.writes, stored: session.stored() }).toEqual({
+          |                                                                                             ^
+      853 |         save: { ok: true, profileRead: false, identity: learner },
+      854 |         heard: [learner, null, learner],
+      855 |         // The second link's late sign-out ends its own session, not the recovery session the save read.
+
+      at Object.toEqual (src/account/__tests__/accountConnector.test.ts:852:93)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 1 failed, 1 total
+Tests:       1 failed, 48 skipped, 49 total
+Snapshots:   0 total
+Time:        0.814 s, estimated 1 s
+Ran all test suites matching src/account/__tests__/accountConnector.test.ts with tests matching "late email link signs out its own session".

@@ -830,6 +830,37 @@ describe('account connector', () => {
     });
   });
 
+  it('announces a save that succeeds after a late email link signs out its own session', async () => {
+    jest.useFakeTimers();
+    try {
+      const session = storedSession(null);
+      const heard: unknown[] = [];
+      const connector = openConnector({ client: session.client, onIdentity: (next) => heard.push(next) });
+      const learner = { id: 'learner-1', email: 'ada@example.com', username: null, provider: 'email' };
+
+      const recovery = connector.consumeAuthUrl(`${REDIRECT}?code=recovery&type=recovery`);
+      session.exchanges[0]();
+      expect(await recovery).toEqual({ type: 'recoveryLinkOpened' });
+      const second = connector.consumeAuthUrl(`${REDIRECT}?code=second&type=signup`);
+      await jest.advanceTimersByTimeAsync(15000);
+      expect(await second).toEqual({ type: 'linkFailed', failure: 'network' });
+      const save = connector.updatePassword('new-password');
+      session.exchanges[1]();
+      await jest.advanceTimersByTimeAsync(0);
+      session.saves[0]();
+
+      expect({ save: await save, heard, writes: session.writes, stored: session.stored() }).toEqual({
+        save: { ok: true, profileRead: false, identity: learner },
+        heard: [learner, null, learner],
+        // The second link's late sign-out ends its own session, not the recovery session the save read.
+        writes: ['recovery', 'second', null, 'recovery'],
+        stored: 'recovery'
+      });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it('does not read a bare code as email confirmation while Google is open', async () => {
     const calls: string[] = [];
     let consume: (url: string) => Promise<unknown> = async () => null;
