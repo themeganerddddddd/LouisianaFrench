@@ -1,0 +1,1031 @@
+FAIL src/account/__tests__/accountMachine.test.ts
+  ● create account › sends a sign-up with no session to the confirm inbox, and a session to signed in
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+    -   "email": "ada@example.com",
+        "kind": "inbox",
+        "reason": "confirmSignUp",
+      }
+
+      337 |       type: 'authSettled',
+      338 |       result: { ok: true, pending: 'confirmSignUp' }
+    > 339 |     })).toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
+          |         ^
+      340 |     expect(reduce(submitting, {
+      341 |       type: 'authSettled',
+      342 |       result: { ok: true, identity: ada }
+
+      at Object.toEqual (src/account/__tests__/accountMachine.test.ts:339:9)
+
+  ● forgot password and inbox › sends a reset and opens the password-reset inbox
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+    -   "email": "ada@example.com",
+        "kind": "inbox",
+        "reason": "passwordReset",
+      }
+
+      374 |       type: 'authSettled',
+      375 |       result: { ok: true, pending: 'passwordReset' }
+    > 376 |     })).toEqual({ kind: 'inbox', reason: 'passwordReset', email: 'ada@example.com' });
+          |         ^
+      377 |     expect(reduce(started.next, {
+      378 |       type: 'authSettled',
+      379 |       result: { ok: false, failure: 'network' }
+
+      at Object.toEqual (src/account/__tests__/accountMachine.test.ts:376:9)
+
+  ● create account results › shows the confirm-your-email view for confirmSignUp and runs nothing
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+    -   "email": "ada@example.com",
+        "kind": "inbox",
+        "reason": "confirmSignUp",
+      }
+
+      801 |   it('shows the confirm-your-email view for confirmSignUp and runs nothing', () => {
+      802 |     const { next, effect } = step(submitting(), { type: 'authSettled', result: { ok: true, pending: 'confirmSignUp' } });
+    > 803 |     expect(next).toEqual({ kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' });
+          |                  ^
+      804 |     expect(effect).toBeNull();
+      805 |   });
+      806 |
+
+      at Object.toEqual (src/account/__tests__/accountMachine.test.ts:803:18)
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx (6.078 s)
+  ● Console
+
+    console.error
+      An update to Deleting inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      16 |     const effect = effectFor(current, next)
+      17 |     viewRef.current = next
+    > 18 |     setView(next)
+         |     ^
+      19 |     if (effect) void runAccountEffect(effect, connector, (settled) => dispatchRef.current(settled))
+      20 |   }, [connector])
+      21 |   dispatchRef.current = dispatch
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at dispatchSetStateInternal (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6483:13)
+      at dispatchSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6440:7)
+      at Object.setView (src/account/useAccountMachine.ts:18:5)
+      at current (src/account/useAccountMachine.ts:19:83)
+      at dispatch (src/account/runAccountEffects.ts:34:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● AccountModal › asks for the email only, then shows the same inbox reply for every address
+
+    Unable to find an element with text: If ada@example.com has an account, a link is on its way.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mCheck that inbox. I give the same reply for every address.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      210 |     await waitFor(() => expect(screen.getByText('Check your inbox')).toBeOnTheScreen());
+      211 |     expect(screen.getByText(INBOX)).toBeOnTheScreen();
+    > 212 |     expect(screen.getByText('If ada@example.com has an account, a link is on its way.')).toBeOnTheScreen();
+          |                   ^
+      213 |
+      214 |     fireEvent.press(screen.getByRole('button', { name: 'Back to sign in' }));
+      215 |     fireEvent.press(screen.getByRole('link', { name: 'Forgot password?' }));
+
+      at Object.getByText (src/components/account/__tests__/AccountModal.test.tsx:212:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the cajun accent › 4B shows its icon in a tinted circle, a centered title and its body
+
+    Unable to find an element with testID: account-icon
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mCheck that inbox. I give the same reply for every address.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      981 |     it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      982 |       sheet(view, accentFor(language));
+    > 983 |       expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+          |                     ^
+      984 |       expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      985 |       expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      986 |       if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:983:21)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the cajun accent › 10A shows its icon in a tinted circle, a centered title and its body
+
+    Unable to find an element with testID: account-icon
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mConfirm your email[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mAlmost there! Tap the link to finish.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      981 |     it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      982 |       sheet(view, accentFor(language));
+    > 983 |       expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+          |                     ^
+      984 |       expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      985 |       expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      986 |       if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:983:21)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the cajun accent › 5B shows its icon in a tinted circle, a centered title and its body
+
+    Unable to find an element with testID: account-icon
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mPassword saved[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mYou're in. That link is finished.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-continue"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mContinue[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      981 |     it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      982 |       sheet(view, accentFor(language));
+    > 983 |       expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+          |                     ^
+      984 |       expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      985 |       expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      986 |       if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:983:21)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the cajun accent › 4B has an outlined Back to sign in button that opens sign in
+
+    Unable to find an element with role: button, name: Back to sign in
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mCheck that inbox. I give the same reply for every address.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      990 |       const dispatch = jest.fn();
+      991 |       render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor(language)} onClose={() => {}} />);
+    > 992 |       const back = screen.getByRole('button', { name: 'Back to sign in' });
+          |                           ^
+      993 |       expect(StyleSheet.flatten(back.props.style)).toMatchObject({ borderWidth: 1, backgroundColor: '#FFFFFF' });
+      994 |       expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+      995 |       fireEvent.press(back);
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:992:27)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the cajun accent › 10A has an outlined Back to sign in button that opens sign in
+
+    Unable to find an element with role: button, name: Back to sign in
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mConfirm your email[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mAlmost there! Tap the link to finish.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      990 |       const dispatch = jest.fn();
+      991 |       render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor(language)} onClose={() => {}} />);
+    > 992 |       const back = screen.getByRole('button', { name: 'Back to sign in' });
+          |                           ^
+      993 |       expect(StyleSheet.flatten(back.props.style)).toMatchObject({ borderWidth: 1, backgroundColor: '#FFFFFF' });
+      994 |       expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+      995 |       fireEvent.press(back);
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:992:27)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the cajun accent › dims the Show toggle while the fields are locked, as on board 2A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0.55
+    Received: undefined
+
+      1002 |       screen.unmount();
+      1003 |       sheet(submitting, accentFor(language));
+    > 1004 |       expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Show password' }).props.style).opacity).toBe(0.55);
+           |                                                                                                             ^
+      1005 |     });
+      1006 |   });
+      1007 | });
+
+      at Object.toBe (src/components/account/__tests__/AccountModal.test.tsx:1004:109)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the kreole accent › 4B shows its icon in a tinted circle, a centered title and its body
+
+    Unable to find an element with testID: account-icon
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mCheck that inbox. I give the same reply for every address.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      981 |     it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      982 |       sheet(view, accentFor(language));
+    > 983 |       expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+          |                     ^
+      984 |       expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      985 |       expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      986 |       if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:983:21)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the kreole accent › 10A shows its icon in a tinted circle, a centered title and its body
+
+    Unable to find an element with testID: account-icon
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mConfirm your email[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mAlmost there! Tap the link to finish.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      981 |     it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      982 |       sheet(view, accentFor(language));
+    > 983 |       expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+          |                     ^
+      984 |       expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      985 |       expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      986 |       if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:983:21)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the kreole accent › 5B shows its icon in a tinted circle, a centered title and its body
+
+    Unable to find an element with testID: account-icon
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mPassword saved[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mYou're in. That link is finished.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-continue"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mContinue[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      981 |     it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      982 |       sheet(view, accentFor(language));
+    > 983 |       expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+          |                     ^
+      984 |       expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      985 |       expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      986 |       if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+
+      at getByTestId (src/components/account/__tests__/AccountModal.test.tsx:983:21)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the kreole accent › 4B has an outlined Back to sign in button that opens sign in
+
+    Unable to find an element with role: button, name: Back to sign in
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mCheck your inbox[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mCheck that inbox. I give the same reply for every address.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      990 |       const dispatch = jest.fn();
+      991 |       render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor(language)} onClose={() => {}} />);
+    > 992 |       const back = screen.getByRole('button', { name: 'Back to sign in' });
+          |                           ^
+      993 |       expect(StyleSheet.flatten(back.props.style)).toMatchObject({ borderWidth: 1, backgroundColor: '#FFFFFF' });
+      994 |       expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+      995 |       fireEvent.press(back);
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:992:27)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the kreole accent › 10A has an outlined Back to sign in button that opens sign in
+
+    Unable to find an element with role: button, name: Back to sign in
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<Text>[39m
+              [0mConfirm your email[0m
+            [36m</Text>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mAlmost there! Tap the link to finish.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-back"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      990 |       const dispatch = jest.fn();
+      991 |       render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor(language)} onClose={() => {}} />);
+    > 992 |       const back = screen.getByRole('button', { name: 'Back to sign in' });
+          |                           ^
+      993 |       expect(StyleSheet.flatten(back.props.style)).toMatchObject({ borderWidth: 1, backgroundColor: '#FFFFFF' });
+      994 |       expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+      995 |       fireEvent.press(back);
+
+      at getByRole (src/components/account/__tests__/AccountModal.test.tsx:992:27)
+
+  ● Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B › in the kreole accent › dims the Show toggle while the fields are locked, as on board 2A
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0.55
+    Received: undefined
+
+      1002 |       screen.unmount();
+      1003 |       sheet(submitting, accentFor(language));
+    > 1004 |       expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Show password' }).props.style).opacity).toBe(0.55);
+           |                                                                                                             ^
+      1005 |     });
+      1006 |   });
+      1007 | });
+
+      at Object.toBe (src/components/account/__tests__/AccountModal.test.tsx:1004:109)
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       16 failed, 178 passed, 194 total
+Snapshots:   0 total
+Time:        6.392 s
+Ran all test suites matching src/account/__tests__/accountMachine.test.ts|src/components/account.

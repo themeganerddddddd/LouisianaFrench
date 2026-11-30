@@ -156,7 +156,7 @@ export function Field({
             disabled={editable === false}
             hitSlop={{ left: 8, right: 8 }}
             onPress={() => setRevealed((shown) => !shown)}
-            style={[trailingSlot, { right: pad }]}
+            style={[trailingSlot, { right: pad }, editable === false ? { opacity: 0.55 } : null]}
             testID={testID ? `${testID}-toggle` : undefined}
           >
             <Text style={toggleText}>{revealed ? PASSWORD_TOGGLE.hide : PASSWORD_TOGGLE.show}</Text>

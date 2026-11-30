@@ -71,7 +71,9 @@ const submitting: AccountView = {
 };
 const replacing: AccountView = { kind: 'setNewPassword', password: '', submit: { status: 'editing' } };
 const learner: Identity = { id: 'learner-1', email: 'ada@example.com', username: 'Ada', provider: 'email' };
-const inbox: AccountView = { kind: 'inbox', reason: 'passwordReset' };
+const inbox: AccountView = { kind: 'inbox', reason: 'passwordReset', email: 'ada@example.com' };
+const confirmEmail: AccountView = { kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' };
+const saved: AccountView = { kind: 'passwordSaved', identity: learner };
 
 describe('AccountModal', () => {
   it('clears the password and shows the error under it when the password is wrong', async () => {
@@ -207,14 +209,14 @@ describe('AccountModal', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Email me a link' }));
     await waitFor(() => expect(screen.getByText('Check your inbox')).toBeOnTheScreen());
     expect(screen.getByText(INBOX)).toBeOnTheScreen();
-    expect(screen.queryByText('ada@example.com')).toBeNull();
+    expect(screen.getByText('If ada@example.com has an account, a link is on its way.')).toBeOnTheScreen();
 
-    fireEvent.press(screen.getByRole('link', { name: 'Sign in' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Back to sign in' }));
     fireEvent.press(screen.getByRole('link', { name: 'Forgot password?' }));
     fireEvent.changeText(screen.getByLabelText('Email'), 'other@example.com');
     fireEvent.press(screen.getByRole('button', { name: 'Email me a link' }));
     await waitFor(() => expect(screen.getByText(INBOX)).toBeOnTheScreen());
-    expect(screen.queryByText('other@example.com')).toBeNull();
+    expect(screen.getByText('If other@example.com has an account, a link is on its way.')).toBeOnTheScreen();
   });
 });
 
@@ -820,7 +822,7 @@ describe('account header and T-Boy, as on the boards', () => {
   ];
   const untitled: [string, AccountView, string][] = [
     ['Check your inbox (4B)', inbox, 'Check that inbox. I give the same reply for every address.'],
-    ['Confirm your email (10A)', { kind: 'inbox', reason: 'confirmSignUp' }, 'Almost there! Tap the link to finish.'],
+    ['Confirm your email (10A)', confirmEmail, 'Almost there! Tap the link to finish.'],
     ['Password saved (5B)', { kind: 'passwordSaved', identity: learner }, "You're in. That link is finished."]
   ];
 
@@ -962,6 +964,44 @@ describe('Sign in and Create, as on boards 1A, 3A, 3C and 20A', () => {
       sheet({ ...create, username: 'ab', submit: { status: 'failed', failure: 'invalidUsername' } }, accent);
       expect(screen.getByRole('alert')).toHaveTextContent(LENGTH);
       expect(screen.queryByText('3–20 characters. Start with a letter.')).toBeNull();
+    });
+  });
+});
+
+describe('Check your inbox, Confirm your email and Password saved, as on boards 4B, 10A, 10B and 5B', () => {
+  // 12% of the accent over white.
+  const CIRCLE = { cajun: '#E5EEF9', kreole: '#E1F0EA' };
+  const views: [string, AccountView, string, string, string, string | null][] = [
+    ['4B', inbox, 'mail', 'Check your inbox', 'If ada@example.com has an account, a link is on its way.', 'Back to sign in'],
+    ['10A', confirmEmail, 'email-check-outline', 'Confirm your email', 'We sent a link to ada@example.com. You stay a guest until you tap it.', 'Back to sign in'],
+    ['5B', saved, 'check', 'Password saved', '', null]
+  ];
+
+  describe.each(['cajun', 'kreole'] as const)('in the %s accent', (language) => {
+    it.each(views)('%s shows its icon in a tinted circle, a centered title and its body', (_board, view, icon, title, body) => {
+      sheet(view, accentFor(language));
+      expect(screen.getByTestId('account-icon')).toHaveTextContent(icon);
+      expect(StyleSheet.flatten(screen.getByTestId('account-icon-circle').props.style).backgroundColor).toBe(CIRCLE[language]);
+      expect(StyleSheet.flatten(screen.getByText(title).props.style).textAlign).toBe('center');
+      if (body) expect(screen.getByText(body)).toBeOnTheScreen();
+    });
+
+    it.each([['4B', inbox], ['10A', confirmEmail]] as const)('%s has an outlined Back to sign in button that opens sign in', (_board, view) => {
+      const dispatch = jest.fn();
+      render(<AccountModal visible view={view} dispatch={dispatch} accentColor={accentFor(language)} onClose={() => {}} />);
+      const back = screen.getByRole('button', { name: 'Back to sign in' });
+      expect(StyleSheet.flatten(back.props.style)).toMatchObject({ borderWidth: 1, backgroundColor: '#FFFFFF' });
+      expect(screen.queryByRole('link', { name: 'Sign in' })).toBeNull();
+      fireEvent.press(back);
+      expect(dispatch).toHaveBeenCalledWith({ type: 'navigated', to: 'signIn' });
+    });
+
+    it('dims the Show toggle while the fields are locked, as on board 2A', () => {
+      sheet(idle, accentFor(language));
+      expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Show password' }).props.style).opacity).toBeUndefined();
+      screen.unmount();
+      sheet(submitting, accentFor(language));
+      expect(StyleSheet.flatten(screen.getByRole('button', { name: 'Show password' }).props.style).opacity).toBe(0.55);
     });
   });
 });
