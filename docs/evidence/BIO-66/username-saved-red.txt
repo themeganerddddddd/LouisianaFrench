@@ -1,0 +1,1509 @@
+FAIL src/account/__tests__/changeUsername.test.ts
+  ● change username › shows Username saved with the new name after a change-mode save, with no effect
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 2
+
+    @@ -5,8 +5,9 @@
+            "email": "ada@example.com",
+            "id": "learner-1",
+            "provider": "email",
+            "username": "Céline",
+          },
+    -     "kind": "usernameSaved",
+    +     "kind": "signedIn",
+    +     "signingOut": false,
+        },
+      }
+
+      64 |
+      65 |   it('shows Username saved with the new name after a change-mode save, with no effect', () => {
+    > 66 |     expect(step(saving, { type: 'usernameSettled', result: { ok: true, username: 'Céline' } })).toEqual({ next: saved, effect: null });
+         |                                                                                                 ^
+      67 |   });
+      68 |
+      69 |   it('still goes straight to Signed in after a first-run save', () => {
+
+      at Object.toEqual (src/account/__tests__/changeUsername.test.ts:66:97)
+
+  ● change username › can be dismissed, and ignores every other event
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: {"identity": {"email": "ada@example.com", "id": "learner-1", "provider": "email", "username": "Céline"}, "kind": "usernameSaved"}
+
+      79 |
+      80 |   it('can be dismissed, and ignores every other event', () => {
+    > 81 |     expect(canDismiss(saved)).toBe(true);
+         |                               ^
+      82 |     const others: AccountEvent[] = [{ type: 'submitted' }, { type: 'navigated', to: 'signIn' }, { type: 'usernameSkipped' }, { type: 'signedOut' }, { type: 'usernameSaved' }];
+      83 |     for (const event of others) expect(reduce(saved, event)).toBe(saved);
+      84 |   });
+
+      at Object.toBe (src/account/__tests__/changeUsername.test.ts:81:31)
+
+FAIL src/components/account/__tests__/AccountModal.test.tsx (11.458 s)
+  ● Console
+
+    console.error
+      An update to Deleting inside a test was not wrapped in act(...).
+      
+      When testing, code that causes React state updates should be wrapped into act(...):
+      
+      act(() => {
+        /* fire events that update state */
+      });
+      /* assert on the output */
+      
+      This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+      16 |     const effect = effectFor(current, next)
+      17 |     viewRef.current = next
+    > 18 |     setView(next)
+         |     ^
+      19 |     if (effect) void runAccountEffect(effect, connector, (settled) => dispatchRef.current(settled))
+      20 |   }, [connector])
+      21 |   dispatchRef.current = dispatch
+
+      at ../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15383:19
+      at runWithFiberInDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:2506:13)
+      at warnIfUpdatesNotWrappedWithActDEV (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:15382:9)
+      at scheduleUpdateOnFiber (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:12986:9)
+      at dispatchSetStateInternal (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6483:13)
+      at dispatchSetState (../../../node_modules/react-test-renderer/cjs/react-test-renderer.development.js:6440:7)
+      at Object.setView (src/account/useAccountMachine.ts:18:5)
+      at current (src/account/useAccountMachine.ts:19:83)
+      at dispatch (src/account/runAccountEffects.ts:34:5)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● change username view › enables Save for a re-cased value, calls the RPC and shows Username saved, then Signed in on Continue
+
+    Unable to find an element with testID: account-continue
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      503 |     fireEvent.press(save());
+      504 |     expect(setUsername).toHaveBeenCalledWith('ELISE');
+    > 505 |     fireEvent.press(await screen.findByTestId('account-continue'));
+          |                                  ^
+      506 |     expect(screen.getByTestId('account-avatar')).toHaveTextContent('E');
+      507 |     expect(screen.getByText('ELISE')).toBeOnTheScreen();
+      508 |   });
+
+      at Object.findByTestId (src/components/account/__tests__/AccountModal.test.tsx:505:34)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the cajun accent › shows a check, the title, the name in the T-Boy bubble and a filled Continue, with no Close
+
+    Unable to find an element with text: Username saved
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1211 |       renamed(elise, accent);
+      1212 |       await saveAs('ELISE');
+    > 1213 |       expect(await screen.findByText('Username saved')).toBeOnTheScreen();
+           |                           ^
+      1214 |       expect(screen.getByTestId('account-icon')).toHaveProp('color', accent);
+      1215 |       expect(screen.getByTestId('account-bubble')).toHaveTextContent("You're on the board as ELISE.");
+      1216 |       expect(screen.queryByTestId('account-close')).toBeNull();
+
+      at Object.findByText (src/components/account/__tests__/AccountModal.test.tsx:1213:27)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the cajun accent › Continue lands on Signed in with the new name and keeps the modal open
+
+    Unable to find an element with testID: account-continue
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1221 |       const onClose = renamed(elise, accent);
+      1222 |       await saveAs('ELISE');
+    > 1223 |       fireEvent.press(await screen.findByTestId('account-continue'));
+           |                                    ^
+      1224 |       expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+      1225 |       expect(onClose).not.toHaveBeenCalled();
+      1226 |     });
+
+      at Object.findByTestId (src/components/account/__tests__/AccountModal.test.tsx:1223:36)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the cajun accent › the backdrop closes the modal onto Signed in with the new name
+
+    Unable to find an element with text: Username saved
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1229 |       const onClose = renamed(elise, accent);
+      1230 |       await saveAs('ELISE');
+    > 1231 |       await screen.findByText('Username saved');
+           |                    ^
+      1232 |       fireEvent.press(screen.getByTestId('account-backdrop'));
+      1233 |       expect(onClose).toHaveBeenCalledTimes(1);
+      1234 |       expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+
+      at Object.findByText (src/components/account/__tests__/AccountModal.test.tsx:1231:20)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the cajun accent › Android back does the same
+
+    Unable to find an element with text: Username saved
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1238 |       const onClose = renamed(elise, accent);
+      1239 |       await saveAs('ELISE');
+    > 1240 |       await screen.findByText('Username saved');
+           |                    ^
+      1241 |       act(() => { screen.UNSAFE_getByType(Modal).props.onRequestClose(); });
+      1242 |       expect(onClose).toHaveBeenCalledTimes(1);
+      1243 |       expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+
+      at Object.findByText (src/components/account/__tests__/AccountModal.test.tsx:1240:20)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the kreole accent › shows a check, the title, the name in the T-Boy bubble and a filled Continue, with no Close
+
+    Unable to find an element with text: Username saved
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1211 |       renamed(elise, accent);
+      1212 |       await saveAs('ELISE');
+    > 1213 |       expect(await screen.findByText('Username saved')).toBeOnTheScreen();
+           |                           ^
+      1214 |       expect(screen.getByTestId('account-icon')).toHaveProp('color', accent);
+      1215 |       expect(screen.getByTestId('account-bubble')).toHaveTextContent("You're on the board as ELISE.");
+      1216 |       expect(screen.queryByTestId('account-close')).toBeNull();
+
+      at Object.findByText (src/components/account/__tests__/AccountModal.test.tsx:1213:27)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the kreole accent › Continue lands on Signed in with the new name and keeps the modal open
+
+    Unable to find an element with testID: account-continue
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1221 |       const onClose = renamed(elise, accent);
+      1222 |       await saveAs('ELISE');
+    > 1223 |       fireEvent.press(await screen.findByTestId('account-continue'));
+           |                                    ^
+      1224 |       expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+      1225 |       expect(onClose).not.toHaveBeenCalled();
+      1226 |     });
+
+      at Object.findByTestId (src/components/account/__tests__/AccountModal.test.tsx:1223:36)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the kreole accent › the backdrop closes the modal onto Signed in with the new name
+
+    Unable to find an element with text: Username saved
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1229 |       const onClose = renamed(elise, accent);
+      1230 |       await saveAs('ELISE');
+    > 1231 |       await screen.findByText('Username saved');
+           |                    ^
+      1232 |       fireEvent.press(screen.getByTestId('account-backdrop'));
+      1233 |       expect(onClose).toHaveBeenCalledTimes(1);
+      1234 |       expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+
+      at Object.findByText (src/components/account/__tests__/AccountModal.test.tsx:1231:20)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Username saved (17D) › in the kreole accent › Android back does the same
+
+    Unable to find an element with text: Username saved
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mACCOUNT[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-avatar-circle"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-avatar"[39m
+                [36m>[39m
+                  [0mE[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-name"[39m
+              [36m>[39m
+                [0mELISE[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33maccessibilityLabel[39m=[32m"Change username"[39m
+                [33maccessibilityRole[39m=[32m"link"[39m
+                [33maccessibilityState[39m=[32m{
+                  {
+                    "busy": false,
+                    "disabled": false,
+                  }
+                }[39m
+                [33maccessible[39m=[32m{true}[39m
+                [33mtestID[39m=[32m"account-username-entry"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33mtestID[39m=[32m"account-username-entry-label"[39m
+                [36m>[39m
+                  [0mChange[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-email"[39m
+              [36m>[39m
+                [0mada@example.com[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-provider-line"[39m
+              [36m>[39m
+                [36m<Text[39m
+                  [33maccessibilityLabel[39m=[32m"mail"[39m
+                  [33maccessible[39m=[32m{false}[39m
+                  [33mtestID[39m=[32m"account-provider-icon"[39m
+                [36m>[39m
+                  [0mmail[0m
+                [36m</Text>[39m
+                [36m<Text>[39m
+                  [0mSigned in with Email[0m
+                [36m</Text>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-note"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mLessons, XP, and streaks stay on this device.[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-sign-out"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-sign-out-label"[39m
+              [36m>[39m
+                [0mSign out[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"log-out"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-sign-out-icon"[39m
+              [36m>[39m
+                [0mlog-out[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-delete"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-delete-label"[39m
+              [36m>[39m
+                [0mDelete account[0m
+              [36m</Text>[39m
+              [36m<Text[39m
+                [33maccessibilityLabel[39m=[32m"trash-2"[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-delete-icon"[39m
+              [36m>[39m
+                [0mtrash-2[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      1238 |       const onClose = renamed(elise, accent);
+      1239 |       await saveAs('ELISE');
+    > 1240 |       await screen.findByText('Username saved');
+           |                    ^
+      1241 |       act(() => { screen.UNSAFE_getByType(Modal).props.onRequestClose(); });
+      1242 |       expect(onClose).toHaveBeenCalledTimes(1);
+      1243 |       expect(screen.getByTestId('account-name')).toHaveTextContent('ELISE');
+
+      at Object.findByText (src/components/account/__tests__/AccountModal.test.tsx:1240:20)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+Test Suites: 2 failed, 2 total
+Tests:       11 failed, 140 passed, 151 total
+Snapshots:   0 total
+Time:        12.004 s, estimated 16 s
+Ran all test suites matching src/account/__tests__/changeUsername.test.ts|src/components/account/__tests__/AccountModal.test.tsx.
