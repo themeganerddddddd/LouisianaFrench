@@ -12,10 +12,6 @@ permissions:
   pull-requests: write
   issues: write
 
-concurrency:
-  group: pr-gates-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   pr-gates:
     runs-on: ubuntu-latest
