@@ -240,7 +240,7 @@ function Control({
       >
         {label}
       </Text>
-      {trailing ? (
+      {trailing && !loading ? (
         <Feather accessible={false} color={colors.color} name={trailing} size={16} testID={testID ? `${testID}-icon` : undefined} />
       ) : null}
     </Pressable>
