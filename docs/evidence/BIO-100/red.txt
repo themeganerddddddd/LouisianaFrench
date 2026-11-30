@@ -1,0 +1,2445 @@
+FAIL src/components/account/__tests__/passwordSavedNotice.test.tsx
+  ● Sign in after a late password save, in the cajun accent › says the password was saved when the late success lands while the learner waits
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      59 |     await send(() => saves[0]({ data: { user: USER }, error: null }));
+      60 |     expect(screen.getByTestId('account-forgot')).toBeOnTheScreen();
+    > 61 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+         |                   ^
+      62 |   });
+      63 |
+      64 |   it('draws the message as a calm tinted callout above the fields, not as an error', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:61:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the cajun accent › draws the message as a calm tinted callout above the fields, not as an error
+
+    Unable to find an element with testID: account-notice
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      67 |     await send(() => saves[0]({ data: { user: USER }, error: null }));
+      68 |
+    > 69 |     const callout = screen.getByTestId('account-notice');
+         |                            ^
+      70 |     expect(StyleSheet.flatten(callout.props.style)).toMatchObject({ backgroundColor: TINT[language].fill, borderColor: TINT[language].border });
+      71 |     expect(screen.queryByRole('alert')).toBeNull();
+      72 |   });
+
+      at Object.getByTestId (src/components/account/__tests__/passwordSavedNotice.test.tsx:69:28)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the cajun accent › says it after a retry that fails once the late save signed the session out
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      80 |
+      81 |     await send(() => saves[1](SAME_PASSWORD));
+    > 82 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+         |                   ^
+      83 |   });
+      84 |
+      85 |   it('says it after a retry that succeeds once the late save signed the session out', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:82:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the cajun accent › says it after a retry that succeeds once the late save signed the session out
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      90 |
+      91 |     await send(() => saves[1]({ data: { user: USER }, error: null }));
+    > 92 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+         |                   ^
+      93 |   });
+      94 |
+      95 |   it('says it after a retry that started while the late save was still signing out and succeeds', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:92:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the cajun accent › says it after a retry that started while the late save was still signing out and succeeds
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      104 |
+      105 |     expect(screen.getByTestId('account-forgot')).toBeOnTheScreen();
+    > 106 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+          |                   ^
+      107 |   });
+      108 |
+      109 |   it('leaves the message off a Sign in opened any other way', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:106:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the cajun accent › keeps the message until the learner leaves Sign in
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m"ada@example.com"[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      126 |     await send(() => saves[0]({ data: { user: USER }, error: null }));
+      127 |     fireEvent.changeText(screen.getByTestId('account-email'), 'ada@example.com');
+    > 128 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+          |                   ^
+      129 |
+      130 |     fireEvent.press(screen.getByTestId('account-create'));
+      131 |     fireEvent.press(screen.getByTestId('account-create-back'));
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:128:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the kreole accent › says the password was saved when the late success lands while the learner waits
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      59 |     await send(() => saves[0]({ data: { user: USER }, error: null }));
+      60 |     expect(screen.getByTestId('account-forgot')).toBeOnTheScreen();
+    > 61 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+         |                   ^
+      62 |   });
+      63 |
+      64 |   it('draws the message as a calm tinted callout above the fields, not as an error', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:61:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the kreole accent › draws the message as a calm tinted callout above the fields, not as an error
+
+    Unable to find an element with testID: account-notice
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      67 |     await send(() => saves[0]({ data: { user: USER }, error: null }));
+      68 |
+    > 69 |     const callout = screen.getByTestId('account-notice');
+         |                            ^
+      70 |     expect(StyleSheet.flatten(callout.props.style)).toMatchObject({ backgroundColor: TINT[language].fill, borderColor: TINT[language].border });
+      71 |     expect(screen.queryByRole('alert')).toBeNull();
+      72 |   });
+
+      at Object.getByTestId (src/components/account/__tests__/passwordSavedNotice.test.tsx:69:28)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the kreole accent › says it after a retry that fails once the late save signed the session out
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      80 |
+      81 |     await send(() => saves[1](SAME_PASSWORD));
+    > 82 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+         |                   ^
+      83 |   });
+      84 |
+      85 |   it('says it after a retry that succeeds once the late save signed the session out', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:82:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the kreole accent › says it after a retry that succeeds once the late save signed the session out
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      90 |
+      91 |     await send(() => saves[1]({ data: { user: USER }, error: null }));
+    > 92 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+         |                   ^
+      93 |   });
+      94 |
+      95 |   it('says it after a retry that started while the late save was still signing out and succeeds', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:92:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the kreole accent › says it after a retry that started while the late save was still signing out and succeeds
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      104 |
+      105 |     expect(screen.getByTestId('account-forgot')).toBeOnTheScreen();
+    > 106 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+          |                   ^
+      107 |   });
+      108 |
+      109 |   it('leaves the message off a Sign in opened any other way', async () => {
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:106:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● Sign in after a late password save, in the kreole accent › keeps the message until the learner leaves Sign in
+
+    Unable to find an element with text: Your new password was saved. Sign in with it.
+
+    [36m<Modal>[39m
+      [36m<View[39m
+        [33maccessible[39m=[32m{true}[39m
+        [33mtestID[39m=[32m"account-backdrop"[39m
+      [36m>[39m
+        [36m<View[39m
+          [33maccessible[39m=[32m{true}[39m
+          [33mtestID[39m=[32m"account-modal"[39m
+        [36m>[39m
+          [36m<View[39m
+            [33mtestID[39m=[32m"account-header"[39m
+          [36m>[39m
+            [36m<Text[39m
+              [33maccessibilityRole[39m=[32m"header"[39m
+            [36m>[39m
+              [0mSign in[0m
+            [36m</Text>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Close"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-close"[39m
+            [36m>[39m
+              [36m<Text>[39m
+                [0mClose[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+          [36m<View>[39m
+            [36m<View>[39m
+              [36m<Image[39m
+                [33maccessibilityLabel[39m=[32m"T-Boy"[39m
+                [33maccessibilityRole[39m=[32m"image"[39m
+              [36m/>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-bubble"[39m
+              [36m>[39m
+                [36m<View />[39m
+                [36m<View>[39m
+                  [36m<View>[39m
+                    [36m<View>[39m
+                      [36m<Text>[39m
+                        [36m<Text>[39m
+                          [0mSign in with Google or your email. I only keep what the app needs.[0m
+                        [36m</Text>[39m
+                      [36m</Text>[39m
+                    [36m</View>[39m
+                  [36m</View>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityLabel[39m=[32m"Continue with Google"[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-google"[39m
+            [36m>[39m
+              [36m<Image[39m
+                [33maccessible[39m=[32m{false}[39m
+                [33mtestID[39m=[32m"account-google-mark"[39m
+              [36m/>[39m
+              [36m<Text>[39m
+                [0mContinue with Google[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33mtestID[39m=[32m"account-or"[39m
+            [36m>[39m
+              [36m<View />[39m
+              [36m<Text>[39m
+                [0mor[0m
+              [36m</Text>[39m
+              [36m<View />[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mEmail[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-email-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Email"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-email"[39m
+                  [33mvalue[39m=[32m"ada@example.com"[39m
+                [36m/>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View>[39m
+              [36m<Text[39m
+                [33maccessible[39m=[32m{false}[39m
+              [36m>[39m
+                [0mPassword[0m
+              [36m</Text>[39m
+              [36m<View[39m
+                [33mtestID[39m=[32m"account-password-field"[39m
+              [36m>[39m
+                [36m<TextInput[39m
+                  [33maccessibilityLabel[39m=[32m"Password"[39m
+                  [33meditable[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password"[39m
+                  [33mvalue[39m=[32m""[39m
+                [36m/>[39m
+                [36m<View[39m
+                  [33maccessibilityLabel[39m=[32m"Show password"[39m
+                  [33maccessibilityRole[39m=[32m"button"[39m
+                  [33maccessibilityState[39m=[32m{
+                    {
+                      "disabled": false,
+                    }
+                  }[39m
+                  [33maccessible[39m=[32m{true}[39m
+                  [33mtestID[39m=[32m"account-password-toggle"[39m
+                [36m>[39m
+                  [36m<Text>[39m
+                    [0mShow[0m
+                  [36m</Text>[39m
+                [36m</View>[39m
+              [36m</View>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"button"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-submit"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-submit-label"[39m
+              [36m>[39m
+                [0mSign in[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-forgot"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-forgot-label"[39m
+              [36m>[39m
+                [0mForgot password?[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+            [36m<View[39m
+              [33maccessibilityRole[39m=[32m"link"[39m
+              [33maccessibilityState[39m=[32m{
+                {
+                  "busy": false,
+                  "disabled": false,
+                }
+              }[39m
+              [33maccessible[39m=[32m{true}[39m
+              [33mtestID[39m=[32m"account-create"[39m
+            [36m>[39m
+              [36m<Text[39m
+                [33mtestID[39m=[32m"account-create-label"[39m
+              [36m>[39m
+                [0mCreate an account[0m
+              [36m</Text>[39m
+            [36m</View>[39m
+          [36m</View>[39m
+        [36m</View>[39m
+      [36m</View>[39m
+    [36m</Modal>[39m
+
+      126 |     await send(() => saves[0]({ data: { user: USER }, error: null }));
+      127 |     fireEvent.changeText(screen.getByTestId('account-email'), 'ada@example.com');
+    > 128 |     expect(screen.getByText(NOTICE)).toBeOnTheScreen();
+          |                   ^
+      129 |
+      130 |     fireEvent.press(screen.getByTestId('account-create'));
+      131 |     fireEvent.press(screen.getByTestId('account-create-back'));
+
+      at Object.getByText (src/components/account/__tests__/passwordSavedNotice.test.tsx:128:19)
+      at asyncGeneratorStep (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:3:17)
+      at _next (../../../node_modules/@babel/runtime/helpers/asyncToGenerator.js:17:9)
+
+  ● the late-save notice in the machine › opens Sign in with the notice after a late save, from idle or from a retry
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 0
+
+      Object {
+        "email": "",
+        "kind": "signIn",
+    -   "notice": "passwordSaved",
+        "password": "",
+        "submit": Object {
+          "status": "editing",
+        },
+      }
+
+      141 |     const late = { type: 'opened', identity: null, passwordSaved: true } as const;
+      142 |     const expected = { kind: 'signIn', email: '', password: '', submit: { status: 'editing' }, notice: 'passwordSaved' };
+    > 143 |     expect(reduce(failedView, late)).toEqual(expected);
+          |                                      ^
+      144 |     const waiting = reduce(settling, late);
+      145 |     expect(waiting).toMatchObject({ kind: 'setNewPassword', submit: { status: 'submitting' } });
+      146 |     expect(reduce(waiting, { type: 'authSettled', result: { ok: false, failure: 'unknown' } })).toEqual(expected);
+
+      at Object.toEqual (src/components/account/__tests__/passwordSavedNotice.test.tsx:143:38)
+
+Test Suites: 1 failed, 1 total
+Tests:       13 failed, 3 passed, 16 total
+Snapshots:   0 total
+Time:        1.443 s, estimated 5 s
+Ran all test suites matching src/components/account/__tests__/passwordSavedNotice.test.tsx.
