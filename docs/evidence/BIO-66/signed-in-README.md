@@ -1,6 +1,6 @@
 # Signed in parity (board-parity PR D)
 
-Fourth PR in the series. Boards 6A, 6B, 16A, 16C, 18B and 18C (BIO-66, BIO-65). Board 16 wins where 6 and 16 disagree. The red log is `signed-in-red.txt`.
+Fourth PR in the series. Boards 6A, 6B, 16A, 16C, 18B and 18C (BIO-66, BIO-65). Board 16 wins where 6 and 16 disagree. The red logs are `signed-in-red.txt` and, for the review fixes, `signed-in-review-red.txt`.
 
 Real `HomeScreen` on `emulator-5580` (`lf-api35`, Expo Go, `lfv`, Metro on this worktree). Android only. iOS was not driven.
 
@@ -30,6 +30,7 @@ One harness-only red toast ("Cannot convert null value to object") appeared once
 - The avatar, name and Change link spacing is a little looser than the boards (Change has the 44 px link height).
 - The prompt card is the same tint as the avatar circle (12%); the note callout is 8%. The boards use close to one tint for both.
 - Apple (16B) is out of scope: there is no Apple provider yet.
-- The Delete account divider is a thin grey rule. The boards draw no visible rule above Delete; the divider follows the request for this PR.
+- There is no divider above Delete account. Boards 16A, 16C, 18B and 18C draw none, and board 16 wins; board 6 had a faint one, so the divider was removed to follow board 16.
+- The email line is small and grey like the provider line, as on boards 16 and 18.
 - The icons are Feather's outlined `log-out` and `trash-2`, a little larger than the boards' glyphs.
 - The Close row and the font are the shared shell and the Expo Go default font, not the boards' typeface.
