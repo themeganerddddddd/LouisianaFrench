@@ -1,5 +1,5 @@
-import { Feather } from '@expo/vector-icons';
-import { useEffect, useRef } from 'react';
+import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { DELETE_WORD, isDeleteArmed, usernameSaveBlocked, type AccountEvent, type AccountView, type Submit, type SubmitFailure } from '../../account/accountMachine';
@@ -56,9 +56,17 @@ const FORGOT = { // TBD-copy
 };
 
 const INBOX = { // TBD-copy
-  passwordReset: { title: 'Check your inbox', says: 'Check that inbox. I give the same reply for every address.' },
-  confirmSignUp: { title: 'Confirm your email', says: 'Almost there! Tap the link to finish.' },
-  back: 'Sign in'
+  passwordReset: {
+    title: 'Check your inbox',
+    says: 'Check that inbox. I give the same reply for every address.',
+    body: (email: string) => `If ${email} has an account, a link is on its way.`
+  },
+  confirmSignUp: {
+    title: 'Confirm your email',
+    says: 'Almost there! Tap the link to finish.',
+    body: (email: string) => `We sent a link to ${email}. You stay a guest until you tap it.`
+  },
+  back: 'Back to sign in'
 };
 
 const USERNAME = { // TBD-copy
@@ -172,6 +180,10 @@ function TBoySays({ text, accentColor }: { text: string; accentColor: string }) 
       <TBoySpeechBubble body={text} accentColor={accentColor} fill={tint(accentColor, 0.08)} layout="row" tailPosition="left" testID="account-bubble" />
     </View>
   );
+}
+
+function IconCircle({ children, accentColor }: { children: ReactNode; accentColor: string }) {
+  return <View style={[styles.iconCircle, { backgroundColor: tint(accentColor, 0.12) }]} testID="account-icon-circle">{children}</View>;
 }
 
 function formatError(draft: string): string | undefined {
@@ -487,9 +499,15 @@ export function InboxView({ view, dispatch, accentColor }: { view: Inbox; dispat
   const copy = INBOX[view.reason];
   return (
     <View style={styles.stack}>
-      <Text style={styles.title}>{copy.title}</Text>
+      <IconCircle accentColor={accentColor}>
+        {view.reason === 'passwordReset'
+          ? <Feather accessible={false} color={accentColor} name="mail" size={28} testID="account-icon" />
+          : <MaterialCommunityIcons accessible={false} color={accentColor} name="email-check-outline" size={28} testID="account-icon" />}
+      </IconCircle>
+      <Text style={[styles.title, styles.centered]}>{copy.title}</Text>
       <TBoySays text={copy.says} accentColor={accentColor} />
-      <LinkButton
+      <Text style={styles.centered}>{copy.body(view.email)}</Text>
+      <SecondaryButton
         label={INBOX.back}
         onPress={() => dispatch({ type: 'navigated', to: 'signIn' })}
         accentColor={accentColor}
@@ -533,7 +551,10 @@ export function SetNewPasswordView({ view, dispatch, accentColor }: { view: NewP
 export function PasswordSavedView({ view, onContinue, accentColor }: { view: Saved; onContinue: (identity: Saved['identity']) => void; accentColor: string }) {
   return (
     <View style={styles.stack}>
-      <Text style={styles.title}>{SAVED.title}</Text>
+      <IconCircle accentColor={accentColor}>
+        <Feather accessible={false} color={accentColor} name="check" size={28} testID="account-icon" />
+      </IconCircle>
+      <Text style={[styles.title, styles.centered]}>{SAVED.title}</Text>
       <TBoySays text={SAVED.says} accentColor={accentColor} />
       <PrimaryButton label={SAVED.next} onPress={() => onContinue(view.identity)} accentColor={accentColor} testID="account-continue" />
     </View>
@@ -673,5 +694,6 @@ const styles = StyleSheet.create({
   backLabel: { fontSize: 15, fontWeight: '700' },
   tBoyRow: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   tBoy: { height: 96, width: 82 },
-  centered: { textAlign: 'center' }
+  centered: { textAlign: 'center' },
+  iconCircle: { alignItems: 'center', alignSelf: 'center', borderRadius: 32, height: 64, justifyContent: 'center', width: 64 }
 });

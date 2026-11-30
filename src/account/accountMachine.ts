@@ -29,7 +29,7 @@ export type AccountView =
   | { kind: 'signIn'; email: string; password: string; submit: Submit }
   | { kind: 'create'; username: string; email: string; password: string; submit: Submit }
   | { kind: 'forgot'; email: string; submit: Submit }
-  | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp' }
+  | { kind: 'inbox'; reason: 'passwordReset' | 'confirmSignUp'; email: string }
   | { kind: 'setNewPassword'; password: string; submit: Submit }
   | { kind: 'passwordSaved'; identity: Identity }
   | { kind: 'username'; identity: Identity; draft: string; availability: UsernameAvailability; submit: UsernameSubmit; mode: 'first' | 'change' }
@@ -262,10 +262,10 @@ function applyAuth(view: FormView, result: AuthResult): AccountView {
     return view;
   }
   if (view.kind === 'create' && result.pending === 'confirmSignUp') {
-    return { kind: 'inbox', reason: 'confirmSignUp' };
+    return { kind: 'inbox', reason: 'confirmSignUp', email: view.email };
   }
   if (view.kind === 'forgot' && result.pending === 'passwordReset') {
-    return { kind: 'inbox', reason: 'passwordReset' };
+    return { kind: 'inbox', reason: 'passwordReset', email: view.email };
   }
   return view;
 }

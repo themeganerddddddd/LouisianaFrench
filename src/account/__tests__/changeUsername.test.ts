@@ -36,7 +36,7 @@ describe('change username', () => {
   it('ignores the entry while signing out and from other views', () => {
     const out: AccountView = { kind: 'signedIn', identity: named, signingOut: true };
     expect(reduce(out, { type: 'usernameEntryChosen' })).toBe(out);
-    const inbox: AccountView = { kind: 'inbox', reason: 'passwordReset' };
+    const inbox: AccountView = { kind: 'inbox', reason: 'passwordReset', email: 'ada@example.com' };
     expect(reduce(inbox, { type: 'usernameEntryChosen' })).toBe(inbox);
   });
 
