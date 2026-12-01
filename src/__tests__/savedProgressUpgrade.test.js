@@ -20,7 +20,7 @@ import {
 
 // Every snapshot in the folder runs. Each is built by scripts/build-saved-progress-snapshot.mjs
 // from that release's own code.
-const SNAPSHOT_DIR = join(__dirname, '../test/fixtures/savedProgress');
+const SNAPSHOT_DIR = join(process.cwd(), 'src/test/fixtures/savedProgress');
 const RELEASE_SNAPSHOTS = readdirSync(SNAPSHOT_DIR)
   .filter((file) => file.endsWith('.json'))
   .sort()
