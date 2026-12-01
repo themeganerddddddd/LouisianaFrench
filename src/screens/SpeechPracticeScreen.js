@@ -7,7 +7,7 @@ import {
   useAudioRecorder,
   useAudioRecorderState
 } from 'expo-audio';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { getAudioSource } from '../data/audioManifest';
 import { getAllWords, getLessonsByLanguage } from '../data/lessonLoader';
@@ -26,6 +26,9 @@ const INITIAL_STATUS = 'Play the speaker, then record yourself saying the same p
 const SAVE_FAILED_STATUS = 'Could not save this attempt. Try again.';
 const SAVED_NEXT_FAILED_STATUS = 'This attempt was saved, but the next step could not start. Try again.';
 const RECORDING_STATUS = 'Recording. Say the phrase, then tap Stop recording.';
+// Android reports a dismissed prompt and a permanent denial the same way, so both read right.
+const MICROPHONE_OFF_STATUS =
+  'The microphone is off for this app. Tap Record to ask again. If no prompt appears, turn it on in this device\'s Settings.';
 // The status poll runs every 100 ms; a take it has not seen by then did not start.
 const TAKE_START_TIMEOUT_MS = 2000;
 const RECORD_CONTROL = {
@@ -33,8 +36,42 @@ const RECORD_CONTROL = {
   again: { label: 'Record again', testID: 'speech-practice-record-again' },
   record: { label: 'Record', testID: 'speech-practice-record' }
 };
+// Why a take that was not kept ended.
+const TAKE_LOST_STATUS = {
+  stop: 'That attempt was too short. Record the full phrase and try again.',
+  interrupted: 'Recording stopped. Tap Record to try again.',
+  timeout: 'Recording did not start. Tap Record to try again.',
+  failed: 'Could not start recording.'
+};
+const PHASE_STATUS = {
+  blocked: MICROPHONE_OFF_STATUS,
+  starting: RECORDING_STATUS,
+  recording: RECORDING_STATUS,
+  stopping: RECORDING_STATUS
+};
+const WORKING_PHASES = ['asking', 'starting', 'stopping', 'saving'];
+// phase: idle | blocked (microphone off) | asking (permission, then setup) | starting (until the
+// recorder reports the take) | recording | stopping | saving.
+// attempt: { uri, reviewed }, a finished take long enough to keep, until the next take passes its checks.
+// notice: a message shown instead of the status the phase and attempt give, until the next move.
+const IDLE_TAKE = { phase: 'idle', attempt: null, notice: null };
 // A read that never settles used to leave Daily Speech Practice blank.
 const DAILY_PROGRESS_LOAD_TIMEOUT_MS = 8000;
+
+// Every change to the take goes through here.
+function moveTo(changes) {
+  return (take) => ({ ...take, notice: null, ...changes });
+}
+
+function takeStatus({ phase, attempt, notice }, word) {
+  if (notice) return notice;
+  if (PHASE_STATUS[phase]) return PHASE_STATUS[phase];
+  if (!attempt) return INITIAL_STATUS;
+  if (!attempt.reviewed) return 'Listen to your recording before deciding whether to move on.';
+  return word
+    ? 'If it sounds acceptable to you, tap Sounds good to finish.'
+    : 'If it sounds acceptable to you, move to the next phrase.';
+}
 
 export default function SpeechPracticeScreen({
   language,
@@ -57,54 +94,71 @@ export default function SpeechPracticeScreen({
   const practiceWord = practiceWords?.[wordIndex % practiceWords.length];
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder, 100);
+  // The recorder's poll, not the take, says whether audio is being captured.
   const isRecording = recorderState.isRecording;
-  // From record() returning until the status poll sees the take.
-  const [startingTake, setStartingTake] = useState(false);
-  const [microphoneBlocked, setMicrophoneBlocked] = useState(false);
+  const [take, setTake] = useState(IDLE_TAKE);
   const soundRef = useRef(null);
-  const [learnerUri, setLearnerUri] = useState(null);
-  const [attemptDurationMs, setAttemptDurationMs] = useState(null);
-  const [hasReviewedAttempt, setHasReviewedAttempt] = useState(false);
-  const [status, setStatus] = useState(INITIAL_STATUS);
-  const [busy, setBusy] = useState(false);
   // Last-word accept saves XP, then the session. A retry must not award the XP again.
   const attemptSave = useRef({ xp: false, completion: false });
 
+  const clearTake = useCallback((changes) => {
+    releaseAudioPlayer(soundRef);
+    setTake(moveTo({ attempt: null, ...changes }));
+  }, []);
+
+  // The one way a take ends: stop the recorder if it may still capture, leave recording mode,
+  // then keep the take if it is long enough, or clear it and say why.
+  const endTake = useCallback(async (reason, failure = null) => {
+    setTake(moveTo({ phase: 'stopping' }));
+    const { isRecording: capturing, durationMillis } = recorder.getStatus();
+    try {
+      if (capturing || reason === 'timeout') await recorder.stop();
+    } catch (error) {
+      failure ??= error;
+    }
+    await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+    const keep = !failure && reason !== 'timeout' && recorder.uri
+      && Number.isFinite(durationMillis) && durationMillis >= MIN_ATTEMPT_MS;
+    if (keep) {
+      setTake(moveTo({ phase: 'idle', attempt: { uri: recorder.uri, reviewed: false } }));
+    } else {
+      clearTake({ phase: 'idle', notice: failure?.message || TAKE_LOST_STATUS[reason] });
+    }
+  }, [recorder, clearTake]);
+
   useEffect(() => {
-    setLearnerUri(null);
-    setAttemptDurationMs(null);
-    setHasReviewedAttempt(false);
-    setStatus(INITIAL_STATUS);
-  }, [practiceWord?.audioKey]);
+    clearTake({ phase: 'idle' });
+  }, [practiceWord?.audioKey, clearTake]);
 
   useEffect(() => {
     return () => releaseAudioPlayer(soundRef);
   }, []);
 
   useEffect(() => {
-    if (!startingTake) return undefined;
+    if (take.phase === 'recording' && !isRecording) endTake('interrupted');
+    if (take.phase !== 'starting') return undefined;
     if (isRecording) {
-      setStartingTake(false);
+      setTake(moveTo({ phase: 'recording' }));
       return undefined;
     }
-    const timeoutId = setTimeout(() => {
-      setStartingTake(false);
-      setStatus('Recording did not start. Tap Record to try again.');
-    }, TAKE_START_TIMEOUT_MS);
+    const timeoutId = setTimeout(() => endTake('timeout'), TAKE_START_TIMEOUT_MS);
     return () => clearTimeout(timeoutId);
-  }, [startingTake, isRecording]);
+  }, [take.phase, isRecording, endTake]);
 
   useEffect(() => {
-    if (!microphoneBlocked) return undefined;
+    if (take.phase !== 'blocked') return undefined;
+    // A check that settles after the take moved on is stale.
+    let current = true;
     const subscription = AppState.addEventListener('change', async (appState) => {
       if (appState !== 'active') return;
       const permission = await getRecordingPermissionsAsync().catch(() => null);
-      if (!permission?.granted) return;
-      setMicrophoneBlocked(false);
-      setStatus(INITIAL_STATUS);
+      if (current && permission?.granted) setTake(moveTo({ phase: 'idle' }));
     });
-    return () => subscription.remove();
-  }, [microphoneBlocked]);
+    return () => {
+      current = false;
+      subscription.remove();
+    };
+  }, [take]);
 
   useEffect(() => {
     if (!isDailySpeechPractice) return undefined;
@@ -151,42 +205,35 @@ export default function SpeechPracticeScreen({
   }
 
   async function beginRecording() {
-    setBusy(true);
+    if (Platform.OS === 'web' && !globalThis.isSecureContext) {
+      setTake(moveTo({
+        notice: 'Microphone access requires localhost or HTTPS. Run npm start -- --web --localhost and use the printed localhost URL.'
+      }));
+      return;
+    }
+
+    setTake(moveTo({ phase: 'asking' }));
+    const permission = await requestRecordingPermissionsAsync().catch(() => null);
+    if (!permission?.granted) {
+      const blocked = Platform.OS !== 'web' && permission?.canAskAgain !== true;
+      setTake(moveTo(blocked ? { phase: 'blocked' } : {
+        phase: 'idle',
+        notice: Platform.OS === 'web'
+          ? 'Microphone permission is blocked. Allow it in this site\'s browser settings, reload, and try again.'
+          : 'Microphone permission was denied.'
+      }));
+      return;
+    }
 
     try {
-      if (Platform.OS === 'web' && !globalThis.isSecureContext) {
-        throw new Error(
-          'Microphone access requires localhost or HTTPS. Run npm start -- --web --localhost and use the printed localhost URL.'
-        );
-      }
-
-      const permission = await requestRecordingPermissionsAsync();
-      const blocked = Platform.OS !== 'web' && !permission.granted && permission.canAskAgain !== true;
-      setMicrophoneBlocked(blocked);
-      if (!permission.granted) {
-        throw new Error(
-          Platform.OS === 'web'
-            ? 'Microphone permission is blocked. Allow it in this site\'s browser settings, reload, and try again.'
-            : blocked
-              ? 'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.'
-              : 'Microphone permission was denied.'
-        );
-      }
-
       // The recorder may reuse the previous take's file, so that take and its player go first.
-      setLearnerUri(null);
-      setAttemptDurationMs(null);
-      setHasReviewedAttempt(false);
-      releaseAudioPlayer(soundRef);
+      clearTake({ phase: 'asking' });
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
-      setStartingTake(true);
-      setStatus(RECORDING_STATUS);
+      setTake(moveTo({ phase: 'starting' }));
     } catch (error) {
-      setStatus(error.message || 'Could not start recording.');
-    } finally {
-      setBusy(false);
+      endTake('failed', error);
     }
   }
 
@@ -194,51 +241,16 @@ export default function SpeechPracticeScreen({
     try {
       await Linking.openSettings();
     } catch {
-      setStatus('Could not open Settings. Open them from the home screen.');
-    }
-  }
-
-  async function finishRecording() {
-    setBusy(true);
-
-    try {
-      // The last status poll can be up to 100 ms old.
-      const recordedDurationMs = recorder.getStatus().durationMillis;
-      await recorder.stop();
-      await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
-
-      if (!recorder.uri) throw new Error('No learner recording was produced.');
-
-      setLearnerUri(recorder.uri);
-      if (recordedDurationMs < MIN_ATTEMPT_MS) {
-        setStatus('That attempt was too short. Record the full phrase and try again.');
-        return;
-      }
-
-      setAttemptDurationMs(recordedDurationMs);
-      setStatus('Listen to your recording before deciding whether to move on.');
-    } catch (error) {
-      setStatus(error.message || 'Could not finish recording.');
-    } finally {
-      setBusy(false);
+      setTake(moveTo({ notice: 'Could not open Settings. Open them from the home screen.' }));
     }
   }
 
   async function reviewAttempt() {
-    setBusy(true);
-
     try {
-      await play({ uri: learnerUri });
-      setHasReviewedAttempt(true);
-      setStatus(
-        word
-          ? 'If it sounds acceptable to you, tap Sounds good to finish.'
-          : 'If it sounds acceptable to you, move to the next phrase.'
-      );
+      await play({ uri: take.attempt.uri });
+      setTake(moveTo({ attempt: { ...take.attempt, reviewed: true } }));
     } catch (error) {
-      setStatus(error.message || 'Could not play your recording.');
-    } finally {
-      setBusy(false);
+      setTake(moveTo({ notice: error.message || 'Could not play your recording.' }));
     }
   }
 
@@ -247,7 +259,7 @@ export default function SpeechPracticeScreen({
       onComplete?.();
       return;
     }
-    setBusy(true);
+    setTake(moveTo({ phase: 'saving' }));
     try {
       if (scored) {
         if (!attemptSave.current.xp) {
@@ -260,6 +272,7 @@ export default function SpeechPracticeScreen({
             attemptSave.current.completion = true;
           }
           await onComplete?.();
+          setTake(moveTo({ phase: 'idle' }));
           return;
         }
         attemptSave.current.xp = false;
@@ -267,26 +280,22 @@ export default function SpeechPracticeScreen({
       } else {
         await recordPracticeCompletion(language, 'speech');
       }
-      setLearnerUri(null);
-      setAttemptDurationMs(null);
-      setHasReviewedAttempt(false);
-      setStatus(INITIAL_STATUS);
+      clearTake({ phase: 'idle' });
       setWordIndex((index) => (index + 1) % practiceWords.length);
     } catch {
-      setStatus(attemptSave.current.completion ? SAVED_NEXT_FAILED_STATUS : SAVE_FAILED_STATUS);
-    } finally {
-      setBusy(false);
+      setTake(moveTo({
+        phase: 'idle',
+        notice: attemptSave.current.completion ? SAVED_NEXT_FAILED_STATUS : SAVE_FAILED_STATUS
+      }));
     }
   }
 
   const accent = language === 'kreole' ? '#08834c' : '#2771CB';
-  const working = busy || startingTake;
-  const recordControl = RECORD_CONTROL[isRecording ? 'stop' : learnerUri ? 'again' : 'record'];
+  const working = WORKING_PHASES.includes(take.phase);
+  const recording = take.phase === 'recording';
+  const recordControl = RECORD_CONTROL[recording ? 'stop' : take.attempt ? 'again' : 'record'];
   const recordLabel = working ? 'Working...' : recordControl.label;
-  // A take that ended without Stop leaves the recording status behind.
-  const shownStatus = status === RECORDING_STATUS && !isRecording && !working
-    ? 'Recording stopped. Tap Record to try again.'
-    : status;
+  const status = takeStatus(take, word);
   const statusTestID = status === SAVE_FAILED_STATUS
     ? 'speech-practice-save-failed'
     : status === SAVED_NEXT_FAILED_STATUS
@@ -345,14 +354,14 @@ export default function SpeechPracticeScreen({
       <TouchableOpacity
         style={[styles.secondaryButton, { borderColor: accent }]}
         onPress={() => play(getAudioSource(language, practiceWord.audioKey))}
-        disabled={working || isRecording}
+        disabled={working || recording}
       >
         <Text style={[styles.secondaryButtonText, { color: accent }]}>Play Audio</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={[styles.primaryButton, { backgroundColor: isRecording ? '#B91C1C' : accent }]}
-        onPress={isRecording ? finishRecording : beginRecording}
+        style={[styles.primaryButton, { backgroundColor: recording ? '#B91C1C' : accent }]}
+        onPress={recording ? () => endTake('stop') : beginRecording}
         disabled={working}
         accessibilityRole="button"
         accessibilityLabel={recordLabel}
@@ -363,7 +372,7 @@ export default function SpeechPracticeScreen({
         </Text>
       </TouchableOpacity>
 
-      {microphoneBlocked ? (
+      {take.phase === 'blocked' ? (
         <TouchableOpacity
           style={[styles.secondaryButton, { borderColor: accent }]}
           onPress={openSettings}
@@ -375,24 +384,24 @@ export default function SpeechPracticeScreen({
         </TouchableOpacity>
       ) : null}
 
-      {learnerUri && !isRecording ? (
+      {take.attempt ? (
         <TouchableOpacity
           style={[styles.secondaryButton, { borderColor: '#64748B' }]}
           onPress={reviewAttempt}
-          disabled={busy}
+          disabled={working}
         >
           <Text style={[styles.secondaryButtonText, { color: '#475569' }]}>Play my recording</Text>
         </TouchableOpacity>
       ) : null}
 
-      {attemptDurationMs ? (
+      {take.attempt ? (
         <TouchableOpacity
           style={[
             styles.approveButton,
-            { backgroundColor: hasReviewedAttempt ? '#15803D' : '#94A3B8' }
+            { backgroundColor: take.attempt.reviewed ? '#15803D' : '#94A3B8' }
           ]}
           onPress={acceptAttempt}
-          disabled={!hasReviewedAttempt || busy}
+          disabled={!take.attempt.reviewed || working}
           testID="speech-practice-sounds-good"
         >
           <Text style={styles.primaryButtonText}>
@@ -401,7 +410,7 @@ export default function SpeechPracticeScreen({
         </TouchableOpacity>
       ) : null}
 
-      <Text style={styles.status} testID={statusTestID}>{shownStatus}</Text>
+      <Text style={styles.status} testID={statusTestID}>{status}</Text>
     </View>
   );
 }
