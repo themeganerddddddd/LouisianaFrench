@@ -62,6 +62,10 @@ export function createSupabaseIdentityConnector(env = {
   EXPO_PUBLIC_SUPABASE_URL: process.env.EXPO_PUBLIC_SUPABASE_URL,
   EXPO_PUBLIC_SUPABASE_ANON_KEY: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY
 }) {
+  // Read the flag in place: Expo inlines it at build time, so release builds drop this branch and the fake.
+  if (process.env.EXPO_PUBLIC_E2E === '1') {
+    return createIdentityConnector(require('../test/fakeAccountClient').createFakeAccount());
+  }
   const url = env.EXPO_PUBLIC_SUPABASE_URL;
   const key = env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) {
