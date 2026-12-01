@@ -8,7 +8,7 @@
 - **Check scripts:** `.agents/scripts/*.mjs`, run via `npm run …` (see Validation below).
 - **Stacked-PR scripts:** use `npm run stack:status`, `ci:failures`, `restack:check` and `test:timing` instead of writing shell loops (see `docs/agents/skills.md`). Each one is a single command that one allow rule can cover.
 
-Tool-specific folders hold only what that tool needs to run: subagent personas and model ids (`.cursor/agents/`, `.opencode/agents/`) and tool config (`.opencode/opencode.json`). Do not put skills or scripts there; `.cursor/skills/` holds only thin stubs that point back to `.agents/skills/`.
+Tool-specific folders hold only what that tool needs to run: subagent personas and model ids (`.cursor/agents/`, `.opencode/agents/`) and tool config (`opencode.json` at the repo root). Do not put skills or scripts there; `.cursor/skills/` holds only thin stubs that point back to `.agents/skills/`.
 
 **Cursor subagents** (Task / `/name`) live under **`.cursor/agents/`**, ported from `.opencode/agents/` with Cursor models (`grok-4.7-high` for reasoning-heavy roles; `composer-2.5` for implementation; `composer-2.5-fast` for quick explore/ops). OpenCode keeps its own agent files under `.opencode/agents/` (OpenCode model ids and permissions).
 

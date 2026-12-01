@@ -123,7 +123,7 @@ export default function SpeechPracticeScreen({
     try {
       if (Platform.OS === 'web' && !globalThis.isSecureContext) {
         throw new Error(
-          'Microphone access requires localhost or HTTPS. Run npm run prototype -- --web --localhost and use the printed localhost URL.'
+          'Microphone access requires localhost or HTTPS. Run npm start -- --web --localhost and use the printed localhost URL.'
         );
       }
 

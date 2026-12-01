@@ -54,3 +54,5 @@ tmp/
 
 # Google Play service account key (secret)
 eas-googleplay.json
+
+__pycache__/
