@@ -14,9 +14,9 @@ After shot 02, the saved Profile still held `"streak":7`. Home changes only what
 
 The shots were taken before the branch was rebased onto #524, which changed only account and release code. The streak code in these commits is the same.
 
-## Return to the foreground on a later day (31c8be2)
+## Return to the foreground on a later day (dd0ecec)
 
-Emulator clock Tue Dec 1, 2026, 01:53 CST. Seeded the same way, last study Mon Nov 30 (yesterday).
+Emulator clock Tue Dec 1, 2026, 02:02 CST. Seeded the same way, last study Mon Nov 30 (yesterday).
 
 | Shot | Step | Home shows |
 | --- | --- | --- |
