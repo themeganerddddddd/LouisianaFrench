@@ -369,6 +369,44 @@ describe('speech practice screen', () => {
       expect(screen.getByText('Play the speaker, then record yourself saying the same phrase.')).toBeOnTheScreen();
     });
 
+    it.each(['setAudioModeAsync', 'prepareToRecordAsync'])(
+      'does not start the take when the phrase changes during %s',
+      async (step) => {
+        const recorder = installFakeRecorder();
+        let finishStep;
+        const pending = () => new Promise((resolve) => { finishStep = resolve; });
+        if (step === 'setAudioModeAsync') setAudioModeAsync.mockImplementationOnce(pending);
+        else recorder.prepareToRecordAsync.mockImplementationOnce(pending);
+        const { rerender } = render(<SpeechPracticeScreen language="cajun" word={TWO_AUDIO_WORDS[0]} />);
+        fireEvent.press(screen.getByText('Record'));
+        await waitFor(() => expect(finishStep).toBeDefined());
+
+        rerender(<SpeechPracticeScreen language="cajun" word={TWO_AUDIO_WORDS[1]} />);
+        await act(async () => { finishStep(); });
+
+        expect(recorder.record).not.toHaveBeenCalled();
+        expect(screen.getByRole('button', { name: 'Record' })).toBeEnabled();
+        expect(lastAudioMode()).toMatchObject({ allowsRecording: false });
+      }
+    );
+
+    it('keeps recording mode on for a new take while an abandoned take is still ending', async () => {
+      const recorder = installFakeRecorder();
+      let finishOldStop;
+      recorder.stop.mockImplementationOnce(() => new Promise((resolve) => { finishOldStop = resolve; }));
+      const { rerender } = render(<SpeechPracticeScreen language="cajun" word={TWO_AUDIO_WORDS[0]} />);
+      fireEvent.press(screen.getByText('Record'));
+      expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeOnTheScreen();
+      rerender(<SpeechPracticeScreen language="cajun" word={TWO_AUDIO_WORDS[1]} />);
+      fireEvent.press(await screen.findByRole('button', { name: 'Record' }));
+      expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeOnTheScreen();
+
+      await act(async () => { finishOldStop(); });
+
+      expect(lastAudioMode()).toMatchObject({ allowsRecording: true });
+      expect(screen.getByRole('button', { name: 'Stop recording' })).toBeEnabled();
+    });
+
     it('goes back to Record when Stop fails because the take already ended', async () => {
       const recorder = installFakeRecorder();
       recorder.stop.mockImplementationOnce(async () => {
