@@ -1,21 +1,30 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, screen, within } from '@testing-library/react-native';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { getAllActivities } from '../data/lessonLoader';
-import release104 from '../test/fixtures/savedProgress/release-1.0.4.json';
+import legacyCardIds from '../data/legacyCardIds.json';
 import { renderApp } from '../test/renderApp';
 import { setupAppTests, setupUser } from '../test/setupAppTest';
 import {
   getLanguageDailyReviewLog,
+  getLastWorkedUnit,
+  getLeaderboard,
   getLessonProgress,
   getPendingMistakes,
   getProfile,
-  getReviewState
+  getReviewState,
+  getWordProgress
 } from '../utils/storage';
 
-// Each snapshot is built by scripts/build-saved-progress-snapshot.mjs from that release's own code.
-// Add one here whenever a release changes the saved shape.
-const RELEASE_SNAPSHOTS = [release104];
+// Every snapshot in the folder runs. Each is built by scripts/build-saved-progress-snapshot.mjs
+// from that release's own code.
+const SNAPSHOT_DIR = join(__dirname, '../test/fixtures/savedProgress');
+const RELEASE_SNAPSHOTS = readdirSync(SNAPSHOT_DIR)
+  .filter((file) => file.endsWith('.json'))
+  .sort()
+  .map((file) => JSON.parse(readFileSync(join(SNAPSHOT_DIR, file), 'utf8')));
 
 const LANGUAGE_NAMES = { cajun: 'Louisiana French', kreole: 'Kouri-Vini' };
 
@@ -25,7 +34,24 @@ function savedJson(snapshot, key) {
   return JSON.parse(snapshot.storage[key]);
 }
 
-const byJson = (a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b));
+// The Card id a saved record should have after the update. A legacy id that two Lessons shared
+// goes to the copy in the Lesson the learner answered it in (recorded by the snapshot).
+function expectedCardId(snapshot, language, savedId) {
+  const copies = legacyCardIds[language]?.[savedId];
+  if (!copies) return savedId;
+  const lessonId = snapshot.legacyCardLessons?.[savedId];
+  if (!copies[lessonId]) throw new Error(`Snapshot ${snapshot.release} does not say which Lesson owns ${savedId}`);
+  return copies[lessonId];
+}
+
+const languageOf = (cardId) => cardId.split(':')[0];
+
+function renameKeys(snapshot, language, records, edit = (record) => record) {
+  return Object.fromEntries(Object.entries(records).map(([cardId, record]) => {
+    const newId = expectedCardId(snapshot, language, cardId);
+    return [newId, edit(record, newId)];
+  }));
+}
 
 async function bootFromLoading() {
   renderApp();
@@ -35,10 +61,13 @@ async function bootFromLoading() {
 async function expectHomeShows(language, shown) {
   expect(await screen.findByText(LANGUAGE_NAMES[language])).toBeOnTheScreen();
   expect(await screen.findByTestId('home-stats')).toHaveTextContent(
-    new RegExp(`^⚡ ${shown.xp} · 🔥 ${shown.streak} · `)
+    new RegExp(`^⚡ ${shown.xp} · 🔥 ${shown.streak} · ${shown.masteryPercent}% mastered$`)
   );
   expect(within(screen.getByTestId('home-current-unit')).getByText(
-    new RegExp(`· ${shown.completedLessons} / \\d+ lessons$`)
+    new RegExp(
+      `${shown.currentUnitMasteredWords} / ${shown.currentUnitTotalWords} words · ` +
+      `${shown.completedLessons} / \\d+ lessons$`
+    )
   )).toBeOnTheScreen();
   expect(screen.getByTestId('mistakes-count')).toHaveTextContent(String(shown.pendingMistakes));
   expect(screen.getByTestId('review-count')).toHaveTextContent(String(shown.reviewCount));
@@ -50,21 +79,24 @@ async function expectStorageKeeps(snapshot, language) {
   expect(await getProfile(language)).toEqual(savedJson(snapshot, `lf_profile_${language}`));
   expect(await getLanguageDailyReviewLog(language))
     .toEqual(savedJson(snapshot, `lf_daily_review_log_v2_${language}`));
+  expect(await getLastWorkedUnit(language)).toBe(savedJson(snapshot, 'lf_last_worked_unit')[language]);
 
-  const savedMistakes = Object.values(savedJson(snapshot, 'lf_pending_mistakes')[language]);
   const mistakes = await getPendingMistakes(language);
-  expect(mistakes.map(({ cardId, ...rest }) => rest).sort(byJson))
-    .toEqual(savedMistakes.map(({ cardId, ...rest }) => rest).sort(byJson));
+  expect(Object.fromEntries(mistakes.map((mistake) => [mistake.cardId, mistake]))).toEqual(
+    renameKeys(snapshot, language, savedJson(snapshot, 'lf_pending_mistakes')[language],
+      (record, cardId) => ({ ...record, cardId }))
+  );
   mistakes.forEach(({ cardId }) => expect(cardIds).toContain(cardId));
 
-  const prefix = `${language}:`;
-  const savedReview = Object.entries(savedJson(snapshot, 'lf_review_state'))
-    .filter(([cardId]) => cardId.startsWith(prefix));
-  const review = Object.entries(await getReviewState())
-    .filter(([cardId]) => cardId.startsWith(prefix));
-  expect(review.map(([, record]) => record).sort(byJson))
-    .toEqual(savedReview.map(([, record]) => record).sort(byJson));
-  review.forEach(([cardId]) => expect(cardIds).toContain(cardId));
+  const review = await getReviewState();
+  const reviewOfLanguage = Object.fromEntries(
+    Object.entries(review).filter(([cardId]) => languageOf(cardId) === language)
+  );
+  const savedReview = Object.fromEntries(
+    Object.entries(savedJson(snapshot, 'lf_review_state')).filter(([cardId]) => languageOf(cardId) === language)
+  );
+  expect(reviewOfLanguage).toEqual(renameKeys(snapshot, language, savedReview));
+  Object.keys(reviewOfLanguage).forEach((cardId) => expect(cardIds).toContain(cardId));
 }
 
 describe.each(RELEASE_SNAPSHOTS.map((snapshot) => [snapshot.release, snapshot]))(
@@ -87,6 +119,8 @@ describe.each(RELEASE_SNAPSHOTS.map((snapshot) => [snapshot.release, snapshot]))
       await expectHomeShows(second, snapshot.releaseShows[second]);
 
       expect(await getLessonProgress()).toEqual(savedJson(snapshot, 'lf_lesson_progress'));
+      expect(await getWordProgress()).toEqual(savedJson(snapshot, 'lf_word_progress'));
+      expect(await getLeaderboard()).toEqual(savedJson(snapshot, 'lf_leaderboard'));
       await expectStorageKeeps(snapshot, 'cajun');
       await expectStorageKeeps(snapshot, 'kreole');
     });

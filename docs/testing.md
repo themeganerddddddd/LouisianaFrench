@@ -24,9 +24,9 @@ The tests check Catalog loading, Unit and Lesson ordering, Word handling, Learne
 
 ## Saved progress after an update
 
-`src/__tests__/savedProgressUpgrade.test.js` loads Learner Progress saved by a released build, starts the app from Loading, and checks that Home shows the same XP, streak, completed Lessons, Mistakes and Review count for both Languages. It also checks that storage still holds the same records.
+`src/__tests__/savedProgressUpgrade.test.js` loads Learner Progress saved by a released build, starts the app from Loading, and checks that Home shows the same XP, streak, mastery, words, completed Lessons, Mistakes and Review count for both Languages. It also checks that storage still holds the same records, with each Review record and Pending Mistake under the right Card.
 
-Each snapshot in `src/test/fixtures/savedProgress/` comes from replaying one learner through that release's own storage code, not from hand-written data. To add one, pass the release commit and version, then add the file to `RELEASE_SNAPSHOTS` in the test:
+Each snapshot in `src/test/fixtures/savedProgress/` comes from replaying one learner through that release's own storage code, not from hand-written data. To add one, pass the release commit and version. The test runs every file in that folder:
 
 ```bash
 node scripts/build-saved-progress-snapshot.mjs 7fd03b2 1.0.4

@@ -9,15 +9,24 @@
       "streak": 3,
       "completedLessons": 2,
       "pendingMistakes": 3,
-      "reviewCount": 1
+      "reviewCount": 1,
+      "masteryPercent": 2,
+      "currentUnitMasteredWords": 4,
+      "currentUnitTotalWords": 28
     },
     "kreole": {
       "xp": 364,
       "streak": 3,
       "completedLessons": 2,
       "pendingMistakes": 2,
-      "reviewCount": 12
+      "reviewCount": 12,
+      "masteryPercent": 3,
+      "currentUnitMasteredWords": 5,
+      "currentUnitTotalWords": 12
     }
+  },
+  "legacyCardLessons": {
+    "cajun:match:u01_w0001:step15": "cajun_u01_l01"
   },
   "storage": {
     "lf_daily_review_log": "{\"2026-11-20\":true,\"2026-11-21\":true}",

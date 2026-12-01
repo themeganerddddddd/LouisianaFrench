@@ -10,7 +10,8 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import Module, { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Same zone as jest.globalSetup.js, so local day keys match the test.
 process.env.TZ = 'America/Chicago';
@@ -21,7 +22,7 @@ if (!commit || !version) {
   process.exit(2);
 }
 
-const root = resolve(dirname(new URL(import.meta.url).pathname), '..');
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const sha = execFileSync('git', ['rev-parse', `${commit}^{commit}`], { cwd: root, encoding: 'utf8' }).trim();
 const releaseDir = mkdtempSync(join(tmpdir(), 'saved-progress-'));
 process.on('exit', () => rmSync(releaseDir, { recursive: true, force: true }));
@@ -44,8 +45,13 @@ function loadRelease() {
   };
 
   const loadJs = Module._extensions['.js'];
+  const releaseSrc = join(releaseDir, 'src') + sep;
+  const currentSrc = join(root, 'src') + sep;
   Module._extensions['.js'] = (module, filename) => {
-    if (!filename.startsWith(join(releaseDir, 'src'))) return loadJs(module, filename);
+    if (filename.startsWith(currentSrc)) {
+      throw new Error(`Release module resolved to the current checkout: ${filename}`);
+    }
+    if (!filename.startsWith(releaseSrc)) return loadJs(module, filename);
     const { code } = transformSync(
       readFileSync(filename, 'utf8'),
       { filename, babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-modules-commonjs'] }
@@ -54,7 +60,9 @@ function loadRelease() {
   };
 
   const require = createRequire(join(releaseDir, 'src/index.js'));
-  return {
+  let modules;
+  try {
+    modules = {
     store,
     storage: require('./utils/storage.js'),
     clock: require('./utils/clock.js'),
@@ -62,7 +70,11 @@ function loadRelease() {
     reviewQueue: require('./utils/reviewQueue.js'),
     outcomes: require('./utils/activityOutcome.js'),
     catalog: require('./data/lessonLoader.js')
-  };
+    };
+  } finally {
+    Module._extensions['.js'] = loadJs;
+  }
+  return modules;
 }
 
 const release = loadRelease();
@@ -76,6 +88,10 @@ async function chooseLanguage(language) {
   await storage.markLanguageSelected();
 }
 
+// The first Lesson each Card was answered in, so the test knows which copy of a shared Card id
+// the learner's record belongs to.
+const firstPlayedIn = {};
+
 // LessonRunner: answers every Activity in order. A wrong answer sends the learner to
 // Mistake Review, which they leave before fixing, so the Mistake stays pending.
 async function playLesson(language, lessonId, wrongCardIds = []) {
@@ -87,6 +103,7 @@ async function playLesson(language, lessonId, wrongCardIds = []) {
   let mistakeCount = 0;
 
   for (const [index, activity] of activities.entries()) {
+    firstPlayedIn[activity.cardId] ??= lessonId;
     const wasCorrect = !wrongCardIds.includes(activity.cardId);
     if (!wasCorrect) mistakeCount += 1;
     const outcome = await outcomes.recordActivityOutcome({
@@ -132,12 +149,22 @@ async function playDailyReview(language, wrongCardIds = []) {
 async function releaseShows(language) {
   const profile = await storage.getProfile(language);
   const lessons = await storage.getLessonProgress();
+  const wordProgress = await storage.getWordProgress();
+  const rowIds = (words) => [...new Set(words.map((word) => word.rowId || word.id).filter(Boolean))];
+  const masteredOf = (ids) => ids.filter((id) => wordProgress[`${language}:${id}`]?.status === 'mastered').length;
+  const catalogWords = rowIds(catalog.getAllWords(language));
+  const currentUnit = catalog.getUnits(language).find((unit) =>
+    unit.lessons.some((lesson) => !lessons[`${language}:${lesson.id}`]?.completed));
+  const unitWords = rowIds((currentUnit?.lessons ?? []).flatMap((lesson) => lesson.words || []));
   return {
     xp: profile.xp,
     streak: profile.streak,
     completedLessons: Object.keys(lessons).filter((key) => key.startsWith(`${language}:`) && lessons[key].completed).length,
     pendingMistakes: (await storage.getPendingMistakes(language)).length,
-    reviewCount: (await reviewQueue.getDailyReviewQueue(language)).length
+    reviewCount: (await reviewQueue.getDailyReviewQueue(language)).length,
+    masteryPercent: Math.round((masteredOf(catalogWords) / catalogWords.length) * 100),
+    currentUnitMasteredWords: masteredOf(unitWords),
+    currentUnitTotalWords: unitWords.length
   };
 }
 
@@ -177,13 +204,16 @@ await playLesson('cajun', 'cajun_u01_l03', CAJUN_LESSON_MISSES);
 
 // The learner installs the update this evening.
 setTime(22, 20);
+// Home's figures are read first, so the saved storage below is the same moment they describe.
+const releaseShowsNow = { cajun: await releaseShows('cajun'), kreole: await releaseShows('kreole') };
 const saved = Object.fromEntries([...release.store.entries()].sort(([a], [b]) => a.localeCompare(b)));
 const snapshot = {
   release: version,
   commit: sha,
   builtBy: 'scripts/build-saved-progress-snapshot.mjs',
   updatedAt: new Date(now).toISOString(),
-  releaseShows: { cajun: await releaseShows('cajun'), kreole: await releaseShows('kreole') },
+  releaseShows: releaseShowsNow,
+  legacyCardLessons: { [SHARED_CAJUN_CARD]: firstPlayedIn[SHARED_CAJUN_CARD] },
   storage: saved
 };
 
