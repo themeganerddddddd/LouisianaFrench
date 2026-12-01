@@ -45,7 +45,15 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 
 The Account row in the Home menu is still hidden (`SHOW_ACCOUNT_MENU_ENTRY = false` in `src/screens/HomeScreen.js`). Turning it on is BIO-75, the release decision for Identity.
 
-Google provider enabled on Dev and on Prod, and which Google OAuth client each one uses: **(Confirm: Logan or Westley)**.
+On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. The same on Dev, and which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
+
+To check a project's providers and email confirmation without the dashboard, call its public settings endpoint with the publishable key:
+
+```bash
+curl -s "$EXPO_PUBLIC_SUPABASE_URL/auth/v1/settings" -H "apikey: $EXPO_PUBLIC_SUPABASE_ANON_KEY"
+```
+
+`external` lists each provider as on or off. `mailer_autoconfirm: false` means email confirmation is on.
 
 Apple is not enabled yet. When BIO-71 is done, the Apple provider runs native only. Its Client IDs field holds only the bundle ID `com.westleysturhan.louisianafrench`, and its OAuth secret key stays empty. That means there is no six-month secret rotation. BIO-71 has the full setup checklist.
 
@@ -54,7 +62,7 @@ Apple is not enabled yet. When BIO-71 is done, the Apple provider runs native on
 These rules were decided in BIO-61 (Nov 21, 2026).
 
 - **Minimum password length is 8.** The app shows "At least 8 characters." under the field. Supabase must enforce the same minimum, or a shorter password passes on the server. Current dashboard value on Dev and Prod: **(Confirm: Logan or Westley)**.
-- **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. Current dashboard value on Dev and Prod: **(Confirm: Logan or Westley)**.
+- **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. On Prod it is on (checked on Nov 30, 2026). On Dev: **(Confirm: Logan or Westley)**.
 - Other password rules (required character types, leaked password check): **(Confirm: Logan or Westley)**.
 - Email sender (Supabase default or custom SMTP) and the email templates: **(Confirm: Logan or Westley)**.
 
