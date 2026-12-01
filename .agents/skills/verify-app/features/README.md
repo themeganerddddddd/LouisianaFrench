@@ -53,3 +53,4 @@ Each feature file has an H1, one paragraph, then `Sub-features`, `How to get to 
 - [Lesson preface](./lesson-preface.md) covers the Unit 6 note, Learn more, Close, Start lesson, and the Kouri-Vini lesson that has no preface.
 - [Dictionary](./dictionary.md) covers browsing, search, category filters, Word status, and Speech Practice for one Word.
 - [About menu](./about-menu.md) covers the pelican menu, About Us, Support, and bug-report consent.
+- [Account](./account.md) covers sign-in, Google, create account, forgot password, sign out, and delete account on the fake account client.
