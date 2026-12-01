@@ -37,6 +37,8 @@ Preconditions:
 ## Gotchas
 
 - Idle Record is `id:speech-practice-record`. While recording the same control is `id:speech-practice-stop`, and its visible label is `Stop recording`. After a finished take it is `id:speech-practice-record-again`.
+- From the Record press until the recorder reports the take, the control reads `Working...`, is disabled, and keeps `id:speech-practice-record`. Wait for `id:speech-practice-stop`, never tap twice.
+- Expo Go keeps its own microphone grant for each app it runs. After the microphone is allowed in Android Settings, the screen still shows the blocked message, and the next Record shows Expo Go's `text:ALLOW` dialog. The re-check on return is covered in Jest only.
 - Keep all text on this screen steady during a take. Text that changes keeps Android sending accessibility events, even when it is hidden from accessibility, so `uiautomator dump` fails with `could not get idle state` and no `$L` command can see the screen. A once-a-second timer is enough to block it. That is why Stop used to be out of reach.
 - `text:Sounds good, next phrase` is present only after a long enough take, and it does nothing until `text:Play my recording` has been tapped.
 - The header Home control is `id:advanced-home-button` (`desc:Back to Home`, visible `text:Home`). Single-Word practice would show `id:advanced-back-button` instead. This recipe does not open that mode.
