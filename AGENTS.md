@@ -29,7 +29,7 @@ This repository uses [pstack](https://github.com/cursor/plugins/tree/main/pstack
 
 ### Issue tracker
 
-GitHub Issues are the source of truth for specs and tickets. Do not create local planning files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+Linear (team Bioready) is the source of truth for planning: specs, tickets, epics, dependencies, and claims. GitHub Issues hold bug reports only, and each one needs repro steps. Do not file planning work as GitHub Issues. Do not create local planning files under `.scratch/`. See `docs/agents/issue-tracker.md` and ADR 0006.
 
 ### Triage labels
 
@@ -42,7 +42,7 @@ This is a single-context repository. Read `CONTEXT.md` and relevant decisions un
 ## Engineering workflow
 
 - Establish reusable fixtures while writing tests, before broad characterization or substantial production changes. Keep shipped-data validation separate from compact behavior fixtures.
-- Work from the unblocked `ready-for-agent` GitHub Issue frontier; use one fresh agent context per issue.
+- Work from the unblocked Todo tickets in Linear (team Bioready); use one fresh agent context per ticket.
 - Preserve characterization separately from behavior changes. A characterization test must not encode a known defect as desired behavior.
 - Keep each pull request focused and reviewable. Production changes require tests in the same pull request.
 - Review with `/interrogate`, giving it `REVIEW.md` as part of the intent. Open pull requests ready, not as drafts.

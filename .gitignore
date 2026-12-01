@@ -46,7 +46,7 @@ app-example
 # LLM teaching workspace
 .llm-lessons/
 
-# Local agent scratch files (planning belongs in GitHub Issues)
+# Local agent scratch files (planning belongs in Linear)
 .scratch/
 
 # Temporary mirrors and working directories

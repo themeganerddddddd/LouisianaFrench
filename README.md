@@ -173,4 +173,4 @@ npm run release -- --build preview --platform android
 - `CONTEXT.md` defines the project language for Languages, Units, Lessons, Activities, Words, Cards, Audio, Catalog, and Learner Progress.
 - `docs/adr/` records accepted architecture decisions.
 - `docs/releasing.md` is the runbook for test builds on iOS and Android.
-- GitHub Issues contain current specifications and planned work.
+- Linear (team Bioready) holds current specifications and planned work. GitHub Issues hold bug reports.
