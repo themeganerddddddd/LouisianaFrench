@@ -54,8 +54,8 @@ describe('Speech Practice when the XP save fails', () => {
 
     render(<SpeechPracticeScreen language="cajun" scored wordLimit={5} />);
     fireEvent.press(await screen.findByText('Record'));
-    await waitFor(() => expect(screen.getByText('Stop recording (1.2s)')).toBeOnTheScreen());
-    fireEvent.press(screen.getByText('Stop recording (1.2s)'));
+    await waitFor(() => expect(screen.getByText('Stop recording')).toBeOnTheScreen());
+    fireEvent.press(screen.getByText('Stop recording'));
     await waitFor(() => expect(screen.getByText('Play my recording')).toBeOnTheScreen());
     fireEvent.press(screen.getByText('Play my recording'));
     await waitFor(() => expect(screen.getByText('Sounds good, next phrase')).toBeEnabled());
@@ -70,8 +70,8 @@ describe('Speech Practice when the XP save fails', () => {
 
 async function acceptCurrentPhrase() {
   fireEvent.press(await screen.findByText('Record'));
-  await waitFor(() => expect(screen.getByText('Stop recording (1.2s)')).toBeOnTheScreen());
-  fireEvent.press(screen.getByText('Stop recording (1.2s)'));
+  await waitFor(() => expect(screen.getByText('Stop recording')).toBeOnTheScreen());
+  fireEvent.press(screen.getByText('Stop recording'));
   await waitFor(() => expect(screen.getByText('Play my recording')).toBeOnTheScreen());
   fireEvent.press(screen.getByText('Play my recording'));
   await waitFor(() => expect(screen.getByText('Sounds good, next phrase')).toBeEnabled());

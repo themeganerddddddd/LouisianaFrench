@@ -5,7 +5,8 @@ Speech Practice plays a Word's Audio and records the learner saying it. Free Spe
 ## Sub-features
 
 - `speech-hub-free` — open the Hub from Home in Louisiana French and in Kouri-Vini.
-- `speech-record-cycle` — start a take and allow the microphone once. Stopping the take does not work yet, so Play my recording and Sounds good are not driven.
+- `speech-record-cycle` — allow the microphone once, record, Stop, Play my recording, and Sounds good, next phrase.
+- `speech-mic-denied` — deny the microphone twice. Record stays pressable and the status says what to do.
 - `speech-hub-leave` — return Home with `id:advanced-home-button`.
 - `speech-daily-scored` — plan button `Practice Speech`. Not verified here. The precondition is heavier than this recipe.
 
@@ -27,14 +28,17 @@ Preconditions:
 - **Open the Hub.** Run `$L tap id:home-hub-control` and `$L wait id:speech-practice-hub`. The scroll is `id:advanced-practice-scroll`. The card is `id:speech-practice-screen`, with `id:speech-practice-record`, `has:Phrase 1/`, `text:Play Audio`, and `text:Play the speaker, then record yourself saying the same phrase.` The title is `text:Advanced French Hub`. Run `$L shot speech-hub-lf`.
 - **Leave while idle.** Run `$L tap id:advanced-home-button` and `$L wait id:home-scroll`. Do not use `$L key BACK`. Back from this screen can leave Expo Go. Run `$L shot speech-hub-left`.
 - **Kouri-Vini hub.** Run `$L tap id:home-language-flag`, `$L wait 'text:Kouri-Vini'`, `$L tap id:home-hub-control`, and `$L wait id:speech-practice-hub`. The title is `text:Advanced Kouri-Vini Hub`. `id:speech-practice-phrase` is a Kouri-Vini Word, not the Louisiana French phrase. Run `$L shot speech-hub-kv`. Leave with `$L tap id:advanced-home-button`.
-- **Start a take.** Switch back to Louisiana French if needed (`id:home-language-flag`), open the Hub again (`$L tap id:home-hub-control`, `$L wait id:speech-practice-record`), and run `$L tap id:speech-practice-record`. `$L dump` shows `text:Allow Expo Go to record audio?`. Run `$L tap 'text:Only this time'` (allow once). If that handle is absent, `$L tap 'text:While using the app'`. Do not tap the deny button. The same press starts the take when the dialog closes. `id:speech-practice-record-again` appears only after a finished take. This recipe does not reach it.
-- **Stop does not work yet.** While the microphone is open, uiautomator cannot dump, so `$L tap`, `$L wait`, and `$L dump` cannot see `id:speech-practice-stop`. The visible label is `Stop recording (N.Ns)` and changes every tenth of a second. This step waits on a later label or testID change that can be read during the take. Do not treat stop, Play my recording, or Sounds good as verified.
+- **Start a take.** Switch back to Louisiana French if needed (`id:home-language-flag`), open the Hub again (`$L tap id:home-hub-control`, `$L wait id:speech-practice-record`), and run `$L tap id:speech-practice-record`. Run `$L wait 'text:Allow Expo Go to record audio?'` and `$L tap 'text:Only this time'` (allow once). If that handle is absent, `$L tap 'text:While using the app'`. The same press starts the take when the dialog closes.
+- **Stop.** Run `$L wait id:speech-practice-stop`. Its label is `text:Stop recording` and the status is `text:Recording. Say the phrase, then tap Stop recording.` Run `$L shot speech-recording`, then `$L tap id:speech-practice-stop`. The `$L wait` takes over a second, which is long enough for Sounds good to appear.
+- **Review and accept.** Run `$L wait 'text:Play my recording'` and `$L tap 'text:Play my recording'`. Then `$L wait 'text:If it sounds acceptable to you, move to the next phrase.'`, `$L tap id:speech-practice-sounds-good`, and `$L wait 'text:Phrase 2/212'`. Run `$L shot speech-next-phrase`.
+- **Microphone denied.** Needs a fresh `$L up`, because a granted microphone stays granted. Press `id:speech-practice-record` and tap `id:com.android.permissioncontroller:id/permission_deny_button`. The status is `text:Microphone permission was denied.` and `id:speech-practice-record` is back. Press it again and tap `id:com.android.permissioncontroller:id/permission_deny_and_dont_ask_again_button`. Android asks no more. The status is `text:The microphone is off for this app. Turn it on in your phone's Settings, then tap Record.` A third press shows the same status with no dialog. Leave with `$L tap id:advanced-home-button`.
 - **Daily Speech Practice (not verified).** The plan button checked above was `Start your new lesson`, not `Practice Speech`. Reaching that button needs a Lesson completed on an earlier day, today's Review finished or excluded, today's Lesson already complete, and no pending Mistakes. This recipe does not do that setup. Do not mark the scored path verified.
 
 ## Gotchas
 
-- Idle Record is `id:speech-practice-record`. While recording the same control is `id:speech-practice-stop`, and its visible label is `Stop recording (N.Ns)`. After a finished take it is `id:speech-practice-record-again`. Stop cannot be driven until a dump can see that control during the take.
-- `text:Sounds good, next phrase` is present only after a long enough take, and it does nothing until `text:Play my recording` has been tapped. This recipe does not reach that button.
+- Idle Record is `id:speech-practice-record`. While recording the same control is `id:speech-practice-stop`, and its visible label is `Stop recording`. After a finished take it is `id:speech-practice-record-again`.
+- Keep every label on this screen steady during a take. A label that changes every tenth of a second keeps Android accessibility busy, so `uiautomator dump` fails with `could not get idle state` and no `$L` command can see the screen. That is why Stop used to be out of reach.
+- `text:Sounds good, next phrase` is present only after a long enough take, and it does nothing until `text:Play my recording` has been tapped.
 - The header Home control is `id:advanced-home-button` (`desc:Back to Home`, visible `text:Home`). Single-Word practice would show `id:advanced-back-button` instead. This recipe does not open that mode.
 - Free Speech Practice gives no XP. An accepted attempt still marks today's practice done.
-- Do not change pronunciation rules (#439, #440). This recipe only checks that the Hub can be driven.
+- Do not change pronunciation rules (#439, #440). This recipe only checks that the Hub and one take can be driven.

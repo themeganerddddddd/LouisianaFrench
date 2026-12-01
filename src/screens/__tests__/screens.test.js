@@ -1925,8 +1925,8 @@ describe('HomeScreen', () => {
 
       async function acceptSpeechAttempt() {
         await user.press(screen.getByText('Record'));
-        expect(await screen.findByText('Stop recording (1.2s)')).toBeOnTheScreen();
-        await user.press(screen.getByText('Stop recording (1.2s)'));
+        expect(await screen.findByText('Stop recording')).toBeOnTheScreen();
+        await user.press(screen.getByText('Stop recording'));
         expect(await screen.findByText('Play my recording')).toBeOnTheScreen();
         await user.press(screen.getByText('Play my recording'));
         expect(await screen.findByText('Sounds good, next phrase')).toBeEnabled();
@@ -3546,7 +3546,7 @@ describe('DictionaryScreen', () => {
 
     async function acceptSingleWordAttempt(user) {
       await user.press(await screen.findByText('Record'));
-      await user.press(await screen.findByText('Stop recording (1.2s)'));
+      await user.press(await screen.findByText('Stop recording'));
       await user.press(await screen.findByText('Play my recording'));
       expect(
         await screen.findByText('If it sounds acceptable to you, tap Sounds good to finish.')

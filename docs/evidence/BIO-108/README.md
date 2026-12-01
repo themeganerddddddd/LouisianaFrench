@@ -1,0 +1,31 @@
+# Evidence: Speech Practice Stop on the emulator, and microphone denied (BIO-108)
+
+Android emulator `lf-api35` (`emulator-5596`) through Expo Go, driven with `.agents/skills/verify-app/scripts/lfv.mjs` and the steps in `features/speech-practice.md`. Each run was a fresh install on the default fake account client. Screens and video are resized to 50%.
+
+## Why Stop could not be pressed
+
+On `main`, the Stop control's label was `Stop recording (N.Ns)` and changed every tenth of a second. Each change sends an Android accessibility event, so the screen never goes idle. During a take, a plain `adb exec-out uiautomator dump` waited 10 seconds and printed `ERROR: could not get idle state.` (`before-recording-ticking-label.png` is the screen right after, at 15.1s). The microphone was not the cause: a tap by coordinates stopped the take, and the next dump worked. With a steady `Stop recording` label, the dump during the take lists `id:speech-practice-stop`.
+
+## Record, Stop and review (`02-record-stop-review.mp4`)
+
+| File | Tapped | Result |
+| --- | --- | --- |
+| `03-mic-prompt.png` | Louisiana French, Hub, Record | Android asks "Allow Expo Go to record audio?" |
+| `04-recording.png` | Only this time | Red `Stop recording`; `$L wait id:speech-practice-stop` found it. |
+| `05-stopped.png` | `id:speech-practice-stop` | Record again, Play my recording, Sounds good, next phrase. |
+| `06-reviewed.png` | Play my recording | "If it sounds acceptable to you, move to the next phrase." |
+| `07-next-phrase.png` | Sounds good, next phrase | Phrase 2/212, Comment ça va?, Record. |
+
+## Microphone denied
+
+| File | Tapped | Result |
+| --- | --- | --- |
+| `08-denied-once.png` | Record, Don't allow | "Microphone permission was denied." Record is back. |
+| `09-denied-settings.png` | Record, Don't allow (Android's last ask), Record again | No dialog. "The microphone is off for this app. Turn it on in your phone's Settings, then tap Record." |
+| `10-denied-left-home.png` | Home | Back on Home. |
+| `before-denied-forever.png` | Same steps on `main` | "Microphone permission was denied." with no way forward shown. |
+
+## Not driven
+
+- The recording has no sound: the emulator runs with `-no-audio`. Proof is the on-screen status.
+- Turning the microphone back on in Settings, and iOS.

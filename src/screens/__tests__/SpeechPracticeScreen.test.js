@@ -1,5 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { createAudioPlayer, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
+import {
+  createAudioPlayer,
+  requestRecordingPermissionsAsync,
+  useAudioRecorder,
+  useAudioRecorderState
+} from 'expo-audio';
 import { getAllWords, getLessonsByLanguage } from '../../data/lessonLoader';
 import { recordPracticeCompletion, recordStudyAndXp } from '../../utils/storage';
 
@@ -53,8 +58,8 @@ function makeRecorder() {
 
 async function completeOneAttempt({ expectReset = true } = {}) {
   fireEvent.press(await screen.findByText('Record'));
-  await waitFor(() => expect(screen.getByText('Stop recording (1.2s)')).toBeOnTheScreen());
-  fireEvent.press(screen.getByText('Stop recording (1.2s)'));
+  await waitFor(() => expect(screen.getByText('Stop recording')).toBeOnTheScreen());
+  fireEvent.press(screen.getByText('Stop recording'));
   await waitFor(() => expect(screen.getByText('Play my recording')).toBeOnTheScreen());
   fireEvent.press(screen.getByText('Play my recording'));
   await waitFor(() => expect(screen.getByText('Sounds good, next phrase')).toBeEnabled());
@@ -157,6 +162,60 @@ describe('speech practice screen', () => {
       expect(screen.getByText('Sounds good, next phrase')).toBeDisabled();
       resolveWrite();
       await waitFor(() => expect(screen.getByText('merci')).toBeOnTheScreen());
+    });
+
+    it('says the microphone was denied and lets the learner record again', async () => {
+      const recorder = makeRecorder();
+      requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: true });
+      render(<SpeechPracticeScreen language="cajun" />);
+
+      fireEvent.press(screen.getByText('Record'));
+
+      expect(await screen.findByText('Microphone permission was denied.')).toBeOnTheScreen();
+      expect(recorder.record).not.toHaveBeenCalled();
+      expect(screen.getByText('Record')).toBeEnabled();
+      expect(screen.getByText('Play Audio')).toBeEnabled();
+
+      fireEvent.press(screen.getByText('Record'));
+
+      expect(await screen.findByText('Stop recording')).toBeOnTheScreen();
+    });
+
+    it('sends the learner to Settings once the phone stops asking for the microphone', async () => {
+      const recorder = makeRecorder();
+      requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: false });
+      render(<SpeechPracticeScreen language="cajun" />);
+
+      fireEvent.press(screen.getByText('Record'));
+
+      expect(await screen.findByText(
+        'The microphone is off for this app. Turn it on in your phone\'s Settings, then tap Record.'
+      )).toBeOnTheScreen();
+      expect(recorder.record).not.toHaveBeenCalled();
+      expect(screen.getByText('Record')).toBeEnabled();
+    });
+
+    // A label that changes during the take keeps Android accessibility busy, so
+    // screen readers and uiautomator never see a settled Stop control.
+    it('keeps the Stop recording label steady while the take runs', async () => {
+      let durationMillis = 100;
+      let isRecording = false;
+      useAudioRecorder.mockReturnValue({
+        uri: 'file:///attempt.m4a',
+        prepareToRecordAsync: jest.fn(async () => {}),
+        record: jest.fn(() => { isRecording = true; }),
+        stop: jest.fn(async () => { isRecording = false; })
+      });
+      useAudioRecorderState.mockImplementation(() => ({ isRecording, durationMillis }));
+      const { rerender } = render(<SpeechPracticeScreen language="cajun" />);
+
+      fireEvent.press(screen.getByText('Record'));
+      expect(await screen.findByTestId('speech-practice-stop')).toHaveTextContent('Stop recording');
+
+      durationMillis = 2300;
+      rerender(<SpeechPracticeScreen language="cajun" />);
+
+      expect(screen.getByTestId('speech-practice-stop')).toHaveTextContent('Stop recording');
     });
 
     it('leaves recorder disposal to useAudioRecorder', () => {

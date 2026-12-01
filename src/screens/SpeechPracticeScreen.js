@@ -132,7 +132,9 @@ export default function SpeechPracticeScreen({
         throw new Error(
           Platform.OS === 'web'
             ? 'Microphone permission is blocked. Allow it in this site\'s browser settings, reload, and try again.'
-            : 'Microphone permission was denied.'
+            : permission.canAskAgain === false
+              ? 'The microphone is off for this app. Turn it on in your phone\'s Settings, then tap Record.'
+              : 'Microphone permission was denied.'
         );
       }
 
@@ -306,7 +308,7 @@ export default function SpeechPracticeScreen({
           {busy
             ? 'Working...'
             : isRecording
-              ? `Stop recording (${(durationMs / 1000).toFixed(1)}s)`
+              ? 'Stop recording'
               : learnerUri
                 ? 'Record again'
                 : 'Record'}
