@@ -107,11 +107,11 @@ export default function SpeechPracticeScreen({
     setTake(moveTo({ attempt: null, ...changes }));
   }, []);
 
-  // { started, ending } for the take that passed its checks, until its ending settles.
+  // { started, ending, dropped } for the take that passed its checks, until its ending settles
+  // or a newer take replaces it.
   const liveTake = useRef(null);
 
-  // Every way a take ends runs here once: stop the recorder this take started, leave recording
-  // mode, then keep the take if it is long enough, or clear it and say why.
+  // Runs at most once per take, and touches recording mode only while this take is still live.
   const endTake = useCallback(async (reason, failure = null) => {
     const live = liveTake.current;
     if (!live || live.ending) return;
@@ -128,9 +128,11 @@ export default function SpeechPracticeScreen({
     } catch (error) {
       failure ??= error;
     }
+    if (liveTake.current !== live) return;
     await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
     if (liveTake.current !== live) return;
     liveTake.current = null;
+    if (live.dropped) return;
     const keep = (reason === 'stop' || reason === 'interrupted') && !failure && uri
       && Number.isFinite(durationMillis) && durationMillis >= MIN_ATTEMPT_MS;
     if (keep) {
@@ -141,8 +143,8 @@ export default function SpeechPracticeScreen({
   }, [recorder, clearTake]);
 
   useEffect(() => {
+    if (liveTake.current) liveTake.current.dropped = true;
     endTake('dropped');
-    liveTake.current = null;
     clearTake({ phase: 'idle' });
   }, [practiceWord?.audioKey, endTake, clearTake]);
 
@@ -241,13 +243,15 @@ export default function SpeechPracticeScreen({
       return;
     }
 
-    const live = { started: false, ending: false };
+    const live = { started: false, ending: false, dropped: false };
     liveTake.current = live;
     try {
       // The recorder may reuse the previous take's file, so that take and its player go first.
       clearTake({ phase: 'asking' });
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      if (live.ending) return;
       await recorder.prepareToRecordAsync();
+      if (live.ending) return;
       live.started = true;
       recorder.record();
       setTake(moveTo({ phase: 'starting' }));
