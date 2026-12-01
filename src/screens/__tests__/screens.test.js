@@ -1182,6 +1182,28 @@ describe('HomeScreen', () => {
     );
   });
 
+  // The Mar 14, 2027 US DST change makes Sun -> Mon 23 hours and Sat -> Mon 47 hours.
+  it.each([
+    [7, 'today', new Date(2026, 0, 20, 20), new Date(2026, 0, 20, 9)],
+    [7, 'yesterday', new Date(2026, 0, 20, 9), new Date(2026, 0, 19, 23)],
+    [0, '3 days ago', new Date(2026, 0, 20, 9), new Date(2026, 0, 17, 9)],
+    [7, 'yesterday across the DST change', new Date(2027, 2, 15, 9), new Date(2027, 2, 14, 9)],
+    [0, '2 days ago across the DST change', new Date(2027, 2, 15, 9), new Date(2027, 2, 13, 9)]
+  ])('shows streak %d on Home for a 7-day streak last studied %s', async (shownStreak, _label, now, lastStudy) => {
+    jest.setSystemTime(now);
+    await seedAsyncStorage({
+      profileCajun: { ...profiles.established, streak: 7, lastStudyDate: lastStudy.toISOString() },
+      profileMigrated: true,
+      lessonProgress: homeProjectionProgress.priorLessonsByLanguage
+    });
+
+    renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
+
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent(
+      `⚡ 40 · 🔥 ${shownStreak} · 0% mastered`
+    );
+  });
+
   it('returns zero mastery when the active Catalog has no Words', async () => {
     const catalog = require('../../test/fixtures/catalog/activities').fixtureCatalog;
     const getAllWords = jest.spyOn(catalog, 'getAllWords').mockReturnValue([]);
