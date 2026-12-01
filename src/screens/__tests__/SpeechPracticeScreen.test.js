@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 import {
   createAudioPlayer,
   requestRecordingPermissionsAsync,
@@ -75,6 +76,8 @@ describe('speech practice screen', () => {
     getLessonsByLanguage.mockImplementation(() => TWO_AUDIO_WORD_LESSONS);
     recordPracticeCompletion.mockClear();
     recordStudyAndXp.mockClear();
+    requestRecordingPermissionsAsync.mockReset();
+    requestRecordingPermissionsAsync.mockResolvedValue({ granted: true });
   });
 
   describe('Daily Speech Practice', () => {
@@ -181,7 +184,8 @@ describe('speech practice screen', () => {
       expect(await screen.findByText('Stop recording')).toBeOnTheScreen();
     });
 
-    it('sends the learner to Settings once the phone stops asking for the microphone', async () => {
+    it('offers Open Settings once the device stops asking for the microphone', async () => {
+      const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
       const recorder = makeRecorder();
       requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: false });
       render(<SpeechPracticeScreen language="cajun" />);
@@ -189,16 +193,36 @@ describe('speech practice screen', () => {
       fireEvent.press(screen.getByText('Record'));
 
       expect(await screen.findByText(
-        'The microphone is off for this app. Turn it on in your phone\'s Settings, then tap Record.'
+        'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.'
       )).toBeOnTheScreen();
       expect(recorder.record).not.toHaveBeenCalled();
       expect(screen.getByText('Record')).toBeEnabled();
+
+      fireEvent.press(screen.getByRole('button', { name: 'Open Settings' }));
+
+      expect(openSettings).toHaveBeenCalledTimes(1);
+      openSettings.mockRestore();
     });
 
-    // A label that changes during the take keeps Android accessibility busy, so
-    // screen readers and uiautomator never see a settled Stop control.
-    it('keeps the Stop recording label steady while the take runs', async () => {
-      let durationMillis = 100;
+    it('keeps the finished take when the microphone is denied on Record again', async () => {
+      makeRecorder();
+      render(<SpeechPracticeScreen language="cajun" />);
+      fireEvent.press(screen.getByText('Record'));
+      fireEvent.press(await screen.findByText('Stop recording'));
+      expect(await screen.findByText('Play my recording')).toBeOnTheScreen();
+
+      requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: true });
+      fireEvent.press(screen.getByText('Record again'));
+
+      expect(await screen.findByText('Microphone permission was denied.')).toBeOnTheScreen();
+      expect(screen.getByText('Play my recording')).toBeEnabled();
+      expect(screen.getByText('Sounds good, next phrase')).toBeOnTheScreen();
+    });
+
+    // Any text that changes during the take, even text hidden from accessibility,
+    // keeps Android sending events, so uiautomator never sees a settled Stop control.
+    it('keeps the Stop control steady while the take runs', async () => {
+      let durationMillis = 1200;
       let isRecording = false;
       useAudioRecorder.mockReturnValue({
         uri: 'file:///attempt.m4a',
@@ -210,12 +234,13 @@ describe('speech practice screen', () => {
       const { rerender } = render(<SpeechPracticeScreen language="cajun" />);
 
       fireEvent.press(screen.getByText('Record'));
-      expect(await screen.findByTestId('speech-practice-stop')).toHaveTextContent('Stop recording');
+      const stop = await screen.findByRole('button', { name: 'Stop recording' });
+      expect(stop).toHaveTextContent('Stop recording');
 
       durationMillis = 2300;
       rerender(<SpeechPracticeScreen language="cajun" />);
 
-      expect(screen.getByTestId('speech-practice-stop')).toHaveTextContent('Stop recording');
+      expect(screen.getByRole('button', { name: 'Stop recording' })).toHaveTextContent('Stop recording');
     });
 
     it('leaves recorder disposal to useAudioRecorder', () => {

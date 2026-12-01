@@ -7,7 +7,7 @@ import {
   useAudioRecorderState
 } from 'expo-audio';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { getAudioSource } from '../data/audioManifest';
 import { getAllWords, getLessonsByLanguage } from '../data/lessonLoader';
 import { pickSpeechWords } from '../speechPractice/pickSpeechWords';
@@ -24,6 +24,7 @@ export const SPEECH_WORD_LIMIT = 5;
 const INITIAL_STATUS = 'Play the speaker, then record yourself saying the same phrase.';
 const SAVE_FAILED_STATUS = 'Could not save this attempt. Try again.';
 const SAVED_NEXT_FAILED_STATUS = 'This attempt was saved, but the next step could not start. Try again.';
+const MICROPHONE_OFF_STATUS = 'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.';
 // A read that never settles used to leave Daily Speech Practice blank.
 const DAILY_PROGRESS_LOAD_TIMEOUT_MS = 8000;
 
@@ -116,9 +117,6 @@ export default function SpeechPracticeScreen({
 
   async function beginRecording() {
     setBusy(true);
-    setLearnerUri(null);
-    setAttemptDurationMs(null);
-    setHasReviewedAttempt(false);
 
     try {
       if (Platform.OS === 'web' && !globalThis.isSecureContext) {
@@ -133,7 +131,7 @@ export default function SpeechPracticeScreen({
           Platform.OS === 'web'
             ? 'Microphone permission is blocked. Allow it in this site\'s browser settings, reload, and try again.'
             : permission.canAskAgain === false
-              ? 'The microphone is off for this app. Turn it on in your phone\'s Settings, then tap Record.'
+              ? MICROPHONE_OFF_STATUS
               : 'Microphone permission was denied.'
         );
       }
@@ -141,6 +139,9 @@ export default function SpeechPracticeScreen({
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
+      setLearnerUri(null);
+      setAttemptDurationMs(null);
+      setHasReviewedAttempt(false);
       setStatus('Recording. Say the phrase, then tap Stop recording.');
     } catch (error) {
       setStatus(error.message || 'Could not start recording.');
@@ -235,6 +236,13 @@ export default function SpeechPracticeScreen({
     : learnerUri
       ? 'speech-practice-record-again'
       : 'speech-practice-record';
+  const recordLabel = busy
+    ? 'Working...'
+    : isRecording
+      ? 'Stop recording'
+      : learnerUri
+        ? 'Record again'
+        : 'Record';
   const statusTestID = status === SAVE_FAILED_STATUS
     ? 'speech-practice-save-failed'
     : status === SAVED_NEXT_FAILED_STATUS
@@ -302,18 +310,26 @@ export default function SpeechPracticeScreen({
         style={[styles.primaryButton, { backgroundColor: isRecording ? '#B91C1C' : accent }]}
         onPress={isRecording ? finishRecording : beginRecording}
         disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={recordLabel}
         testID={recordTestID}
       >
         <Text style={styles.primaryButtonText} testID={busy ? 'speech-practice-busy' : undefined}>
-          {busy
-            ? 'Working...'
-            : isRecording
-              ? 'Stop recording'
-              : learnerUri
-                ? 'Record again'
-                : 'Record'}
+          {recordLabel}
         </Text>
       </TouchableOpacity>
+
+      {status === MICROPHONE_OFF_STATUS ? (
+        <TouchableOpacity
+          style={[styles.secondaryButton, { borderColor: accent }]}
+          onPress={() => Linking.openSettings()}
+          accessibilityRole="button"
+          accessibilityLabel="Open Settings"
+          testID="speech-practice-open-settings"
+        >
+          <Text style={[styles.secondaryButtonText, { color: accent }]}>Open Settings</Text>
+        </TouchableOpacity>
+      ) : null}
 
       {learnerUri && !isRecording ? (
         <TouchableOpacity

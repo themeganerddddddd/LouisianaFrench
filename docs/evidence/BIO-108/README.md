@@ -4,15 +4,17 @@ Android emulator `lf-api35` (`emulator-5596`) through Expo Go, driven with `.age
 
 ## Why Stop could not be pressed
 
-On `main`, the Stop control's label was `Stop recording (N.Ns)` and changed every tenth of a second. Each change sends an Android accessibility event, so the screen never goes idle. During a take, a plain `adb exec-out uiautomator dump` waited 10 seconds and printed `ERROR: could not get idle state.` (`before-recording-ticking-label.png` is the screen right after, at 15.1s). The microphone was not the cause: a tap by coordinates stopped the take, and the next dump worked. With a steady `Stop recording` label, the dump during the take lists `id:speech-practice-stop`.
+On `main`, the Stop control's label was `Stop recording (N.Ns)` and changed every tenth of a second. Each change sends an Android accessibility event, so the screen never goes idle. During a take, a plain `adb exec-out uiautomator dump` waited 10 seconds and printed `ERROR: could not get idle state.` (`before-recording-ticking-label.png` is the screen right after, at 15.1s). The microphone was not the cause: a tap by coordinates stopped the take, and the next dump worked.
+
+A timer hidden from accessibility does not help. `prototype-hidden-timer.png` and `hidden-timer-dump.txt` show a once-a-second `M:SS` timer in a child marked `accessibilityElementsHidden` and `importantForAccessibility="no-hide-descendants"`: the dump failed the same way once the timer started to change. So the shipped label is a steady `Stop recording`, with no timer.
 
 ## Record, Stop and review (`02-record-stop-review.mp4`)
 
 | File | Tapped | Result |
 | --- | --- | --- |
 | `03-mic-prompt.png` | Louisiana French, Hub, Record | Android asks "Allow Expo Go to record audio?" |
-| `04-recording.png` | Only this time | Red `Stop recording`; `$L wait id:speech-practice-stop` found it. |
-| `05-stopped.png` | `id:speech-practice-stop` | Record again, Play my recording, Sounds good, next phrase. |
+| `04-recording.png` | Only this time | Red `Stop recording`; `$L wait id:speech-practice-stop` found it, `desc:"Stop recording"`. |
+| `05-stopped.png` | Waited 1 s, `id:speech-practice-stop` | Record again, Play my recording, Sounds good, next phrase. |
 | `06-reviewed.png` | Play my recording | "If it sounds acceptable to you, move to the next phrase." |
 | `07-next-phrase.png` | Sounds good, next phrase | Phrase 2/212, Comment ça va?, Record. |
 
@@ -21,11 +23,12 @@ On `main`, the Stop control's label was `Stop recording (N.Ns)` and changed ever
 | File | Tapped | Result |
 | --- | --- | --- |
 | `08-denied-once.png` | Record, Don't allow | "Microphone permission was denied." Record is back. |
-| `09-denied-settings.png` | Record, Don't allow (Android's last ask), Record again | No dialog. "The microphone is off for this app. Turn it on in your phone's Settings, then tap Record." |
-| `10-denied-left-home.png` | Home | Back on Home. |
+| `09-denied-settings.png` | Record, Don't allow (Android's last ask), Record again | No dialog. "The microphone is off for this app. Turn it on in this device's Settings, then tap Record." and an Open Settings button. |
+| `10-open-settings.png` | Open Settings | Android's App info for Expo Go, "Permissions: No permissions granted". |
+| `11-denied-left-home.png` | Back, then Home | Back on the Hub, then Home. |
 | `before-denied-forever.png` | Same steps on `main` | "Microphone permission was denied." with no way forward shown. |
 
 ## Not driven
 
-- The recording has no sound: the emulator runs with `-no-audio`. Proof is the on-screen status.
-- Turning the microphone back on in Settings, and iOS.
+- A denied "Record again" after a finished take. Android only re-asks after a fresh install or a revoke, and a revoke kills the app. Jest covers it: "keeps the finished take when the microphone is denied on Record again".
+- Turning the microphone back on in Settings, iOS, and the sound of the recording (the emulator runs with `-no-audio`).
