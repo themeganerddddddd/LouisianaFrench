@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, screen, within } from '@testing-library/react-native';
 import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 import { getAllActivities } from '../data/lessonLoader';
 import legacyCardIds from '../data/legacyCardIds.json';
@@ -20,7 +20,7 @@ import {
 
 // Every snapshot in the folder runs. Each is built by scripts/build-saved-progress-snapshot.mjs
 // from that release's own code.
-const SNAPSHOT_DIR = join(__dirname, '../test/fixtures/savedProgress');
+const SNAPSHOT_DIR = join(dirname(require.resolve('../../package.json')), 'src/test/fixtures/savedProgress');
 const RELEASE_SNAPSHOTS = readdirSync(SNAPSHOT_DIR)
   .filter((file) => file.endsWith('.json'))
   .sort()
