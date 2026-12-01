@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
@@ -58,7 +59,8 @@ jest.mock('../../identity/connector', () => ({
 }));
 
 describe('Home account modal', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
     mockListeners.clear();
     mockSession = null;
     mockConsumeAuthUrl.mockReset();

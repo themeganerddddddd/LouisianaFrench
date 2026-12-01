@@ -11,14 +11,16 @@
 void require('react-native').TextInput;
 void require('react-native').Modal;
 
-// A shell that exports these would give Home a live Supabase client, possibly production.
+// A shell that exports these would give Home a live Supabase client, possibly
+// production, or switch the connector to the fake account client.
 for (const name of Object.keys(process.env)) {
-  if (name.startsWith('EXPO_PUBLIC_SUPABASE_')) delete process.env[name];
+  if (name.startsWith('EXPO_PUBLIC_SUPABASE_') || name === 'EXPO_PUBLIC_E2E') delete process.env[name];
 }
 
 // App code catches network errors, so a thrown error alone would not fail the
 // test. Record each attempt and fail the test after it ends. afterAll catches a
-// fire-and-forget call that lands after the last afterEach.
+// call that lands after the last afterEach. A call after this file's afterAll is
+// not caught, and one that lands after a test's afterEach is blamed on the next test.
 const networkAttempts = [];
 function blockNetwork(attempt) {
   networkAttempts.push(attempt);

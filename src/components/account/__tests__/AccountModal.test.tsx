@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Modal, StyleSheet } from 'react-native';
@@ -74,6 +75,10 @@ const learner: Identity = { id: 'learner-1', email: 'ada@example.com', username:
 const inbox: AccountView = { kind: 'inbox', reason: 'passwordReset', email: 'ada@example.com' };
 const confirmEmail: AccountView = { kind: 'inbox', reason: 'confirmSignUp', email: 'ada@example.com' };
 const saved: AccountView = { kind: 'passwordSaved', identity: learner };
+
+beforeEach(async () => {
+  await AsyncStorage.clear();
+});
 
 describe('AccountModal', () => {
   it('clears the password and shows the error under it when the password is wrong', async () => {

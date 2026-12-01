@@ -4,20 +4,18 @@
 // A test cannot watch itself fail, so the probe runs in a child Jest with the
 // project's setup and Supabase variables exported, as a developer's shell might.
 const { spawnSync } = require('node:child_process');
-const { mkdtempSync, rmSync } = require('node:fs');
-const { tmpdir } = require('node:os');
 const path = require('node:path');
 
-const PROBE = 'src/test/fixtures/network/networkProbe.js';
+const PROBE = path.resolve(__dirname, '../test/fixtures/network/networkProbe.js');
 
-function runProbe(cacheDirectory) {
+function runProbe() {
   const env = { ...process.env };
   for (const name of Object.keys(env)) {
     if (name === 'NODE_OPTIONS' || name === 'JEST_WORKER_ID' || name.startsWith('NODE_V8_COVERAGE')) delete env[name];
   }
   const run = spawnSync(
     process.execPath,
-    [require.resolve('jest/bin/jest'), '--ci', '--json', '--coverage=false', `--cacheDirectory=${cacheDirectory}`, '--testMatch', `**/${PROBE}`, PROBE],
+    [require.resolve('jest/bin/jest'), '--ci', '--json', '--coverage=false', `--cacheDirectory=${process.env.JEST_PARENT_CACHE_DIRECTORY}`, `--testMatch=${PROBE}`, '--runTestsByPath', PROBE],
     {
       cwd: process.cwd(),
       encoding: 'utf8',
@@ -32,14 +30,7 @@ function runProbe(cacheDirectory) {
 }
 
 it('fails a test that reaches the network, even when it catches the error, and hides Supabase variables', () => {
-  const cacheDirectory = mkdtempSync(path.join(tmpdir(), 'jest-network-guard-'));
-  let probe;
-  try {
-    probe = runProbe(cacheDirectory);
-  } finally {
-    rmSync(cacheDirectory, { recursive: true, force: true });
-  }
-  const { file, byTitle } = probe;
+  const { file, byTitle } = runProbe();
   const message = (title) => byTitle[title].failureMessages.join('\n');
 
   expect(byTitle['catches a fetch error'].status).toBe('failed');
