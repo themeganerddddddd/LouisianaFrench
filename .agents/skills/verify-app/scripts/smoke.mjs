@@ -17,12 +17,10 @@ const STEPS = [
   ['tap', 'desc:French, Louisiana French'],
   ['wait', 'id:home-scroll', '30'],
   ['shot', '02-home-day1'],
-  // Activity 1: a New word with Audio.
   ['tap', 'id:home-plan-cta'],
   ['wait', 'text:1 / 15', '30'],
   ['tap', 'desc:Play audio: Bonjour!'],
   ['tap', 'desc:Continue'],
-  // Activity 2: a Practice match.
   ['wait', 'text:2 / 15'],
   ['tap', 'desc:Bonjour!'],
   ['tap', 'desc:Check answer'],
@@ -42,13 +40,13 @@ const STEPS = [
   ['shot', '05-review-enabled'],
   ['tap', 'id:daily-review-home'],
   ['wait', 'id:home-scroll'],
-  // The Dictionary shows the practised Word as Strong; every Word on a fresh install is New.
+  // Every Word on a fresh install is New; only the practised Word's own card may read Strong.
   ['tap', 'id:home-dictionary-control'],
   ['wait', 'id:dictionary-screen'],
   ['tap', 'text:Search English, target word, or category'],
   ['type', 'Bonjour'],
   ['key', 'BACK'],
-  ['wait', 'text:Strong'],
+  ['wait', 'id:dictionary-word-u01_w0001 > text:Strong'],
   ['shot', '06-dictionary-strong']
 ];
 

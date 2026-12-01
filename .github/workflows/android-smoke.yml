@@ -5,7 +5,21 @@ name: Android smoke
 on:
   pull_request:
     branches: [main]
-    paths-ignore: ['docs/**', '**/*.md']
+    # Only what goes into the APK or drives the smoke. Markdown never does.
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'App.js'
+      - 'index.js'
+      - 'app.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'babel.config.js'
+      - 'metro.config.js'
+      - 'scripts/release/config.js'
+      - '.agents/skills/verify-app/scripts/**'
+      - '.github/workflows/android-smoke.yml'
+      - '!**/*.md'
   workflow_dispatch:
 
 concurrency:

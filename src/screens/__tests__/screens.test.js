@@ -3251,6 +3251,19 @@ describe('DailyReviewScreen', () => {
 });
 
 describe('DictionaryScreen', () => {
+  it('shows each Word status inside that Word card', async () => {
+    await seedAsyncStorage({ wordProgress: { 'cajun:fixture_cajun_w02': wordMastery.strong } });
+
+    renderApp({ initialRouteName: 'Dictionary', initialParams: { language: 'cajun' } });
+
+    const strongCard = await screen.findByTestId('dictionary-word-fixture_cajun_w02');
+    expect(within(strongCard).getByText('Strong')).toBeOnTheScreen();
+    const newCard = screen.getByTestId('dictionary-word-fixture_cajun_w01');
+    expect(within(newCard).getByText('Hello')).toBeOnTheScreen();
+    expect(within(newCard).getByText('New')).toBeOnTheScreen();
+    expect(within(newCard).queryByText('Strong')).toBeNull();
+  });
+
   it('refreshes Word status when the mounted screen regains focus', async () => {
     const navigationRef = createNavigationContainerRef();
     await seedAsyncStorage({ wordProgress: {} });

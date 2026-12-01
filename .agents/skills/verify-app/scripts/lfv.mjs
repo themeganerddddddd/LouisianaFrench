@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Drive Louisiana Languages on an isolated Android emulator through Expo Go.
-// Usage: lfv.mjs <up|doctor|open|dump|tap|wait|type|key|swipe|shot|rec-start|rec-stop|logs|down> [args]
+// Drive Louisiana Languages on an isolated Android emulator, through Expo Go or a release APK.
+// Usage: lfv.mjs <up|doctor|open|dump|tap|wait|type|key|swipe|shot|rec-start|rec-stop|logs|logcat|build|down> [args]
 // Run `lfv.mjs help` for details. State lives in $TMPDIR/lfv-<port>/; evidence in tmp/verify/<stamp>/.
 
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
@@ -26,6 +26,7 @@ const APK = process.env.LFV_APK ? resolve(process.env.LFV_APK) : null;
 const ATTACH = process.env.LFV_ATTACH === '1';
 const APP_ID = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')).expo.android.package;
 const RELEASE_APK = join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
+const { supabaseHosts } = createRequire(import.meta.url)('../../../../scripts/release/config.js');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const die = (msg) => {
@@ -63,7 +64,8 @@ function evidenceDir() {
   return dir;
 }
 
-const deviceAttached = () => (trySh('adb', ['devices']) || '').split('\n').some((l) => l.startsWith(`${SERIAL}\t`));
+// adb keeps an `offline` line for an emulator that has stopped; only `device` is a usable emulator.
+const deviceAttached = () => (trySh('adb', ['devices']) || '').split('\n').some((l) => l.startsWith(`${SERIAL}\tdevice`));
 const bootCompleted = () => tryAdb('shell', 'getprop', 'sys.boot_completed') === '1';
 const metroStatus = () => trySh('curl', ['-s', '--max-time', '2', `http://localhost:${PORT}/status`]);
 const metroRunning = () => trySh('tmux', ['has-session', '-t', METRO_SESSION]) !== null;
@@ -75,6 +77,8 @@ const pidAlive = (pid) => {
     return false;
   }
 };
+// A saved PID is ours only while it still runs the command `up` launched: the OS reuses PIDs.
+const ownEmulator = (pid) => Boolean(pid) && (trySh('ps', ['-o', 'args=', '-p', String(pid)]) || '').includes(`-avd ${AVD} -port ${EMU_PORT} -read-only`);
 
 async function until(check, timeoutMs, label) {
   const end = Date.now() + timeoutMs;
@@ -95,7 +99,7 @@ function expoGoApk() {
 
 // ---- UI tree -------------------------------------------------------------
 
-function dumpNodes() {
+function tryDumpNodes() {
   // uiautomator refuses to dump while an animation is running; retry briefly.
   for (let i = 0; i < 5; i++) {
     // A dump can hang indefinitely while the app is starting; time it out and retry.
@@ -103,8 +107,9 @@ function dumpNodes() {
     if (out && out.includes('<hierarchy')) return parseNodes(out.slice(out.indexOf('<?xml'), out.lastIndexOf('</hierarchy>') + 12));
     spawnSync('sleep', ['0.5']);
   }
-  die('uiautomator dump failed (is the screen on and the app in front?)');
+  return null;
 }
+const dumpNodes = () => tryDumpNodes() ?? die('uiautomator dump failed (is the screen on and the app in front?)');
 
 function parseNodes(xml) {
   const unescape = (s) => s.replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#10;/g, '\n').replace(/&amp;/g, '&');
@@ -136,7 +141,16 @@ function matcher(selector) {
 }
 
 const visible = (n) => n.x2 > n.x1 && n.y2 > n.y1;
-const findNode = (selector) => dumpNodes().filter(visible).find(matcher(selector));
+
+// `<outer> > <inner>` matches an inner node within the outer node's bounds, such as one card's label.
+function findNode(selector) {
+  const nodes = dumpNodes().filter(visible);
+  const [outer, inner] = selector.split(' > ');
+  if (!inner) return nodes.find(matcher(outer));
+  const box = nodes.find(matcher(outer));
+  const isInner = matcher(inner);
+  return box && nodes.find((n) => n !== box && isInner(n) && n.x1 >= box.x1 && n.y1 >= box.y1 && n.x2 <= box.x2 && n.y2 <= box.y2);
+}
 
 async function waitFor(selector, timeoutMs = 20000) {
   let node;
@@ -151,32 +165,56 @@ async function waitFor(selector, timeoutMs = 20000) {
 // so no Supabase or Google call can leave the emulator. LFV_SUPABASE=dev forwards the Dev values
 // exported in this shell instead, and only when they name the Dev (preview) project.
 function appEnv() {
-  const mode = process.env.LFV_SUPABASE || 'fake';
+  const mode = accountMode();
   const env = { EXPO_NO_DOTENV: '1' };
   if (mode === 'fake') {
     Object.assign(env, { EXPO_PUBLIC_E2E: '1', EXPO_PUBLIC_SUPABASE_URL: 'https://supabase.e2e.invalid', EXPO_PUBLIC_SUPABASE_ANON_KEY: 'e2e-fake' });
-  } else if (mode === 'dev') {
+  } else {
     for (const key of ['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY']) {
       env[key] = process.env[key] || die(`LFV_SUPABASE=dev needs ${key} for the Dev project exported in this shell`);
     }
-    const { supabaseHosts } = createRequire(import.meta.url)('../../../../scripts/release/config.js');
     const url = env.EXPO_PUBLIC_SUPABASE_URL;
     if (!URL.canParse(url) || new URL(url).host !== supabaseHosts.preview) {
       die('LFV_SUPABASE=dev refuses an EXPO_PUBLIC_SUPABASE_URL that is not the Dev project in scripts/release/config.js');
     }
     env.EXPO_PUBLIC_E2E = '0';
-  } else {
-    die(`LFV_SUPABASE must be fake or dev, not "${mode}"`);
   }
   console.error(`lfv: account client = ${mode}`);
   return env;
 }
 
+function accountMode() {
+  const mode = process.env.LFV_SUPABASE || 'fake';
+  if (mode !== 'fake' && mode !== 'dev') die(`LFV_SUPABASE must be fake or dev, not "${mode}"`);
+  return mode;
+}
+
+// Gradle does not count env vars as task inputs, so it can reuse a JS bundle built for the other
+// account mode. Read the bundle inside the APK and refuse it unless it matches `mode`: the fake
+// client and no supabase.co host, or the Dev host alone and no fake client.
+function checkApk(apk, mode) {
+  const bundle = execFileSync('unzip', ['-p', apk, 'assets/index.android.bundle'], { maxBuffer: 256 << 20 });
+  const marker = readFileSync(join(ROOT, 'src', 'test', 'fakeAccountClient.ts'), 'utf8').match(/FAKE_ACCOUNT_MARKER = '([^']+)'/)[1];
+  const fake = bundle.includes(marker);
+  const hosts = new Set([...bundle.toString('latin1').matchAll(/\/\/([a-z0-9-]+\.supabase\.co)/g)].map((m) => m[1]));
+  const devOnly = hosts.size === 1 && hosts.has(supabaseHosts.preview);
+  const ok = mode === 'fake' ? fake && hosts.size === 0 : !fake && devOnly;
+  const found = `fake account client ${fake ? 'present' : 'absent'}, ${hosts.size} supabase.co host(s)${devOnly ? ' (the Dev host)' : ''}`;
+  if (!ok) die(`${apk} does not match LFV_SUPABASE=${mode}: ${found}`);
+  console.error(`lfv: APK bundle matches LFV_SUPABASE=${mode}: ${found}`);
+}
+
 async function up() {
   const env = APK ? null : appEnv();
   if (APK && !existsSync(APK)) die(`LFV_APK names ${APK}, which does not exist; run \`lfv build\``);
-  if (ATTACH && !deviceAttached()) die(`LFV_ATTACH=1 but ${SERIAL} is not attached`);
-  if (deviceAttached() && !loadState().emuPid && !ATTACH) die(`${SERIAL} already exists and was not started by lfv; pick another LFV_EMU_PORT`);
+  if (APK) checkApk(APK, accountMode());
+  if (ATTACH) {
+    if (!deviceAttached()) die(`LFV_ATTACH=1 but ${SERIAL} is not attached`);
+    // A PID saved by an earlier run is not this emulator; drop it so `down` has nothing to signal.
+    saveState({ emuPid: null });
+  } else if (deviceAttached() && !ownEmulator(loadState().emuPid)) {
+    die(`${SERIAL} already exists and was not started by lfv; pick another LFV_EMU_PORT`);
+  }
   if (!deviceAttached()) {
     // -read-only lets this AVD run next to a copy the user already has open, and discards
     // every install and app-data change on exit, so each `up` starts from an empty data dir.
@@ -232,8 +270,11 @@ async function openApk() {
   tryAdb('shell', 'am', 'force-stop', APP_ID);
   adb('shell', 'am', 'start', '-W', '-n', `${APP_ID}/.MainActivity`);
   await until(() => {
+    const nodes = tryDumpNodes();
+    // Checked after the dump, which fails when the app dies while it runs. A failed dump of a live
+    // app is retried until the timeout.
     if (!tryAdb('shell', 'pidof', APP_ID)) die(`${APP_ID} is not running: it crashed or closed on start (run \`lfv logcat\`)`);
-    return appRendered(dumpNodes());
+    return Boolean(nodes) && appRendered(nodes);
   }, 120000, 'the app to render (language-select-scroll or home-scroll)');
   console.error('lfv: app is on screen');
 }
@@ -286,7 +327,7 @@ function doctor() {
   const s = loadState();
   const app = APK ? APP_ID : EXPO_GO;
   const checks = [
-    ...(ATTACH ? [] : [['emulator started by lfv', Boolean(s.emuPid && pidAlive(s.emuPid))]]),
+    ...(ATTACH ? [] : [['emulator started by lfv', ownEmulator(s.emuPid)]]),
     [`${SERIAL} attached and booted`, deviceAttached() && bootCompleted()],
     [`${app} installed`, Boolean(deviceAttached() && tryAdb('shell', 'pm', 'path', app))],
     ...(APK
@@ -325,7 +366,7 @@ function type(text) {
 
 function shot(name) {
   const file = join(evidenceDir(), name.endsWith('.png') ? name : `${name}.png`);
-  writeFileSync(file, execFileSync('adb', ['-s', SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20 }));
+  writeFileSync(file, execFileSync('adb', ['-s', SERIAL, 'exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20, timeout: 30000 }));
   console.log(file);
 }
 
@@ -351,25 +392,34 @@ async function recStop() {
 // A release APK with the JS bundle inside, built with the same env as `up` (the fake account client
 // by default). x86_64 only: it runs on the emulator and builds in a fraction of the four-ABI time.
 function build() {
+  const mode = accountMode();
   const env = { ...process.env, ...appEnv() };
   const pkgPath = join(ROOT, 'package.json');
   const pkg = readFileSync(pkgPath, 'utf8');
   // Child output goes to stderr so stdout carries only the APK path.
   const opts = { cwd: ROOT, env, stdio: ['ignore', 2, 2] };
   try {
-    execFileSync('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], opts);
+    // --clean regenerates android/ from app.json as CI does, and drops every earlier Gradle output,
+    // the JS bundle included.
+    execFileSync('npx', ['expo', 'prebuild', '--clean', '--platform', 'android', '--no-install'], opts);
   } finally {
     // prebuild rewrites the android and ios scripts in package.json; keep the committed ones.
     writeFileSync(pkgPath, pkg);
   }
-  // --no-daemon: a running daemon could bundle with the env of the shell that started it.
-  execFileSync('./gradlew', ['assembleRelease', '--no-daemon', '-PreactNativeArchitectures=x86_64'], { ...opts, cwd: join(ROOT, 'android') });
+  execFileSync('./gradlew', ['assembleRelease', '-PreactNativeArchitectures=x86_64'], { ...opts, cwd: join(ROOT, 'android') });
+  checkApk(RELEASE_APK, mode);
   console.log(RELEASE_APK);
 }
 
 function logcat() {
   const file = join(evidenceDir(), 'logcat.txt');
-  writeFileSync(file, execFileSync('adb', ['-s', SERIAL, 'logcat', '-d'], { maxBuffer: 256 << 20 }));
+  // adb waits forever for a missing device; a smoke whose emulator died must still finish.
+  const { status, stdout, stderr, error } = spawnSync('adb', ['-s', SERIAL, 'logcat', '-d'], { maxBuffer: 256 << 20, timeout: 30000 });
+  if (stdout?.length) writeFileSync(file, stdout);
+  if (status !== 0) {
+    const why = error?.code === 'ETIMEDOUT' ? 'no answer in 30 s: is it attached?' : error?.message || String(stderr).trim() || `exit ${status}`;
+    die(`could not read the device log of ${SERIAL} (${why})${stdout?.length ? `; saved the part read to ${file}` : ''}`);
+  }
   console.log(file);
 }
 
@@ -377,12 +427,13 @@ function down() {
   const s = loadState();
   if (s.rec) tryAdb('shell', 'pkill', '-INT', 'screenrecord');
   if (metroRunning()) trySh('tmux', ['kill-session', '-t', METRO_SESSION]);
-  if (s.emuPid) {
+  // Stop only the emulator this run's `up` started: never an attached one, never a reused PID.
+  if (!ATTACH && ownEmulator(s.emuPid)) {
     tryAdb('emu', 'kill');
     // Wait until the emulator has left adb, or an `up` straight after this one finds it still attached.
     const end = Date.now() + 30000;
     while ((pidAlive(s.emuPid) || deviceAttached()) && Date.now() < end) spawnSync('sleep', ['1']);
-    if (pidAlive(s.emuPid)) process.kill(s.emuPid, 'SIGTERM');
+    if (ownEmulator(s.emuPid)) process.kill(s.emuPid, 'SIGTERM');
   }
   // Keep the evidence dir; drop only run state.
   if (existsSync(STATE)) writeFileSync(STATE, JSON.stringify({ lastEvidenceDir: s.evidenceDir }, null, 2));
@@ -403,9 +454,10 @@ const HELP = `lfv — drive Louisiana Languages on an isolated emulator (${SERIA
   rec-start <name>      start screen recording; rec-stop pulls the .mp4 to the evidence dir
   logs                  last 60 lines of Metro output (JS errors land here)
   logcat                device log -> evidence dir (prints path)
-  build                 build a release APK (x86_64, same account env as up); prints its path
+  build                 clean release APK build (x86_64, same account env as up), bundle checked; prints its path
   down                  stop Metro and the emulator lfv started; evidence is kept
-Selectors: id:<testID> (default), text:<exact>, desc:<exact>, has:<substring>.
+Selectors: id:<testID> (default), text:<exact>, desc:<exact>, has:<substring>;
+  '<outer> > <inner>' matches <inner> inside <outer>'s bounds.
 Env: LFV_PORT, LFV_EMU_PORT, LFV_AVD, LFV_EVIDENCE, LFV_SUPABASE (fake by default, or dev),
   LFV_APK (drive this release APK, fresh install, no Metro), LFV_ATTACH=1 (use a running emulator).`;
 
