@@ -1,0 +1,12 @@
+# Ten `npm run smoke:android` runs in a row, one APK (LFV_APK set, so no build), each a fresh emulator boot.
+# LFV_PORT=8103 LFV_EMU_PORT=5592, AVD lf-api35. Final lfv.mjs and smoke.mjs of this branch.
+run 1 exit 0 :: smoke passed: up 24.7s, steps 57.3s, total 84.3s
+run 2 exit 0 :: smoke passed: up 25.1s, steps 57.5s, total 84.9s
+run 3 exit 0 :: smoke passed: up 26.5s, steps 57.9s, total 86.6s
+run 4 exit 0 :: smoke passed: up 24.8s, steps 57.4s, total 84.5s
+run 5 exit 0 :: smoke passed: up 24.4s, steps 57.9s, total 85.6s
+run 6 exit 0 :: smoke passed: up 27.6s, steps 57.6s, total 88.5s
+run 7 exit 0 :: smoke passed: up 24.8s, steps 57.8s, total 84.8s
+run 8 exit 0 :: smoke passed: up 25.5s, steps 57.5s, total 85.2s
+run 9 exit 0 :: smoke passed: up 25.1s, steps 57.5s, total 84.9s
+run 10 exit 0 :: smoke passed: up 25.0s, steps 57.5s, total 84.8s
