@@ -4,6 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { createAudioPlayer, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import {
   AccessibilityInfo,
+  AppState,
   BackHandler,
   DeviceEventEmitter,
   LayoutAnimation,
@@ -1182,25 +1183,45 @@ describe('HomeScreen', () => {
     );
   });
 
-  // The Mar 14, 2027 US DST change makes Sun -> Mon 23 hours and Sat -> Mon 47 hours.
-  it.each([
-    [7, 'today', new Date(2026, 0, 20, 20), new Date(2026, 0, 20, 9)],
-    [7, 'yesterday', new Date(2026, 0, 20, 9), new Date(2026, 0, 19, 23)],
-    [0, '3 days ago', new Date(2026, 0, 20, 9), new Date(2026, 0, 17, 9)],
-    [7, 'yesterday across the DST change', new Date(2027, 2, 15, 9), new Date(2027, 2, 14, 9)],
-    [0, '2 days ago across the DST change', new Date(2027, 2, 15, 9), new Date(2027, 2, 13, 9)]
-  ])('shows streak %d on Home for a 7-day streak last studied %s', async (shownStreak, _label, now, lastStudy) => {
-    jest.setSystemTime(now);
+  async function openHomeWithSevenDayStreak(lastStudyDate) {
     await seedAsyncStorage({
-      profileCajun: { ...profiles.established, streak: 7, lastStudyDate: lastStudy.toISOString() },
+      profileCajun: { ...profiles.established, streak: 7, lastStudyDate },
       profileMigrated: true,
       lessonProgress: homeProjectionProgress.priorLessonsByLanguage
     });
-
     renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
+  }
+
+  // The Mar 14, 2027 US DST change makes Sun -> Mon 23 hours and Sat -> Mon 47 hours.
+  it.each([
+    [7, 'today', new Date(2026, 0, 20, 20), new Date(2026, 0, 20, 9).toISOString()],
+    [7, 'yesterday', new Date(2026, 0, 20, 9), new Date(2026, 0, 19, 23).toISOString()],
+    [0, '3 days ago', new Date(2026, 0, 20, 9), new Date(2026, 0, 17, 9).toISOString()],
+    [0, 'on an unreadable date', new Date(2026, 0, 20, 9), 'not-a-date'],
+    [7, 'yesterday across the DST change', new Date(2027, 2, 15, 9), new Date(2027, 2, 14, 9).toISOString()],
+    [0, '2 days ago across the DST change', new Date(2027, 2, 15, 9), new Date(2027, 2, 13, 9).toISOString()]
+  ])('shows streak %d on Home for a 7-day streak last studied %s', async (shownStreak, _label, now, lastStudyDate) => {
+    jest.setSystemTime(now);
+    await openHomeWithSevenDayStreak(lastStudyDate);
 
     expect(await screen.findByTestId('home-stats')).toHaveTextContent(
       `⚡ 40 · 🔥 ${shownStreak} · 0% mastered`
+    );
+  });
+
+  it('shows the broken streak when the app returns to the foreground on a later day', async () => {
+    jest.setSystemTime(new Date(2026, 0, 20, 23));
+    await openHomeWithSevenDayStreak(new Date(2026, 0, 19, 9).toISOString());
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 7 · 0% mastered');
+
+    jest.setSystemTime(new Date(2026, 0, 21, 8));
+    const foregroundListeners = AppState.addEventListener.mock.calls
+      .filter(([type]) => type === 'change')
+      .map(([, listener]) => listener);
+    act(() => foregroundListeners.forEach((listener) => listener('active')));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 0 · 0% mastered')
     );
   });
 

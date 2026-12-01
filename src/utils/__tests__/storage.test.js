@@ -46,6 +46,7 @@ import {
   isPrefaceRead,
   markPrefaceRead
 } from '../storage';
+import { __test as clockSource } from '../clock';
 
 // Characterizes the current Learner Progress storage interface
 // (`src/utils/storage.js`) against the real AsyncStorage jest mock.
@@ -609,6 +610,31 @@ describe('XP and streak recording', () => {
 
     expect((await getProfile('cajun')).streak).toBe(2);
     expect((await getProfile('kreole')).streak).toBe(1);
+  });
+
+  it('starts the streak over when the saved last study date cannot be read', async () => {
+    await seedAsyncStorage({ profileCajun: { ...profiles.established, streak: 7, lastStudyDate: 'not-a-date' } });
+    jest.setSystemTime(clock.studyDay());
+
+    const updated = await recordStudyAndXp('cajun', 10);
+
+    expect(updated.streak).toBe(1);
+  });
+
+  it('saves the study date from the same clock reading as the streak', async () => {
+    await seedAsyncStorage({ profileCajun: profiles.established });
+    const lateEvening = new Date(2026, 0, 12, 23, 59, 59, 999);
+    let reading = 0;
+    clockSource.setClockSource(() => new Date(lateEvening.getTime() + reading++));
+
+    try {
+      const updated = await recordStudyAndXp('cajun', 10);
+
+      expect(updated.streak).toBe(3);
+      expect(updated.lastStudyDate).toBe(lateEvening.toISOString());
+    } finally {
+      clockSource.reset();
+    }
   });
 
   it('gracefully handles a partial Profile record missing xp, streak, and lastStudyDate', async () => {
