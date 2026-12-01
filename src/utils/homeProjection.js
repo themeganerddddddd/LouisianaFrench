@@ -1,15 +1,16 @@
 import { getAllWords, getUnits } from '../data/lessonLoader';
+import { getNow } from './clock';
 import { getDailyReviewQueue } from './reviewQueue';
 import {
   getLanguageDailyReviewLog,
   getLessonProgress,
   getPendingMistakes,
   getProfile,
-  getShownStreak,
   getTodayKey,
   getTodayPractice,
   getWordProgress
 } from './storage';
+import { shownStreak } from './streak';
 function unitLabel(unitCode) {
   const match = String(unitCode || '').match(/u(\d+)/i);
   return match ? `Unit ${Number(match[1])}` : 'Unit';
@@ -238,7 +239,7 @@ export async function getHomeProjection(language) {
     language,
     dashboard: {
       xp: profile.xp || 0,
-      streak: getShownStreak(profile),
+      streak: shownStreak(profile, getNow()),
       masteredWords,
       totalWords: uniqueWords.size,
       masteryPercent: percentage(masteredWords, uniqueWords.size),

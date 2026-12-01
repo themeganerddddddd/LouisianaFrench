@@ -1,5 +1,6 @@
 import { getAllWords, getUnits } from '../../data/lessonLoader';
 import { fixtureCatalog } from '../../test/fixtures/catalog/activities';
+import { clock } from '../../test/fixtures/clock';
 import {
   dailyReviewLogs,
   homeProjectionProgress,
@@ -34,7 +35,6 @@ jest.mock('../storage', () => ({
   getLessonProgress: jest.fn(),
   getPendingMistakes: jest.fn(),
   getProfile: jest.fn(),
-  getShownStreak: jest.fn((profile) => profile.streak),
   getTodayKey: jest.fn(),
   getTodayPractice: jest.fn(),
   getWordProgress: jest.fn()
@@ -73,7 +73,11 @@ function useProgress({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  // The day after the fixture Profiles last studied, so their streaks are alive.
+  jest.useFakeTimers({ now: clock.dueNow() });
 });
+
+afterEach(() => jest.useRealTimers());
 
 describe('getHomeProjection', () => {
   it('returns the exact sanitized dashboard, plan, current Unit, and Unit-list shape', async () => {
@@ -579,6 +583,14 @@ describe('getHomeProjection', () => {
         scored: true
       }
     });
+  });
+
+  it('shows 0 for a streak whose last study was before yesterday', async () => {
+    useProgress({ profile: { ...profiles.established, lastStudyDate: clock.studyDay().toISOString() } });
+
+    const projection = await getHomeProjection('cajun');
+
+    expect(projection.dashboard.streak).toBe(0);
   });
 
   it('keeps Language data independent while returning the same sanitized structure', async () => {
