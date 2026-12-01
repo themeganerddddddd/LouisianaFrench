@@ -1,3 +1,4 @@
+import { getAudioSource } from '../audioManifest';
 import {
   getAllActivities,
   getAllWords,
@@ -45,20 +46,30 @@ audioWord: {
   }
 ];
 
-function hasValidAudioKeyForLanguage(language, audioKey) {
-  if (typeof audioKey !== 'string' || audioKey.length === 0) {
-    return false;
+// Alternative responses are excluded: they may legitimately have no Audio, and the
+// renderer only shows a play button when resolveAlternativeAudioKey finds one.
+const AUDIO_KEY_REQUIRED_TYPES = ['intro_card', 'listening_target_choice', 'typing'];
+
+function audioKeysUsedBy(language) {
+  const used = [];
+  const add = (audioKey, usedBy) => used.push({ audioKey, usedBy });
+
+  for (const lesson of getLessonsByLanguage(language)) {
+    for (const word of lesson.words || []) {
+      add(word.audioKey, `${lesson.id} Word ${word.rowId}`);
+    }
   }
 
-  if (language === 'cajun') {
-    return audioKey.endsWith('_cajun') || audioKey.endsWith('_lf');
+  for (const activity of getAllActivities(language)) {
+    const usedBy = activity.cardId;
+    if (AUDIO_KEY_REQUIRED_TYPES.includes(activity.type) || activity.audioKey) {
+      add(activity.audioKey, usedBy);
+    }
+    Object.values(activity.optionAudioMap || {}).forEach((key) => add(key, usedBy));
+    (activity.pairs || []).forEach((pair) => add(pair.audioKey, usedBy));
   }
 
-  if (language === 'kreole') {
-    return audioKey.endsWith('_kreole');
-  }
-
-  return false;
+  return used;
 }
 
 describe('bundled Catalog', () => {
@@ -228,6 +239,17 @@ describe('bundled Catalog', () => {
   );
 
   it.each(languages)(
+    'resolves every $language Audio key to a bundled asset',
+    ({ language }) => {
+      const broken = audioKeysUsedBy(language)
+        .filter(({ audioKey }) => !audioKey || !getAudioSource(language, audioKey))
+        .map(({ audioKey, usedBy }) => `${audioKey || '(missing)'} (${usedBy})`);
+
+      expect([...new Set(broken)]).toEqual([]);
+    }
+  );
+
+  it.each(languages)(
     'ships every supported Activity type for $language',
     ({ language, activityTypes: supportedActivityTypes }) => {
       const activities = getAllActivities(language);
@@ -305,13 +327,7 @@ describe('bundled Catalog', () => {
       );
 
       expect(
-        words.every(
-          (word) =>
-            hasValidAudioKeyForLanguage(
-              language,
-              word.audioKey
-            )
-        )
+        words.every((word) => getAudioSource(language, word.audioKey))
       ).toBe(true);
     }
   );
@@ -361,11 +377,7 @@ describe('bundled Catalog', () => {
       expect(
         unit03Activities.some(
           (activity) =>
-            typeof activity.audioKey === 'string' &&
-            hasValidAudioKeyForLanguage(
-              'cajun',
-              activity.audioKey
-            )
+            getAudioSource('cajun', activity.audioKey)
         )
       ).toBe(true);
 

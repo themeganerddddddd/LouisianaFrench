@@ -1,82 +1,44 @@
-import { fireEvent, render, screen, within } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import ActivityRenderer from '../../components/ActivityRenderer';
-import { getAudioSource } from '../audioManifest';
-import { getAllActivities, getLessonsByLanguage } from '../lessonLoader';
+import { chooseAndCheck, finishCorrect, press } from '../../test/activityInteractions';
+import { audioManifest } from '../audioManifest';
+import { getAllActivities } from '../lessonLoader';
 
-const LANGUAGES = ['cajun', 'kreole'];
+const LANGUAGES = Object.keys(audioManifest);
 const ID = 'activity';
+const LEFT = new RegExp(`^${ID}-choice-\\d+$`);
+const RIGHT = new RegExp(`^${ID}-choice-right-\\d+$`);
+const choice = { testID: LEFT };
 
-function pressChoice(pattern, text) {
-  const choice = screen
-    .queryAllByTestId(pattern)
-    .find(
-      (element) =>
-        !element.props.accessibilityState?.disabled &&
-        within(element).queryByText(text) !== null
-    );
+// userEvent's press delays add minutes across the whole Catalog.
+const user = { press: async (element) => fireEvent.press(element) };
 
-  if (!choice) throw new Error(`No "${text}" choice to press`);
-  fireEvent.press(choice);
+async function check(user) {
+  await press(user, 'Check');
 }
 
-const CHOICE = new RegExp(`^${ID}-choice-\\d+$`);
-const RIGHT_CHOICE = new RegExp(`^${ID}-choice-right-\\d+$`);
-
-function check() {
-  fireEvent.press(screen.getByTestId(`${ID}-check`));
-}
-
-// Each entry gives the Activity's own Catalog answer the way a learner would.
 const ANSWER_BY_TYPE = {
-  intro_card: () => {},
-  multiple_choice: (activity) => {
-    pressChoice(CHOICE, activity.answer);
-    check();
+  multiple_choice: (user, { answer }) => chooseAndCheck(user, answer, choice),
+  listening_target_choice: (user, { answer }) => chooseAndCheck(user, answer, choice),
+  select_multiple: async (user, { answers }) => {
+    for (const answer of answers) await press(user, answer, choice);
+    await check(user);
   },
-  listening_target_choice: (activity) => {
-    pressChoice(CHOICE, activity.answer);
-    check();
+  typing: async (user, { answer }) => {
+    fireEvent.changeText(screen.getByTestId(`${ID}-answer`), answer);
+    await check(user);
   },
-  select_multiple: (activity) => {
-    activity.answers.forEach((answer) => pressChoice(CHOICE, answer));
-    check();
+  sentence_build: async (user, { answerTokens }) => {
+    for (const token of answerTokens) await press(user, token, choice);
+    await check(user);
   },
-  typing: (activity) => {
-    fireEvent.changeText(screen.getByTestId(`${ID}-answer`), activity.answer);
-    check();
-  },
-  sentence_build: (activity) => {
-    activity.answerTokens.forEach((token) => pressChoice(CHOICE, token));
-    check();
-  },
-  match_pairs: (activity) => {
-    activity.pairs.forEach((pair) => {
-      pressChoice(CHOICE, pair.left);
-      pressChoice(RIGHT_CHOICE, pair.right);
-    });
-  }
-};
-
-function catalogAudioKeys(language) {
-  const used = [];
-
-  for (const lesson of getLessonsByLanguage(language)) {
-    for (const word of lesson.words || []) {
-      used.push({ audioKey: word.audioKey, usedBy: `${lesson.id} Word ${word.rowId}` });
+  match_pairs: async (user, { pairs }) => {
+    for (const { left, right } of pairs) {
+      await press(user, left, choice);
+      await press(user, right, { testID: RIGHT });
     }
   }
-
-  for (const activity of getAllActivities(language)) {
-    const keys = [
-      activity.audioKey,
-      ...Object.values(activity.optionAudioMap || {}),
-      ...(activity.pairs || []).map((pair) => pair.audioKey)
-    ];
-    keys.forEach((audioKey) => used.push({ audioKey, usedBy: activity.cardId }));
-  }
-
-  return used.filter(({ audioKey }) => audioKey);
-}
+};
 
 describe('shipped Catalog playthrough', () => {
   const cases = LANGUAGES.flatMap((language) =>
@@ -85,10 +47,7 @@ describe('shipped Catalog playthrough', () => {
 
   it.each(cases)(
     '$activity.cardId ($activity.type) accepts its own answer',
-    ({ language, activity }) => {
-      const answer = ANSWER_BY_TYPE[activity.type];
-      if (!answer) throw new Error(`No way to answer type ${activity.type}`);
-
+    async ({ language, activity }) => {
       const onCorrect = jest.fn();
       const onWrong = jest.fn();
       render(
@@ -101,24 +60,17 @@ describe('shipped Catalog playthrough', () => {
         />
       );
 
-      answer(activity);
-      if (activity.type !== 'intro_card') {
-        expect(
-          within(screen.getByTestId(`${ID}-feedback-correct`)).getByText('Correct!')
-        ).toBeOnTheScreen();
+      if (activity.type === 'intro_card') {
+        await press(user, 'Continue');
+        expect(onCorrect).toHaveBeenCalledTimes(1);
+      } else {
+        const answer = ANSWER_BY_TYPE[activity.type];
+        if (!answer) throw new Error(`No way to answer type ${activity.type}`);
+        await answer(user, activity);
+        await finishCorrect(user, onCorrect);
       }
-      fireEvent.press(screen.getByTestId(`${ID}-next`));
 
-      expect(onCorrect).toHaveBeenCalledTimes(1);
       expect(onWrong).not.toHaveBeenCalled();
     }
   );
-
-  it.each(LANGUAGES)('resolves every %s Audio key to a bundled asset', (language) => {
-    const unresolved = catalogAudioKeys(language)
-      .filter(({ audioKey }) => !getAudioSource(language, audioKey))
-      .map(({ audioKey, usedBy }) => `${audioKey} (${usedBy})`);
-
-    expect([...new Set(unresolved)]).toEqual([]);
-  });
 });
