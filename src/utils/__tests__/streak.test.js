@@ -8,14 +8,15 @@ const profileStudied = (lastStudyDate) => ({ streak: 7, lastStudyDate });
 
 describe('streak for a 7-day streak, seen and after studying on Mon Mar 15, 2027', () => {
   it.each([
-    ['today', at(2, 15, 7).toISOString(), 7, 7],
-    ['yesterday, across the DST change', at(2, 14, 9).toISOString(), 7, 8],
-    ['2 days ago, across the DST change', at(2, 13, 9).toISOString(), 0, 1],
-    ['3 days ago', at(2, 12, 9).toISOString(), 0, 1],
-    ['tomorrow, after the device clock moved back', at(2, 16, 9).toISOString(), 7, 7],
-    ['on an unreadable date', 'not-a-date', 0, 1],
-    ['never (null)', null, 0, 1]
-  ])('last studied %s: shows %d, then %d after studying', (_label, lastStudyDate, shown, afterStudy) => {
+    [7, 7, 'today', at(2, 15, 7).toISOString()],
+    [7, 8, 'yesterday, across the DST change', at(2, 14, 9).toISOString()],
+    [0, 1, '2 days ago, across the DST change', at(2, 13, 9).toISOString()],
+    [0, 1, '3 days ago', at(2, 12, 9).toISOString()],
+    [7, 7, 'tomorrow, after the device clock moved back', at(2, 16, 9).toISOString()],
+    [0, 1, '2 days ahead of the device clock', at(2, 17, 9).toISOString()],
+    [0, 1, 'on an unreadable date', 'not-a-date'],
+    [0, 1, 'never (null)', null]
+  ])('shows %d, then %d after studying, when last studied %s', (shown, afterStudy, _label, lastStudyDate) => {
     const profile = profileStudied(lastStudyDate);
 
     expect(shownStreak(profile, monday)).toBe(shown);
@@ -33,5 +34,14 @@ describe('streak for a 7-day streak, seen and after studying on Mon Mar 15, 2027
   it('treats a missing saved streak as 0', () => {
     expect(shownStreak({ lastStudyDate: monday.toISOString() }, monday)).toBe(0);
     expect(streakAfterStudy({ lastStudyDate: at(2, 14, 9).toISOString() }, monday)).toBe(1);
+  });
+
+  it.each([
+    ['a saved streak of 0', { streak: 0 }],
+    ['no saved streak', {}]
+  ])('gives at least 1 after studying again today with %s', (_label, saved) => {
+    const profile = { ...saved, lastStudyDate: at(2, 15, 7).toISOString() };
+
+    expect(streakAfterStudy(profile, monday)).toBe(1);
   });
 });

@@ -9,6 +9,7 @@ import {
   profiles,
   wordMastery
 } from '../../test/fixtures/learnerProgress/learnerProgressFixtures';
+import { __test as appClock } from '../clock';
 import { getHomeProjection } from '../homeProjection';
 import { getDailyReviewQueue } from '../reviewQueue';
 import {
@@ -55,7 +56,7 @@ function useProgress({
   lessonProgress = {},
   pending = [],
   practice = null,
-  profile = profiles.established,
+  profile = profiles.establishedStudiedYesterday,
   reviewQueue = [],
   wordProgress = {}
 } = {}) {
@@ -73,11 +74,10 @@ function useProgress({
 
 beforeEach(() => {
   jest.clearAllMocks();
-  // The day after the fixture Profiles last studied, so their streaks are alive.
-  jest.useFakeTimers({ now: clock.dueNow() });
+  appClock.setClockSource(() => clock.dueNow());
 });
 
-afterEach(() => jest.useRealTimers());
+afterEach(() => appClock.reset());
 
 describe('getHomeProjection', () => {
   it('returns the exact sanitized dashboard, plan, current Unit, and Unit-list shape', async () => {
@@ -586,7 +586,7 @@ describe('getHomeProjection', () => {
   });
 
   it('shows 0 for a streak whose last study was before yesterday', async () => {
-    useProgress({ profile: { ...profiles.established, lastStudyDate: clock.studyDay().toISOString() } });
+    useProgress({ profile: profiles.established });
 
     const projection = await getHomeProjection('cajun');
 
@@ -598,7 +598,7 @@ describe('getHomeProjection', () => {
     getAllWords.mockImplementation(catalogWords);
     getProfile.mockImplementation(
       async (language) =>
-        language === 'kreole' ? profiles.kouriVini : profiles.fresh
+        language === 'kreole' ? profiles.kouriViniStudiedYesterday : profiles.fresh
     );
     getLessonProgress.mockResolvedValue({});
     getWordProgress.mockResolvedValue({});

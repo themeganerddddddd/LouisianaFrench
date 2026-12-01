@@ -836,7 +836,7 @@ describe('HomeScreen', () => {
 
   it('renders both Language identities with their gradient themes', async () => {
     await seedAsyncStorage({
-      profile: profiles.established,
+      profile: profiles.establishedStudiedYesterday,
       lessonProgress: {
         'cajun:fixture_cajun_u01_l01': completedLessons.cajunFirst
       },
@@ -1166,8 +1166,8 @@ describe('HomeScreen', () => {
 
   it('shows the active Language XP and streak with its mastery, including zero mastery', async () => {
     await seedAsyncStorage({
-      profileCajun: profiles.established,
-      profileKreole: profiles.kouriVini,
+      profileCajun: profiles.establishedStudiedYesterday,
+      profileKreole: profiles.kouriViniStudiedYesterday,
       profileMigrated: true,
       lessonProgress: homeProjectionProgress.priorLessonsByLanguage,
       wordProgress: {}
@@ -1189,7 +1189,14 @@ describe('HomeScreen', () => {
       profileMigrated: true,
       lessonProgress: homeProjectionProgress.priorLessonsByLanguage
     });
+    AppState.addEventListener.mockClear();
     renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
+  }
+
+  function returnToForeground() {
+    const homeListeners = AppState.addEventListener.mock.calls.filter(([type]) => type === 'change');
+    expect(homeListeners).toHaveLength(1);
+    act(() => homeListeners[0][1]('active'));
   }
 
   // The Mar 14, 2027 US DST change makes Sun -> Mon 23 hours and Sat -> Mon 47 hours.
@@ -1215,14 +1222,94 @@ describe('HomeScreen', () => {
     expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 7 · 0% mastered');
 
     jest.setSystemTime(new Date(2026, 0, 21, 8));
-    const foregroundListeners = AppState.addEventListener.mock.calls
-      .filter(([type]) => type === 'change')
-      .map(([, listener]) => listener);
-    act(() => foregroundListeners.forEach((listener) => listener('active')));
+    returnToForeground();
 
     await waitFor(() =>
       expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 0 · 0% mastered')
     );
+  });
+
+  it('shows the broken streak at midnight while Home stays open', async () => {
+    jest.setSystemTime(new Date(2026, 0, 20, 23, 59));
+    await openHomeWithSevenDayStreak(new Date(2026, 0, 19, 9).toISOString());
+    expect(await screen.findByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 7 · 0% mastered');
+
+    act(() => jest.advanceTimersByTime(2 * 60 * 1000));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 40 · 🔥 0 · 0% mastered')
+    );
+  });
+
+  describe('Home loads after a return to the foreground', () => {
+    let getProjection;
+    let loads;
+
+    beforeEach(async () => {
+      loads = [];
+      getProjection = jest.spyOn(homeProjection, 'getHomeProjection').mockImplementation(
+        () => new Promise((resolve, reject) => loads.push({ resolve, reject }))
+      );
+      jest.setSystemTime(new Date(2026, 0, 20, 23));
+      await seedAsyncStorage({ lastWorkedUnit: { cajun: 'u99' } });
+      AppState.addEventListener.mockClear();
+      renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
+      await waitFor(() => expect(loads).toHaveLength(1));
+    });
+
+    afterEach(() => getProjection.mockRestore());
+
+    async function overlapWithNextDayLoad() {
+      jest.setSystemTime(new Date(2026, 0, 21, 8));
+      returnToForeground();
+      await waitFor(() => expect(loads).toHaveLength(2));
+      await act(() => loads[1].resolve(projectionFixture({ xp: 22 })));
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 22 · 🔥 7 · 50% mastered');
+    }
+
+    it('keeps the newest load when an older one finishes last', async () => {
+      await overlapWithNextDayLoad();
+
+      await act(() => loads[0].resolve(projectionFixture({ xp: 11 })));
+
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 22 · 🔥 7 · 50% mastered');
+    });
+
+    it('opens the last worked Unit once, even when an older load finishes last', async () => {
+      const user = setupUser();
+      await overlapWithNextDayLoad();
+      expect(screen.getByText('Projected lesson')).toBeOnTheScreen();
+      await user.press(screen.getByTestId('unit-toggle-u99'));
+      expect(screen.queryByText('Projected lesson')).toBeNull();
+
+      await act(() => loads[0].resolve(projectionFixture({ xp: 11 })));
+
+      expect(screen.queryByText('Projected lesson')).toBeNull();
+    });
+
+    it('does not load again when the app returns to the foreground on the same day', async () => {
+      await act(() => loads[0].resolve(projectionFixture({ xp: 11 })));
+
+      jest.setSystemTime(new Date(2026, 0, 20, 23, 30));
+      returnToForeground();
+
+      expect(getProjection).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the shown projection when a later load fails', async () => {
+      await act(() => loads[0].resolve(projectionFixture({ xp: 11 })));
+      jest.setSystemTime(new Date(2026, 0, 21, 8));
+      returnToForeground();
+      await waitFor(() => expect(loads).toHaveLength(2));
+
+      // Jest fails the test if the rejection goes unhandled before setImmediate.
+      await act(async () => {
+        loads[1].reject(new Error('storage unavailable'));
+        await new Promise((resolve) => jest.requireActual('timers').setImmediate(resolve));
+      });
+
+      expect(screen.getByTestId('home-stats')).toHaveTextContent('⚡ 11 · 🔥 7 · 50% mastered');
+    });
   });
 
   it('returns zero mastery when the active Catalog has no Words', async () => {
@@ -1231,7 +1318,7 @@ describe('HomeScreen', () => {
 
     try {
       await seedAsyncStorage({
-        profile: profiles.established,
+        profile: profiles.establishedStudiedYesterday,
         lessonProgress: homeProjectionProgress.priorLessonsByLanguage
       });
       renderApp({
@@ -1250,8 +1337,8 @@ describe('HomeScreen', () => {
   it('toggles and persists the current Language while refreshing header badges', async () => {
     const user = setupUser();
     await seedAsyncStorage({
-      profileCajun: profiles.established,
-      profileKreole: profiles.kouriVini,
+      profileCajun: profiles.establishedStudiedYesterday,
+      profileKreole: profiles.kouriViniStudiedYesterday,
       profileMigrated: true,
       lessonProgress: homeProjectionProgress.priorLessonsByLanguage,
       reviewState: {
@@ -1345,7 +1432,7 @@ describe('HomeScreen', () => {
   it('moves shared XP and streak into the saved default Language only', async () => {
     const user = setupUser();
     await seedAsyncStorage({
-      profile: profiles.established,
+      profile: profiles.establishedStudiedYesterday,
       lessonProgress: homeProjectionProgress.priorLessonsByLanguage
     });
     await setDefaultLanguage('kreole');
@@ -1449,7 +1536,7 @@ describe('HomeScreen', () => {
       await user.press(screen.getByTestId('home-review-control'));
 
       await seedAsyncStorage({
-        profileCajun: profiles.established,
+        profileCajun: profiles.establishedStudiedYesterday,
         wordProgress: {
           'cajun:fixture_cajun_w01': wordMastery.mastered
         }

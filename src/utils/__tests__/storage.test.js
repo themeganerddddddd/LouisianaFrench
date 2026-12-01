@@ -622,7 +622,7 @@ describe('XP and streak recording', () => {
   });
 
   it('saves the study date from the same clock reading as the streak', async () => {
-    await seedAsyncStorage({ profileCajun: profiles.established });
+    await seedAsyncStorage({ profileCajun: profiles.establishedStudiedYesterday });
     const lateEvening = new Date(2026, 0, 12, 23, 59, 59, 999);
     let reading = 0;
     clockSource.setClockSource(() => new Date(lateEvening.getTime() + reading++));
