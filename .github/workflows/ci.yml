@@ -50,6 +50,8 @@ jobs:
       - run: npm ci
       - name: Export the iOS and Android bundles
         run: npm run build
+      - name: Check the export has no E2E fake account client
+        run: npm run check:export
 
   typecheck:
     runs-on: ubuntu-latest
