@@ -41,19 +41,18 @@ jest.mock('../../utils/storage', () => ({
   recordStudyAndXp: jest.fn(async () => {})
 }));
 
-function makeRecorder() {
-  let isRecording = false;
+// The returned state is what the next recorder status poll reports.
+function makeRecorder({ durationMillis = 1200 } = {}) {
+  const state = { isRecording: false, durationMillis };
   const recorder = {
     uri: 'file:///attempt.m4a',
+    state,
     prepareToRecordAsync: jest.fn(async () => {}),
-    record: jest.fn(() => { isRecording = true; }),
-    stop: jest.fn(async () => { isRecording = false; })
+    record: jest.fn(() => { state.isRecording = true; }),
+    stop: jest.fn(async () => { state.isRecording = false; })
   };
   useAudioRecorder.mockReturnValue(recorder);
-  useAudioRecorderState.mockImplementation(() => ({
-    isRecording,
-    durationMillis: 1200
-  }));
+  useAudioRecorderState.mockImplementation(() => ({ ...state }));
   return recorder;
 }
 
@@ -184,26 +183,6 @@ describe('speech practice screen', () => {
       expect(await screen.findByText('Stop recording')).toBeOnTheScreen();
     });
 
-    it('offers Open Settings once the device stops asking for the microphone', async () => {
-      const openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
-      const recorder = makeRecorder();
-      requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: false });
-      render(<SpeechPracticeScreen language="cajun" />);
-
-      fireEvent.press(screen.getByText('Record'));
-
-      expect(await screen.findByText(
-        'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.'
-      )).toBeOnTheScreen();
-      expect(recorder.record).not.toHaveBeenCalled();
-      expect(screen.getByText('Record')).toBeEnabled();
-
-      fireEvent.press(screen.getByRole('button', { name: 'Open Settings' }));
-
-      expect(openSettings).toHaveBeenCalledTimes(1);
-      openSettings.mockRestore();
-    });
-
     it('keeps the finished take when the microphone is denied on Record again', async () => {
       makeRecorder();
       render(<SpeechPracticeScreen language="cajun" />);
@@ -219,28 +198,116 @@ describe('speech practice screen', () => {
       expect(screen.getByText('Sounds good, next phrase')).toBeOnTheScreen();
     });
 
+    it('drops the finished take when the next take cannot start', async () => {
+      const recorder = makeRecorder();
+      render(<SpeechPracticeScreen language="cajun" />);
+      fireEvent.press(screen.getByText('Record'));
+      fireEvent.press(await screen.findByText('Stop recording'));
+      expect(await screen.findByText('Play my recording')).toBeOnTheScreen();
+
+      recorder.prepareToRecordAsync.mockRejectedValueOnce(new Error('Recorder is not ready.'));
+      fireEvent.press(screen.getByText('Record again'));
+
+      expect(await screen.findByText('Recorder is not ready.')).toBeOnTheScreen();
+      expect(screen.queryByText('Play my recording')).not.toBeOnTheScreen();
+      expect(screen.queryByText('Sounds good, next phrase')).not.toBeOnTheScreen();
+      expect(screen.getByText('Record')).toBeEnabled();
+    });
+
+    it('shows Stop as soon as the take starts, before the recorder status catches up', async () => {
+      const recorder = makeRecorder();
+      recorder.record.mockImplementation(() => {});
+      render(<SpeechPracticeScreen language="cajun" />);
+
+      fireEvent.press(screen.getByText('Record'));
+      fireEvent.press(await screen.findByRole('button', { name: 'Stop recording' }));
+
+      await waitFor(() => expect(recorder.stop).toHaveBeenCalledTimes(1));
+      expect(recorder.record).toHaveBeenCalledTimes(1);
+      expect(recorder.prepareToRecordAsync).toHaveBeenCalledTimes(1);
+    });
+
+    it('says a take under the minimum length is too short', async () => {
+      makeRecorder({ durationMillis: 400 });
+      render(<SpeechPracticeScreen language="cajun" />);
+
+      fireEvent.press(screen.getByText('Record'));
+      fireEvent.press(await screen.findByText('Stop recording'));
+
+      expect(await screen.findByText(
+        'That attempt was too short. Record the full phrase and try again.'
+      )).toBeOnTheScreen();
+      expect(screen.queryByText('Sounds good, next phrase')).not.toBeOnTheScreen();
+    });
+
     // Any text that changes during the take, even text hidden from accessibility,
     // keeps Android sending events, so uiautomator never sees a settled Stop control.
     it('keeps the Stop control steady while the take runs', async () => {
-      let durationMillis = 1200;
-      let isRecording = false;
-      useAudioRecorder.mockReturnValue({
-        uri: 'file:///attempt.m4a',
-        prepareToRecordAsync: jest.fn(async () => {}),
-        record: jest.fn(() => { isRecording = true; }),
-        stop: jest.fn(async () => { isRecording = false; })
-      });
-      useAudioRecorderState.mockImplementation(() => ({ isRecording, durationMillis }));
+      const recorder = makeRecorder({ durationMillis: 1200 });
       const { rerender } = render(<SpeechPracticeScreen language="cajun" />);
 
       fireEvent.press(screen.getByText('Record'));
       const stop = await screen.findByRole('button', { name: 'Stop recording' });
       expect(stop).toHaveTextContent('Stop recording');
 
-      durationMillis = 2300;
+      recorder.state.durationMillis = 2300;
       rerender(<SpeechPracticeScreen language="cajun" />);
 
       expect(screen.getByRole('button', { name: 'Stop recording' })).toHaveTextContent('Stop recording');
+    });
+
+    describe('when the device will not ask for the microphone again', () => {
+      const MICROPHONE_OFF = 'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.';
+      let openSettings;
+
+      beforeEach(() => {
+        openSettings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+        requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false, canAskAgain: false });
+      });
+
+      afterEach(() => {
+        openSettings.mockRestore();
+      });
+
+      it('offers Open Settings and opens them', async () => {
+        const recorder = makeRecorder();
+        render(<SpeechPracticeScreen language="cajun" />);
+
+        fireEvent.press(screen.getByText('Record'));
+
+        expect(await screen.findByText(MICROPHONE_OFF)).toBeOnTheScreen();
+        expect(recorder.record).not.toHaveBeenCalled();
+        expect(screen.getByText('Record')).toBeEnabled();
+
+        fireEvent.press(screen.getByRole('button', { name: 'Open Settings' }));
+
+        expect(openSettings).toHaveBeenCalledTimes(1);
+      });
+
+      it('keeps Open Settings when Settings cannot open, and says so', async () => {
+        openSettings.mockRejectedValueOnce(new Error('No settings activity'));
+        makeRecorder();
+        render(<SpeechPracticeScreen language="cajun" />);
+        fireEvent.press(screen.getByText('Record'));
+        fireEvent.press(await screen.findByRole('button', { name: 'Open Settings' }));
+
+        expect(await screen.findByText(
+          'Could not open Settings. Open them from the home screen.'
+        )).toBeOnTheScreen();
+        expect(screen.getByRole('button', { name: 'Open Settings' })).toBeEnabled();
+      });
+
+      it('removes Open Settings once the microphone is allowed again', async () => {
+        makeRecorder();
+        render(<SpeechPracticeScreen language="cajun" />);
+        fireEvent.press(screen.getByText('Record'));
+        expect(await screen.findByRole('button', { name: 'Open Settings' })).toBeOnTheScreen();
+
+        fireEvent.press(screen.getByText('Record'));
+
+        expect(await screen.findByRole('button', { name: 'Stop recording' })).toBeOnTheScreen();
+        expect(screen.queryByRole('button', { name: 'Open Settings' })).not.toBeOnTheScreen();
+      });
     });
 
     it('leaves recorder disposal to useAudioRecorder', () => {

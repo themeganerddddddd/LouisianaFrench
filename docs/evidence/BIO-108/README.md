@@ -31,4 +31,5 @@ A timer hidden from accessibility does not help. `prototype-hidden-timer.png` an
 ## Not driven
 
 - A denied "Record again" after a finished take. Android only re-asks after a fresh install or a revoke, and a revoke kills the app. Jest covers it: "keeps the finished take when the microphone is denied on Record again".
+- A second tap before the recorder status catches up, a take that cannot start, and Settings that cannot open. Jest covers each in `SpeechPracticeScreen.test.js`.
 - Turning the microphone back on in Settings, iOS, and the sound of the recording (the emulator runs with `-no-audio`).

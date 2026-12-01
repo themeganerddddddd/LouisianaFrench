@@ -24,7 +24,6 @@ export const SPEECH_WORD_LIMIT = 5;
 const INITIAL_STATUS = 'Play the speaker, then record yourself saying the same phrase.';
 const SAVE_FAILED_STATUS = 'Could not save this attempt. Try again.';
 const SAVED_NEXT_FAILED_STATUS = 'This attempt was saved, but the next step could not start. Try again.';
-const MICROPHONE_OFF_STATUS = 'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.';
 // A read that never settles used to leave Daily Speech Practice blank.
 const DAILY_PROGRESS_LOAD_TIMEOUT_MS = 8000;
 
@@ -49,8 +48,10 @@ export default function SpeechPracticeScreen({
   const practiceWord = practiceWords?.[wordIndex % practiceWords.length];
   const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
   const recorderState = useAudioRecorderState(recorder, 100);
-  const isRecording = recorderState.isRecording;
+  // Set by this screen: the status poll reports a new take up to one interval late.
+  const [isRecording, setIsRecording] = useState(false);
   const durationMs = recorderState.durationMillis;
+  const [microphoneBlocked, setMicrophoneBlocked] = useState(false);
   const soundRef = useRef(null);
   const [learnerUri, setLearnerUri] = useState(null);
   const [attemptDurationMs, setAttemptDurationMs] = useState(null);
@@ -126,27 +127,38 @@ export default function SpeechPracticeScreen({
       }
 
       const permission = await requestRecordingPermissionsAsync();
+      setMicrophoneBlocked(Platform.OS !== 'web' && !permission.granted && permission.canAskAgain === false);
       if (!permission.granted) {
         throw new Error(
           Platform.OS === 'web'
             ? 'Microphone permission is blocked. Allow it in this site\'s browser settings, reload, and try again.'
             : permission.canAskAgain === false
-              ? MICROPHONE_OFF_STATUS
+              ? 'The microphone is off for this app. Turn it on in this device\'s Settings, then tap Record.'
               : 'Microphone permission was denied.'
         );
       }
 
-      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-      await recorder.prepareToRecordAsync();
-      recorder.record();
+      // The recorder may reuse the previous take's file, so that take goes first.
       setLearnerUri(null);
       setAttemptDurationMs(null);
       setHasReviewedAttempt(false);
+      await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      await recorder.prepareToRecordAsync();
+      recorder.record();
+      setIsRecording(true);
       setStatus('Recording. Say the phrase, then tap Stop recording.');
     } catch (error) {
       setStatus(error.message || 'Could not start recording.');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function openSettings() {
+    try {
+      await Linking.openSettings();
+    } catch {
+      setStatus('Could not open Settings. Open them from the home screen.');
     }
   }
 
@@ -156,6 +168,7 @@ export default function SpeechPracticeScreen({
 
     try {
       await recorder.stop();
+      setIsRecording(false);
       await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true });
 
       if (!recorder.uri) throw new Error('No learner recording was produced.');
@@ -319,10 +332,10 @@ export default function SpeechPracticeScreen({
         </Text>
       </TouchableOpacity>
 
-      {status === MICROPHONE_OFF_STATUS ? (
+      {microphoneBlocked ? (
         <TouchableOpacity
           style={[styles.secondaryButton, { borderColor: accent }]}
-          onPress={() => Linking.openSettings()}
+          onPress={openSettings}
           accessibilityRole="button"
           accessibilityLabel="Open Settings"
           testID="speech-practice-open-settings"
