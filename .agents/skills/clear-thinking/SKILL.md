@@ -23,10 +23,10 @@ vague idea
 
 This repo already uses:
 - Always-on agent rules: `AGENTS.md`, domain: `CONTEXT.md`, review: `REVIEW.md`
-- Specs and tickets: GitHub Issues (see `docs/agents/issue-tracker.md`) — no local `.scratch/` plans
+- Specs and tickets: Linear, team Bioready (see `docs/agents/issue-tracker.md`) — no local `.scratch/` plans. GitHub Issues are for bugs only
 - Workflow: pstack `/poteto-mode` playbooks, with `npm run pr-ready` before a pull request
-- Triage label `ready-for-agent` means AFK-ready to **implement** (after a plan exists) — not the same as ready-for-planning
-- Decision Briefs may be posted as an Issue comment or a short Issue body section; do not create planning files under `.scratch/`
+- Linear status Todo means AFK-ready to **implement** (after a plan exists) — not the same as ready-for-planning
+- Decision Briefs may be posted as a Linear comment or a short ticket description section; do not create planning files under `.scratch/`
 
 ## When to use
 
@@ -55,7 +55,7 @@ Do not skip steps. Do not reorder. Read `references/techniques.md` only when you
 ## Anti-patterns (forbidden)
 
 - Jumping to implementation details, file paths, module names, or architecture trees
-- Auto-creating GitHub issues or tickets without the user asking
+- Auto-creating Linear tickets or GitHub issues without the user asking
 - Treating the brief as an implementation plan or task contract
 - Empty or vague non-goals ("none", "TBD", "we'll figure it out")
 - Skipping **do nothing / defer** as an option

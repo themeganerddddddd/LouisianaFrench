@@ -1,30 +1,35 @@
-# Issue Tracker: GitHub Issues
+# Issue Tracker: Linear for planning, GitHub Issues for bugs
 
-GitHub Issues are the source of truth for engineering specs, decisions, and implementation tickets. Pull requests deliver the work and must link the Issue they address.
+Planning lives in Linear (team Bioready). Bug reports live in GitHub Issues. See [ADR 0006](../adr/0006-linear-for-planning-github-for-bugs.md).
 
-Do not create a local `.scratch/` tracker. Historical planning remains available through Git history and merged pull requests.
+Do not create a local `.scratch/` tracker. Do not file specs or tickets as GitHub Issues.
 
-## Conventions
+## Planning (Linear)
 
-- Use one GitHub Issue for each spec or independently deliverable ticket.
-- Link implementation Issues to their parent spec Issue.
-- Record dependencies as `Blocked by #<issue-number>` in the Issue body.
-- Put acceptance criteria and required checks in the Issue body.
-- Apply exactly one canonical triage label from `docs/agents/triage-labels.md`.
-- Use Issue comments for investigation notes, decisions, claims, and verification evidence.
-- Assign an Issue to the person or agent working on it when possible.
-- Close an implementation Issue only after its acceptance criteria and required checks pass.
+- Use one Linear issue for each spec or independently deliverable ticket. Group them under an epic (parent issue) or a project.
+- Put acceptance criteria and required checks in the issue description.
+- Record dependencies with Linear relations ("blocked by"), not text in the description.
+- Use comments for investigation notes, decisions, and verification evidence.
+- Statuses: Backlog, Todo, In Progress, In Review, Done, Canceled, Duplicate. See `docs/agents/triage-labels.md`.
+- A pull request must link the Linear ticket it delivers (for example `Fixes BIO-39`).
+- Move a ticket to Done only after its acceptance criteria and required checks pass.
+
+## Claims
+
+Pick one unassigned Todo ticket in Bioready that has no open blockers. Claim it by assigning yourself and moving it to In Progress. Use one fresh agent context per ticket.
+
+## Bugs (GitHub Issues)
+
+- File a bug as a GitHub Issue with the bug report template. It must have repro steps.
+- A bug without repro steps gets the `needs-info` label.
+- To plan the fix, create a Linear ticket (label Bug) and link the GitHub Issue in it. The pull request that fixes the bug closes the GitHub Issue.
 
 ## Skill Operations
 
-When a skill says "publish to the issue tracker," create or update a GitHub Issue with `gh issue create`, `gh issue edit`, or `gh issue comment`.
+When a skill says "publish to the issue tracker," create or update a Linear issue with the Linear tools.
 
-When a skill says "fetch the relevant ticket," use `gh issue view` and read the linked parent spec Issue before exploring implementation.
-
-When implementing, choose one unassigned Issue labeled `ready-for-agent` whose blocking Issues are closed. Claim it by assigning yourself or leaving a claim comment. Complete it by posting verification evidence and closing it after all required checks pass.
-
-The five triage roles remain the only workflow labels. Assignment and open/closed state are lifecycle metadata, not triage roles.
+When a skill says "fetch the relevant ticket," read the Linear issue and its parent before exploring implementation. For a bug, also read the linked GitHub Issue with `gh issue view`.
 
 ## Wayfinding
 
-For `/wayfinder`, create one parent GitHub Issue for the map and one linked Issue per decision. Record blocking relationships in each Issue body.
+For `/wayfinder`, create one parent Linear issue for the map and one child issue per decision. Record blocking relationships as Linear relations.

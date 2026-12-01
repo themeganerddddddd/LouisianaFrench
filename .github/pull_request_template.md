@@ -5,7 +5,7 @@ Keep the body under 40 lines. Drop a heading only when it would be empty; Why, W
 
 ## Why
 
-The goal, and why it matters for learners or the project. Link the issue (`Closes #N`).
+The goal, and why it matters for learners or the project. Link the Linear ticket (`Fixes BIO-N`), or the GitHub bug issue (`Closes #N`).
 
 ## What changed
 
