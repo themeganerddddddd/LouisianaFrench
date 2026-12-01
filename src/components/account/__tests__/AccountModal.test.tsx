@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Modal, StyleSheet } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { readLearnerProgress, SEEDED_PROGRESS, seedLearnerProgress } from '../../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 
 import type { AccountConnector } from '../../../account/accountConnector';
 import type { AccountEvent, AccountView, AuthResult, Identity } from '../../../account/accountMachine';
@@ -708,7 +708,7 @@ describe('create account view', () => {
   });
 
   it('signs out to the guest view, leaves Learner Progress alone, and locks while signing out', async () => {
-    await AsyncStorage.setItem('learner-progress', '{"xp":42}');
+    await seedLearnerProgress();
     let release: () => void = () => {};
     const signOut = jest.fn(() => new Promise<void>((resolve) => { release = resolve; }));
     function Out() {
@@ -726,7 +726,7 @@ describe('create account view', () => {
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
     await act(async () => { release(); });
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeOnTheScreen());
-    expect(await AsyncStorage.getItem('learner-progress')).toBe('{"xp":42}');
+    expect(await readLearnerProgress()).toEqual(SEEDED_PROGRESS);
   });
 });
 
@@ -814,7 +814,7 @@ describe('delete account', () => {
   });
 
   it.each([['email', learner], ['google', googleLearner]])('deletes a %s user, shows Account deleted, and Back to lessons opens as guest and closes with progress kept', async (_name, identity) => {
-    await AsyncStorage.setItem('learner-progress', '{"xp":42}');
+    await seedLearnerProgress();
     const onClose = jest.fn();
     render(<Deleting account={withDelete(async () => ({ ok: true }))} identity={identity} onClose={onClose} />);
     openConfirm();
@@ -825,7 +825,7 @@ describe('delete account', () => {
     fireEvent.press(screen.getByTestId('account-deleted-back'));
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Sign in' })).toBeOnTheScreen());
-    expect(await AsyncStorage.getItem('learner-progress')).toBe('{"xp":42}');
+    expect(await readLearnerProgress()).toEqual(SEEDED_PROGRESS);
   });
 
   it('returns to Confirm with the error and stays signed in after a network failure', async () => {

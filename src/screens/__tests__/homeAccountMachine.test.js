@@ -2,8 +2,7 @@ import { jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { readLearnerProgress, SEEDED_PROGRESS, seedLearnerProgress } from '../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 import { renderApp } from '../../test/renderApp';
 
 const ADA = { id: 'learner-1', email: 'ada@example.com', username: 'Ada', provider: 'email' };
@@ -133,7 +132,7 @@ describe('Home account modal', () => {
   });
 
   it('returns Home to a guest after Delete account, with Learner Progress kept', async () => {
-    await AsyncStorage.setItem('learner-progress', '{"xp":42}');
+    await seedLearnerProgress();
     mockDeleteAccount.mockImplementation(async () => {
       mockEmit(null);
       return { ok: true };
@@ -146,6 +145,6 @@ describe('Home account modal', () => {
     fireEvent.press(await screen.findByTestId('account-deleted-back'));
     await waitFor(() => expect(screen.queryByTestId('account-modal')).toBeNull());
     expect(screen.getByTestId('home-identity')).toHaveTextContent('guest');
-    expect(await AsyncStorage.getItem('learner-progress')).toBe('{"xp":42}');
+    expect(await readLearnerProgress()).toEqual(SEEDED_PROGRESS);
   });
 });
