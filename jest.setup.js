@@ -11,6 +11,36 @@
 void require('react-native').TextInput;
 void require('react-native').Modal;
 
+// A shell that exports these would give Home a live Supabase client, possibly production.
+for (const name of Object.keys(process.env)) {
+  if (name.startsWith('EXPO_PUBLIC_SUPABASE_')) delete process.env[name];
+}
+
+// App code catches network errors, so a thrown error alone would not fail the
+// test. Record each attempt and fail the test after it ends.
+const networkAttempts = [];
+function blockNetwork(attempt) {
+  networkAttempts.push(attempt);
+  return new Error(`Jest blocks the network: ${attempt}. Mock the seam that makes this call.`);
+}
+global.fetch = async (input) => {
+  throw blockNetwork(`fetch ${input?.url ?? input}`);
+};
+global.XMLHttpRequest = class {
+  open(method, url) {
+    this.target = `${method} ${url}`;
+  }
+  send() {
+    throw blockNetwork(`XMLHttpRequest ${this.target}`);
+  }
+};
+afterEach(() => {
+  const attempts = networkAttempts.splice(0);
+  if (attempts.length) {
+    throw new Error(`This test tried to reach the network: ${attempts.join(', ')}. Mock the seam that makes the call.`);
+  }
+});
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
