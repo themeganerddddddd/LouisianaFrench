@@ -23,9 +23,18 @@ function capture(cmd, args) {
   return result.stdout.trim();
 }
 
-function environmentHost(name) {
-  const out = capture('eas', ['env:list', name, '--include-sensitive', '--format', 'short']);
-  const line = (out || '').split('\n').find((l) => l.startsWith('EXPO_PUBLIC_SUPABASE_URL='));
+function environmentLines(name) {
+  return (capture('eas', ['env:list', name, '--include-sensitive', '--format', 'short']) || '').split('\n');
+}
+
+// The E2E flag can come from the EAS environment or the eas.json build profile.
+function setsE2eFlag(name, lines) {
+  const profileEnv = require(path.join(ROOT, 'eas.json')).build?.[name]?.env || {};
+  return 'EXPO_PUBLIC_E2E' in profileEnv || lines.some((l) => l.startsWith('EXPO_PUBLIC_E2E='));
+}
+
+function environmentHost(lines) {
+  const line = lines.find((l) => l.startsWith('EXPO_PUBLIC_SUPABASE_URL='));
   if (!line) return null;
   try {
     return new URL(line.slice(line.indexOf('=') + 1).replace(/"/g, '')).host;
@@ -37,12 +46,14 @@ function environmentHost(name) {
 function gatherContext() {
   const fetched = capture('git', ['fetch', 'origin', 'main', '--quiet']) !== null;
   const appJson = require(path.join(ROOT, 'app.json'));
+  const lines = { production: environmentLines('production'), preview: environmentLines('preview') };
   return {
     appVersion: appJson.expo.version,
     branch: capture('git', ['branch', '--show-current']),
     hasTrackedChanges: Boolean(capture('git', ['status', '--porcelain', '--untracked-files=no'])),
     matchesOrigin: fetched && capture('git', ['rev-parse', 'HEAD']) === capture('git', ['rev-parse', 'origin/main']),
-    environments: { production: environmentHost('production'), preview: environmentHost('preview') }
+    environments: { production: environmentHost(lines.production), preview: environmentHost(lines.preview) },
+    e2eFlag: { production: setsE2eFlag('production', lines.production), preview: setsE2eFlag('preview', lines.preview) }
   };
 }
 

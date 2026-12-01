@@ -102,7 +102,7 @@ function optionErrors(options) {
 
 /**
  * Safety checks against the state of the checkout and the EAS environments.
- * `ctx` comes from the runner: { branch, hasTrackedChanges, matchesOrigin, environments }.
+ * `ctx` comes from the runner: { branch, hasTrackedChanges, matchesOrigin, environments, e2eFlag }.
  */
 function guardResults(options, ctx) {
   const errors = [];
@@ -125,6 +125,9 @@ function guardResults(options, ctx) {
       errors.push(
         `EAS "${options.build}" environment points at ${host}, expected ${config.supabaseHosts[options.build]}.`
       );
+    }
+    if (ctx.e2eFlag?.[options.build]) {
+      errors.push(`EAS "${options.build}" sets EXPO_PUBLIC_E2E, which would ship the fake account client. Remove it.`);
     }
   }
   return { errors, warnings };
