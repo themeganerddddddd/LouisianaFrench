@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  AppState,
   BackHandler,
   Image,
   LayoutAnimation,
@@ -425,7 +426,14 @@ export default function HomeScreen() {
     }
 
     loadHome();
-    return () => { cancelled = true; };
+    // Home keeps focus while the app is in the background, and the day may change meanwhile.
+    const foreground = AppState.addEventListener('change', (state) => {
+      if (state === 'active') loadHome();
+    });
+    return () => {
+      cancelled = true;
+      foreground.remove();
+    };
   }, [language]));
 
   useEffect(() => {
