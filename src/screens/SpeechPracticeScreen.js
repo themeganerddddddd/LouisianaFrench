@@ -36,13 +36,6 @@ const RECORD_CONTROL = {
   again: { label: 'Record again', testID: 'speech-practice-record-again' },
   record: { label: 'Record', testID: 'speech-practice-record' }
 };
-// Why a take that was not kept ended.
-const TAKE_LOST_STATUS = {
-  stop: 'That attempt was too short. Record the full phrase and try again.',
-  interrupted: 'Recording stopped. Tap Record to try again.',
-  timeout: 'Recording did not start. Tap Record to try again.',
-  failed: 'Could not start recording.'
-};
 const PHASE_STATUS = {
   blocked: MICROPHONE_OFF_STATUS,
   starting: RECORDING_STATUS,
@@ -58,9 +51,17 @@ const IDLE_TAKE = { phase: 'idle', attempt: null, notice: null };
 // A read that never settles used to leave Daily Speech Practice blank.
 const DAILY_PROGRESS_LOAD_TIMEOUT_MS = 8000;
 
-// Every change to the take goes through here.
 function moveTo(changes) {
   return (take) => ({ ...take, notice: null, ...changes });
+}
+
+function lostTakeStatus(reason, failure, uri) {
+  if (reason === 'timeout') return 'Recording did not start. Tap Record to try again.';
+  if (failure) return failure.message || 'Could not record. Tap Record to try again.';
+  if (reason === 'stop') {
+    return uri ? 'That attempt was too short. Record the full phrase and try again.' : 'No learner recording was produced.';
+  }
+  return reason === 'interrupted' ? 'Recording stopped. Tap Record to try again.' : null;
 }
 
 function takeStatus({ phase, attempt, notice }, word) {
@@ -106,29 +107,44 @@ export default function SpeechPracticeScreen({
     setTake(moveTo({ attempt: null, ...changes }));
   }, []);
 
-  // The one way a take ends: stop the recorder if it may still capture, leave recording mode,
-  // then keep the take if it is long enough, or clear it and say why.
+  // { started, ending } for the take that passed its checks, until its ending settles.
+  const liveTake = useRef(null);
+
+  // Every way a take ends runs here once: stop the recorder this take started, leave recording
+  // mode, then keep the take if it is long enough, or clear it and say why.
   const endTake = useCallback(async (reason, failure = null) => {
+    const live = liveTake.current;
+    if (!live || live.ending) return;
+    live.ending = true;
     setTake(moveTo({ phase: 'stopping' }));
-    const { isRecording: capturing, durationMillis } = recorder.getStatus();
+    let durationMillis;
+    let uri;
     try {
-      if (capturing || reason === 'timeout') await recorder.stop();
+      const status = recorder.getStatus();
+      durationMillis = status.durationMillis;
+      // A take that already ended rejects stop(), but stop() still finalizes its file.
+      if (live.started) await recorder.stop().catch((error) => { if (status.isRecording) throw error; });
+      uri = recorder.uri;
     } catch (error) {
       failure ??= error;
     }
     await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
-    const keep = !failure && reason !== 'timeout' && recorder.uri
+    if (liveTake.current !== live) return;
+    liveTake.current = null;
+    const keep = (reason === 'stop' || reason === 'interrupted') && !failure && uri
       && Number.isFinite(durationMillis) && durationMillis >= MIN_ATTEMPT_MS;
     if (keep) {
-      setTake(moveTo({ phase: 'idle', attempt: { uri: recorder.uri, reviewed: false } }));
+      setTake(moveTo({ phase: 'idle', attempt: { uri, reviewed: false } }));
     } else {
-      clearTake({ phase: 'idle', notice: failure?.message || TAKE_LOST_STATUS[reason] });
+      clearTake({ phase: 'idle', notice: lostTakeStatus(reason, failure, uri) });
     }
   }, [recorder, clearTake]);
 
   useEffect(() => {
+    endTake('dropped');
+    liveTake.current = null;
     clearTake({ phase: 'idle' });
-  }, [practiceWord?.audioKey, clearTake]);
+  }, [practiceWord?.audioKey, endTake, clearTake]);
 
   useEffect(() => {
     return () => releaseAudioPlayer(soundRef);
@@ -158,7 +174,7 @@ export default function SpeechPracticeScreen({
       current = false;
       subscription.remove();
     };
-  }, [take]);
+  }, [take.phase]);
 
   useEffect(() => {
     if (!isDailySpeechPractice) return undefined;
@@ -213,23 +229,26 @@ export default function SpeechPracticeScreen({
     }
 
     setTake(moveTo({ phase: 'asking' }));
-    const permission = await requestRecordingPermissionsAsync().catch(() => null);
-    if (!permission?.granted) {
-      const blocked = Platform.OS !== 'web' && permission?.canAskAgain !== true;
+    const permission = await requestRecordingPermissionsAsync().catch((error) => ({ error }));
+    if (!permission.granted) {
+      const blocked = !permission.error && Platform.OS !== 'web' && permission.canAskAgain !== true;
       setTake(moveTo(blocked ? { phase: 'blocked' } : {
         phase: 'idle',
-        notice: Platform.OS === 'web'
+        notice: permission.error?.message || (Platform.OS === 'web'
           ? 'Microphone permission is blocked. Allow it in this site\'s browser settings, reload, and try again.'
-          : 'Microphone permission was denied.'
+          : 'Microphone permission was denied.')
       }));
       return;
     }
 
+    const live = { started: false, ending: false };
+    liveTake.current = live;
     try {
       // The recorder may reuse the previous take's file, so that take and its player go first.
       clearTake({ phase: 'asking' });
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
+      live.started = true;
       recorder.record();
       setTake(moveTo({ phase: 'starting' }));
     } catch (error) {
@@ -246,9 +265,12 @@ export default function SpeechPracticeScreen({
   }
 
   async function reviewAttempt() {
+    const { attempt } = take;
     try {
-      await play({ uri: take.attempt.uri });
-      setTake(moveTo({ attempt: { ...take.attempt, reviewed: true } }));
+      await play({ uri: attempt.uri });
+      setTake((current) => (current.attempt === attempt
+        ? moveTo({ attempt: { ...attempt, reviewed: true } })(current)
+        : current));
     } catch (error) {
       setTake(moveTo({ notice: error.message || 'Could not play your recording.' }));
     }
