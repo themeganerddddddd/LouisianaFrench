@@ -1,0 +1,20 @@
+$ adb shell svc wifi disable
+exit=0
+$ adb shell svc data disable
+exit=0
+$ adb shell ping -c 1 -W 3 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+
+--- 8.8.8.8 ping statistics ---
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+exit=1
+$ adb shell ping -c 1 -W 3 accounts.google.com
+ping: unknown host accounts.google.com
+exit=2
+$ adb shell ping -c 1 -W 3 supabase.co
+ping: unknown host supabase.co
+exit=2
+$ adb shell ping -c 1 -W 3 supabase.e2e.invalid
+ping: unknown host supabase.e2e.invalid
+exit=2
