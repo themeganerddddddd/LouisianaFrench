@@ -20,7 +20,7 @@ import {
 
 // Every snapshot in the folder runs. Each is built by scripts/build-saved-progress-snapshot.mjs
 // from that release's own code.
-const SNAPSHOT_DIR = join(process.cwd(), 'src/test/fixtures/savedProgress');
+const SNAPSHOT_DIR = join(__dirname, '../test/fixtures/savedProgress');
 const RELEASE_SNAPSHOTS = readdirSync(SNAPSHOT_DIR)
   .filter((file) => file.endsWith('.json'))
   .sort()
@@ -58,19 +58,28 @@ async function bootFromLoading() {
   await act(() => jest.advanceTimersByTimeAsync(3500));
 }
 
+function expectBadge(testId, count) {
+  if (count) expect(screen.getByTestId(testId)).toHaveTextContent(String(count));
+  else expect(screen.queryByTestId(testId)).not.toBeOnTheScreen();
+}
+
 async function expectHomeShows(language, shown) {
   expect(await screen.findByText(LANGUAGE_NAMES[language])).toBeOnTheScreen();
   expect(await screen.findByTestId('home-stats')).toHaveTextContent(
     new RegExp(`^⚡ ${shown.xp} · 🔥 ${shown.streak} · ${shown.masteryPercent}% mastered$`)
   );
-  expect(within(screen.getByTestId('home-current-unit')).getByText(
-    new RegExp(
-      `${shown.currentUnitMasteredWords} / ${shown.currentUnitTotalWords} words · ` +
-      `${shown.completedLessons} / \\d+ lessons$`
-    )
-  )).toBeOnTheScreen();
-  expect(screen.getByTestId('mistakes-count')).toHaveTextContent(String(shown.pendingMistakes));
-  expect(screen.getByTestId('review-count')).toHaveTextContent(String(shown.reviewCount));
+  const unit = shown.currentUnit;
+  if (unit) {
+    const card = within(screen.getByTestId('home-current-unit'));
+    expect(card.getByText(unit.label)).toBeOnTheScreen();
+    expect(card.getByText(
+      `${unit.masteredWords} / ${unit.totalWords} words · ${unit.completedLessons} / ${unit.totalLessons} lessons`
+    )).toBeOnTheScreen();
+  } else {
+    expect(screen.queryByTestId('home-current-unit')).not.toBeOnTheScreen();
+  }
+  expectBadge('mistakes-count', shown.pendingMistakes);
+  expectBadge('review-count', shown.reviewCount);
 }
 
 async function expectStorageKeeps(snapshot, language) {

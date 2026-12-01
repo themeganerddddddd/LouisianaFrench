@@ -7,22 +7,32 @@
     "cajun": {
       "xp": 372,
       "streak": 3,
-      "completedLessons": 2,
+      "masteryPercent": 2,
       "pendingMistakes": 3,
       "reviewCount": 1,
-      "masteryPercent": 2,
-      "currentUnitMasteredWords": 4,
-      "currentUnitTotalWords": 28
+      "currentUnit": {
+        "code": "u01",
+        "label": "Unit 1",
+        "masteredWords": 4,
+        "totalWords": 28,
+        "completedLessons": 2,
+        "totalLessons": 7
+      }
     },
     "kreole": {
       "xp": 364,
       "streak": 3,
-      "completedLessons": 2,
+      "masteryPercent": 3,
       "pendingMistakes": 2,
       "reviewCount": 12,
-      "masteryPercent": 3,
-      "currentUnitMasteredWords": 5,
-      "currentUnitTotalWords": 12
+      "currentUnit": {
+        "code": "u01",
+        "label": "Unit 1",
+        "masteredWords": 5,
+        "totalWords": 12,
+        "completedLessons": 2,
+        "totalLessons": 3
+      }
     }
   },
   "legacyCardLessons": {

@@ -23,6 +23,7 @@ if (!commit || !version) {
 }
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const legacyCardIds = JSON.parse(readFileSync(join(root, 'src/data/legacyCardIds.json'), 'utf8'));
 const sha = execFileSync('git', ['rev-parse', `${commit}^{commit}`], { cwd: root, encoding: 'utf8' }).trim();
 const releaseDir = mkdtempSync(join(tmpdir(), 'saved-progress-'));
 process.on('exit', () => rmSync(releaseDir, { recursive: true, force: true }));
@@ -54,27 +55,26 @@ function loadRelease() {
     if (!filename.startsWith(releaseSrc)) return loadJs(module, filename);
     const { code } = transformSync(
       readFileSync(filename, 'utf8'),
-      { filename, babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-modules-commonjs'] }
+      { filename, cwd: root, babelrc: false, configFile: false, plugins: ['@babel/plugin-transform-modules-commonjs'] }
     );
     module._compile(code, filename);
   };
 
   const require = createRequire(join(releaseDir, 'src/index.js'));
-  let modules;
   try {
-    modules = {
-    store,
-    storage: require('./utils/storage.js'),
-    clock: require('./utils/clock.js'),
-    review: require('./utils/spacedRepetition.js'),
-    reviewQueue: require('./utils/reviewQueue.js'),
-    outcomes: require('./utils/activityOutcome.js'),
-    catalog: require('./data/lessonLoader.js')
+    return {
+      store,
+      storage: require('./utils/storage.js'),
+      clock: require('./utils/clock.js'),
+      review: require('./utils/spacedRepetition.js'),
+      reviewQueue: require('./utils/reviewQueue.js'),
+      outcomes: require('./utils/activityOutcome.js'),
+      homeProjection: require('./utils/homeProjection.js'),
+      catalog: require('./data/lessonLoader.js')
     };
   } finally {
     Module._extensions['.js'] = loadJs;
   }
-  return modules;
 }
 
 const release = loadRelease();
@@ -92,8 +92,8 @@ async function chooseLanguage(language) {
 // the learner's record belongs to.
 const firstPlayedIn = {};
 
-// LessonRunner: answers every Activity in order. A wrong answer sends the learner to
-// Mistake Review, which they leave before fixing, so the Mistake stays pending.
+// A wrong answer sends the learner to Mistake Review, which they leave before fixing,
+// so the Mistake stays pending.
 async function playLesson(language, lessonId, wrongCardIds = []) {
   const lesson = catalog.getLessonById(language, lessonId);
   await storage.setLastWorkedUnit(language, lesson.unit);
@@ -125,7 +125,6 @@ async function playLesson(language, lessonId, wrongCardIds = []) {
   await storage.markLessonComplete(language, lessonId);
 }
 
-// DailyReviewScreen: answers the whole queue, then marks the day and awards XP.
 async function playDailyReview(language, wrongCardIds = []) {
   const queue = await reviewQueue.getDailyReviewQueue(language);
   let xp = 0;
@@ -145,38 +144,35 @@ async function playDailyReview(language, wrongCardIds = []) {
   await storage.recordStudyAndXp(language, xp);
 }
 
-// What the released Home showed for one Language at the moment of the update.
+// What the released Home showed for one Language at the moment of the update, read from the
+// release's own Home projection. A Badge is hidden at zero, and the review Badge also when
+// review is disabled, so those show as 0.
 async function releaseShows(language) {
-  const profile = await storage.getProfile(language);
-  const lessons = await storage.getLessonProgress();
-  const wordProgress = await storage.getWordProgress();
-  const rowIds = (words) => [...new Set(words.map((word) => word.rowId || word.id).filter(Boolean))];
-  const masteredOf = (ids) => ids.filter((id) => wordProgress[`${language}:${id}`]?.status === 'mastered').length;
-  const catalogWords = rowIds(catalog.getAllWords(language));
-  const currentUnit = catalog.getUnits(language).find((unit) =>
-    unit.lessons.some((lesson) => !lessons[`${language}:${lesson.id}`]?.completed));
-  const unitWords = rowIds((currentUnit?.lessons ?? []).flatMap((lesson) => lesson.words || []));
+  const { dashboard, currentUnit } = await release.homeProjection.getHomeProjection(language);
   return {
-    xp: profile.xp,
-    streak: profile.streak,
-    completedLessons: Object.keys(lessons).filter((key) => key.startsWith(`${language}:`) && lessons[key].completed).length,
-    pendingMistakes: (await storage.getPendingMistakes(language)).length,
-    reviewCount: (await reviewQueue.getDailyReviewQueue(language)).length,
-    masteryPercent: Math.round((masteredOf(catalogWords) / catalogWords.length) * 100),
-    currentUnitMasteredWords: masteredOf(unitWords),
-    currentUnitTotalWords: unitWords.length
+    xp: dashboard.xp,
+    streak: dashboard.streak,
+    masteryPercent: dashboard.masteryPercent,
+    pendingMistakes: dashboard.pendingMistakeCount,
+    reviewCount: dashboard.reviewEnabled ? dashboard.reviewCount : 0,
+    currentUnit: currentUnit && {
+      code: currentUnit.unitCode,
+      label: currentUnit.unitLabel,
+      masteredWords: currentUnit.masteredWords,
+      totalWords: currentUnit.totalWords,
+      completedLessons: currentUnit.completedLessons,
+      totalLessons: currentUnit.totalLessons
+    }
   };
 }
 
 const cardsOfType = (language, lessonId, type) =>
   catalog.getLessonById(language, lessonId).activities.filter((a) => a.type === type).map((a) => a.cardId);
-// A Card id that 1.0.4 shared between two Lessons (src/data/legacyCardIds.json).
 const SHARED_CAJUN_CARD = 'cajun:match:u01_w0001:step15';
 // Different misses per Language, so a bug that swaps the two Languages changes what Home shows.
 const KREOLE_REVIEW_MISSES = cardsOfType('kreole', 'kreole_u01_l01', 'multiple_choice').slice(0, 2);
 const CAJUN_LESSON_MISSES = cardsOfType('cajun', 'cajun_u01_l03', 'multiple_choice').slice(0, 2);
 
-// Both Languages study on different days, so each has its own streak and Daily Review log.
 setTime(19, 10);
 await chooseLanguage('kreole');
 await playLesson('kreole', 'kreole_u01_l01');
@@ -202,18 +198,19 @@ await playLesson('cajun', 'cajun_u01_l02');
 setTime(22, 12);
 await playLesson('cajun', 'cajun_u01_l03', CAJUN_LESSON_MISSES);
 
-// The learner installs the update this evening.
 setTime(22, 20);
-// Home's figures are read first, so the saved storage below is the same moment they describe.
 const releaseShowsNow = { cajun: await releaseShows('cajun'), kreole: await releaseShows('kreole') };
 const saved = Object.fromEntries([...release.store.entries()].sort(([a], [b]) => a.localeCompare(b)));
+const legacyCardLessons = Object.fromEntries(
+  Object.entries(firstPlayedIn).filter(([cardId]) => legacyCardIds[cardId.split(':')[0]]?.[cardId])
+);
 const snapshot = {
   release: version,
   commit: sha,
   builtBy: 'scripts/build-saved-progress-snapshot.mjs',
   updatedAt: new Date(now).toISOString(),
   releaseShows: releaseShowsNow,
-  legacyCardLessons: { [SHARED_CAJUN_CARD]: firstPlayedIn[SHARED_CAJUN_CARD] },
+  legacyCardLessons,
   storage: saved
 };
 
