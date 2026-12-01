@@ -1,6 +1,6 @@
 # Evidence: Speech Practice Stop on the emulator, and microphone denied (BIO-108)
 
-Android emulator `lf-api35` (`emulator-5596`) through Expo Go, driven with `.agents/skills/verify-app/scripts/lfv.mjs` and the steps in `features/speech-practice.md`. Each run was a fresh install on the default fake account client, on the final code (Stop follows the recorder's own status). Screens and video are resized to 50%.
+Android emulator `lf-api35` (`emulator-5596`) through Expo Go, driven with `.agents/skills/verify-app/scripts/lfv.mjs` and the steps in `features/speech-practice.md`. Each run was a fresh install on the default fake account client, on the final code (the take is one state, and every way a take ends goes through one path). Screens and video are resized to 50%.
 
 ## Why Stop could not be pressed
 
@@ -23,9 +23,9 @@ A timer hidden from accessibility does not help. `prototype-hidden-timer.png` an
 | File | Tapped | Result |
 | --- | --- | --- |
 | `08-denied-once.png` | Record, Don't allow | "Microphone permission was denied." Record is back. |
-| `09-denied-settings.png` | Record, Don't allow (Android's last ask), Record again | No dialog. "The microphone is off for this app. Turn it on in this device's Settings, then tap Record." and an Open Settings button. |
+| `09-denied-settings.png` | Record, Don't allow (Android's last ask), Record again | No dialog. "The microphone is off for this app. Tap Record to ask again. If no prompt appears, turn it on in this device's Settings." Record stays enabled, with an Open Settings button below it. |
 | `10-open-settings.png` | Open Settings | Android's App info for Expo Go, "Permissions: No permissions granted". |
-| `11-denied-left-home.png` | Back, then Home | Back on the Hub, then Home. |
+| `11-denied-left-home.png` | Back, then Home | Back on the Hub with the same message (the check on return still says no), then Home. |
 | `before-denied-forever.png` | Same steps on `main` | "Microphone permission was denied." with no way forward shown. |
 
 ## Microphone allowed in Settings (`12-allowed-in-settings.mp4`)
@@ -35,11 +35,11 @@ Blocked as above, then Open Settings, Permissions, Microphone, "Allow only while
 | File | Tapped | Result |
 | --- | --- | --- |
 | `13-expo-go-scoped-permission.png` | Record | Expo Go's own dialog: "You've already granted permission to another Expo experience. Allow Louisiana Languages to also use it?" Behind it the button reads `Working...`. |
-| `14-recording-after-allow.png` | ALLOW | Red `Stop recording`, and Open Settings is gone. Stop then gave Play my recording. |
+| `14-recording-after-allow.png` | ALLOW | Red `Stop recording`, and Open Settings is gone. Stop then gave Record again, Sounds good, next phrase, and "Listen to your recording before deciding whether to move on." |
 
 ## Not driven
 
-- The blocked message clearing as soon as the learner returns from Settings. Expo Go's own grant layer (above) stops it here. Jest covers it: "clears the blocked message when the learner comes back with the microphone on". A development or store build would show it on a device.
-- A Stop that fails because a call or the system ended the take, a take that ends on its own, a take that never starts, a second tap while a take starts, a Stop before the next status poll, and a denial that omits `canAskAgain`. Jest covers each in `SpeechPracticeScreen.test.js`.
+- The blocked message clearing as soon as the learner returns from Settings. Expo Go's own grant layer (above) stops it here. Jest covers it, with a take kept or not, and a check that comes back after the learner has already started a take. A development or store build would show it on a device.
+- A Stop that fails because a call or the system ended the take, a take that ends on its own (kept when long enough), a take that never starts (the recorder is stopped), a second tap while a take starts, a Stop before the next status poll, a take of unknown length, and a denial that omits `canAskAgain`. Jest covers each in `SpeechPracticeScreen.test.js`, including that recording mode is switched off after each ending.
 - A denied "Record again" after a finished take. Android only re-asks after a fresh install or a revoke, and a revoke kills the app. Jest covers it.
 - iOS, and the sound of the recording (the emulator runs with `-no-audio`).
