@@ -18,13 +18,13 @@ export const profiles = frozen({
     username: 'Marie',
     xp: 40,
     streak: 2,
-    lastStudyDate: clock.studyDay().toISOString()
+    lastStudyDate: clock.consecutiveStudyEvening().toISOString()
   }),
   kouriVini: frozen({
     username: 'Player',
     xp: 12,
     streak: 5,
-    lastStudyDate: clock.studyDay().toISOString()
+    lastStudyDate: clock.consecutiveStudyEvening().toISOString()
   }),
   beau: frozen({
     username: 'Beau',

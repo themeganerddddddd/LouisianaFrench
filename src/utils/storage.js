@@ -590,6 +590,18 @@ function calendarDaysBetween(later, earlier) {
   return Math.round((utcDay(later) - utcDay(earlier)) / 86400000);
 }
 
+// Calendar days since the Profile's last study, or null before the first one.
+function daysSinceStudy(profile, now) {
+  return profile.lastStudyDate ? calendarDaysBetween(now, new Date(profile.lastStudyDate)) : null;
+}
+
+// A streak survives until the learner misses a whole calendar day.
+const isStreakBroken = (daysSince) => daysSince > 1;
+
+export function getShownStreak(profile, now = getNow()) {
+  return isStreakBroken(daysSinceStudy(profile, now)) ? 0 : profile.streak || 0;
+}
+
 // One Language's Profile at a time: overlapping recordStudyAndXp calls
 // used to read the same XP and overwrite each other (#249).
 const recordStudyAndXpByLanguage = new Map();
@@ -613,35 +625,14 @@ export function recordStudyAndXp(language, xpEarned) {
     const profile = await getProfile(language);
 
     const now = getNow();
-
-    const today = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate()
-    );
+    const daysSince = daysSinceStudy(profile, now);
 
     let streak = profile.streak || 0;
 
-    if (!profile.lastStudyDate) {
+    if (daysSince === null || isStreakBroken(daysSince)) {
       streak = 1;
-    } else {
-      const last = new Date(
-        profile.lastStudyDate
-      );
-
-      const lastDay = new Date(
-        last.getFullYear(),
-        last.getMonth(),
-        last.getDate()
-      );
-
-      const diffDays = calendarDaysBetween(today, lastDay);
-
-      if (diffDays === 1) {
-        streak += 1;
-      } else if (diffDays > 1) {
-        streak = 1;
-      }
+    } else if (daysSince === 1) {
+      streak += 1;
     }
 
     const updated = {

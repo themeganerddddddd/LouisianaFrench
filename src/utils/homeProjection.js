@@ -5,6 +5,7 @@ import {
   getLessonProgress,
   getPendingMistakes,
   getProfile,
+  getShownStreak,
   getTodayKey,
   getTodayPractice,
   getWordProgress
@@ -237,7 +238,7 @@ export async function getHomeProjection(language) {
     language,
     dashboard: {
       xp: profile.xp || 0,
-      streak: profile.streak || 0,
+      streak: getShownStreak(profile),
       masteredWords,
       totalWords: uniqueWords.size,
       masteryPercent: percentage(masteredWords, uniqueWords.size),

@@ -34,6 +34,7 @@ jest.mock('../storage', () => ({
   getLessonProgress: jest.fn(),
   getPendingMistakes: jest.fn(),
   getProfile: jest.fn(),
+  getShownStreak: jest.fn((profile) => profile.streak),
   getTodayKey: jest.fn(),
   getTodayPractice: jest.fn(),
   getWordProgress: jest.fn()
