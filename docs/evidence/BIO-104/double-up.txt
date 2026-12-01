@@ -1,0 +1,21 @@
+# Second `up` while the first emulator is still booting (LFV_PORT=8103 LFV_EMU_PORT=5592, one shell, two `up`s).
+# The second `up` saw the `offline` line, did not print "booting", and started no second emulator (the process
+# count is the same before and after). It waited for the first emulator to boot. Both `up`s then installed the
+# same APK at the same time, so the second install failed: that is two `up`s racing, not a second emulator.
+# Before this change `up` ignored the offline line and would have spawned another emulator on the same port.
+adb devices when second up starts:
+emulator-5592	offline
+emulator processes before: 2
+second up exit 1
+emulator processes after: 2
+--- first up
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+lfv: booting lf-api35 as emulator-5592 (pid 40941)
+lfv: installing /home/logandelafosse/Personal-Projects/LouisianaFrench/.claude/worktrees/agent-a9eb759e2108ebde0/android/app/build/outputs/apk/release/app-release.apk
+lfv: app is on screen
+ready: emulator-5592 running com.louisianalanguages.app; evidence -> /home/logandelafosse/Personal-Projects/LouisianaFrench/.claude/worktrees/agent-a9eb759e2108ebde0/tmp/verify/2026-12-01T23-48-00
+--- second up
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+lfv: installing /home/logandelafosse/Personal-Projects/LouisianaFrench/.claude/worktrees/agent-a9eb759e2108ebde0/android/app/build/outputs/apk/release/app-release.apk
+adb: failed to install ...: Failure [INSTALL_FAILED_PACKAGE_CHANGED] (stack trace trimmed)
+down. evidence kept at /home/logandelafosse/Personal-Projects/LouisianaFrench/.claude/worktrees/agent-a9eb759e2108ebde0/tmp/verify/2026-12-01T23-48-00

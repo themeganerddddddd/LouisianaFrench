@@ -5,6 +5,7 @@
 // screenshot and the device log to the evidence dir.
 
 import { spawnSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,7 +65,11 @@ function run(args) {
 const t0 = Date.now();
 if (!env.LFV_APK) {
   const built = lfv(['build'], 'pipe');
-  if (built.status !== 0) process.exit(1);
+  if (built.status !== 0) {
+    console.log(`FAIL ${seconds(t0).padStart(6)}s  lfv build`);
+    console.log(`smoke FAILED: build ${seconds(t0)}s`);
+    process.exit(1);
+  }
   env.LFV_APK = built.stdout.trim().split('\n').pop();
   console.log(`ok  ${seconds(t0).padStart(7)}s  lfv build -> ${env.LFV_APK}`);
 }
@@ -80,8 +85,11 @@ for (const step of ok ? STEPS : []) {
 }
 const stepsTime = seconds(tSteps);
 if (!ok) {
-  lfv(['shot', 'failure']);
-  lfv(['dump']);
+  const shot = lfv(['shot', 'failure'], 'pipe');
+  const dumped = lfv(['dump'], 'pipe');
+  // `shot` prints the file it wrote; the dump goes beside it so the CI artifact holds both.
+  const dir = shot.stdout?.trim() && dirname(shot.stdout.trim().split('\n').pop());
+  if (dir && dumped.stdout) writeFileSync(join(dir, 'failure-dump.txt'), dumped.stdout);
 }
 lfv(['logcat']);
 lfv(['down']);

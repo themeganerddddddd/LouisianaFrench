@@ -65,7 +65,10 @@ function evidenceDir() {
 }
 
 // adb keeps an `offline` line for an emulator that has stopped; only `device` is a usable emulator.
-const deviceAttached = () => (trySh('adb', ['devices']) || '').split('\n').some((l) => l.startsWith(`${SERIAL}\tdevice`));
+const deviceLines = () => (trySh('adb', ['devices']) || '').split('\n').filter((l) => l.startsWith(`${SERIAL}\t`));
+const deviceAttached = () => deviceLines().some((l) => l.endsWith('\tdevice'));
+// Any state counts: an emulator that is still booting shows as `offline` and still holds the port.
+const deviceListed = () => deviceLines().length > 0;
 const bootCompleted = () => tryAdb('shell', 'getprop', 'sys.boot_completed') === '1';
 const metroStatus = () => trySh('curl', ['-s', '--max-time', '2', `http://localhost:${PORT}/status`]);
 const metroRunning = () => trySh('tmux', ['has-session', '-t', METRO_SESSION]) !== null;
@@ -144,8 +147,10 @@ const visible = (n) => n.x2 > n.x1 && n.y2 > n.y1;
 
 // `<outer> > <inner>` matches an inner node within the outer node's bounds, such as one card's label.
 function findNode(selector) {
+  const parts = selector.split(' > ');
+  if (parts.length > 2) die(`selector "${selector}" has ${parts.length} parts; use "<outer> > <inner>" with exactly two`);
   const nodes = dumpNodes().filter(visible);
-  const [outer, inner] = selector.split(' > ');
+  const [outer, inner] = parts;
   if (!inner) return nodes.find(matcher(outer));
   const box = nodes.find(matcher(outer));
   const isInner = matcher(inner);
@@ -192,9 +197,20 @@ function accountMode() {
 // Gradle does not count env vars as task inputs, so it can reuse a JS bundle built for the other
 // account mode. Read the bundle inside the APK and refuse it unless it matches `mode`: the fake
 // client and no supabase.co host, or the Dev host alone and no fake client.
+// check-export.js resolves the marker file against the working directory.
+function readMarkerIn(root) {
+  const cwd = process.cwd();
+  process.chdir(root);
+  try {
+    return createRequire(import.meta.url)('../../../../scripts/release/check-export.js').readMarker();
+  } finally {
+    process.chdir(cwd);
+  }
+}
+
 function checkApk(apk, mode) {
   const bundle = execFileSync('unzip', ['-p', apk, 'assets/index.android.bundle'], { maxBuffer: 256 << 20 });
-  const marker = readFileSync(join(ROOT, 'src', 'test', 'fakeAccountClient.ts'), 'utf8').match(/FAKE_ACCOUNT_MARKER = '([^']+)'/)[1];
+  const marker = readMarkerIn(ROOT);
   const fake = bundle.includes(marker);
   const hosts = new Set([...bundle.toString('latin1').matchAll(/\/\/([a-z0-9-]+\.supabase\.co)/g)].map((m) => m[1]));
   const devOnly = hosts.size === 1 && hosts.has(supabaseHosts.preview);
@@ -212,10 +228,11 @@ async function up() {
     if (!deviceAttached()) die(`LFV_ATTACH=1 but ${SERIAL} is not attached`);
     // A PID saved by an earlier run is not this emulator; drop it so `down` has nothing to signal.
     saveState({ emuPid: null });
-  } else if (deviceAttached() && !ownEmulator(loadState().emuPid)) {
+  } else if (deviceListed() && !ownEmulator(loadState().emuPid)) {
     die(`${SERIAL} already exists and was not started by lfv; pick another LFV_EMU_PORT`);
   }
-  if (!deviceAttached()) {
+  // An emulator lfv started and that is still booting is waited for below, never started twice.
+  if (!deviceListed()) {
     // -read-only lets this AVD run next to a copy the user already has open, and discards
     // every install and app-data change on exit, so each `up` starts from an empty data dir.
     // -no-window selects qemu-system-*-headless, which segfaults on this Fedora host; the
@@ -272,8 +289,9 @@ async function openApk() {
   await until(() => {
     const nodes = tryDumpNodes();
     // Checked after the dump, which fails when the app dies while it runs. A failed dump of a live
-    // app is retried until the timeout.
-    if (!tryAdb('shell', 'pidof', APP_ID)) die(`${APP_ID} is not running: it crashed or closed on start (run \`lfv logcat\`)`);
+    // app is retried until the timeout. A failed adb call (null) is no verdict; `none` is pidof
+    // itself finding no process.
+    if (tryAdb('shell', 'pidof', APP_ID, '||', 'echo', 'none') === 'none') die(`${APP_ID} is not running: it crashed or closed on start (run \`lfv logcat\`)`);
     return Boolean(nodes) && appRendered(nodes);
   }, 120000, 'the app to render (language-select-scroll or home-scroll)');
   console.error('lfv: app is on screen');

@@ -1,0 +1,12 @@
+## build failure (LFV_SUPABASE=bogus)
+lfv: LFV_SUPABASE must be fake or dev, not "bogus"
+FAIL    0.1s  lfv build
+smoke FAILED: build 0.1s
+exit 1
+## three-part selector
+lfv: selector "id:a > id:b > id:c" has 3 parts; use "<outer> > <inner>" with exactly two
+exit 1
+## stubbed adb: pidof fails twice, then reports no process
+lfv: com.louisianalanguages.app is not running: it crashed or closed on start (run `lfv logcat`)
+exit 1
+pidof calls: 3
