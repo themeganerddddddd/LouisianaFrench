@@ -2,6 +2,26 @@
 
 Run everything through `npm run release -- <flags>`. It checks your checkout and the EAS settings, shows a summary, asks for confirmation, then runs `eas`.
 
+## One-time setup
+
+Install the EAS CLI and sign in, then ask for access to the `louisiana-languages` Expo organization:
+
+```bash
+npm install -g eas-cli
+eas login
+```
+
+## Flags
+
+| Flag | Values | Meaning |
+|---|---|---|
+| `--platform` | `ios`, `android`, `all` (default) | Which apps to build |
+| `--build` | `production` (default), `preview` | Production uses the prod database and goes to the stores. Preview uses the dev database and gives install links only |
+| `--track` | `internal` (default), `closed`, `open` | Play testing track. Android production builds only; iOS always goes to TestFlight |
+| `--no-submit` | | Build only, skip the store upload |
+| `--submit-only` | | Submit the latest production build without rebuilding |
+| `--dry-run`, `--yes` | | Show the plan only, or skip the confirmation prompt |
+
 ## Common commands
 
 | Goal | Command |
