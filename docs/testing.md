@@ -18,6 +18,8 @@ npm test
 
 `npm test` runs `jest --watchAll=false`. The suite includes the tests under `src/`, `scripts/release/__tests__/plan.test.js`, and `.agents/scripts/__tests__/validateFixtureSep.test.js`.
 
+The tests check Catalog loading, Unit and Lesson ordering, Word handling, Learner Progress storage, Card review scheduling, Unit titles, and the rendered progress header, among other things. Write tests against module interfaces and rendered behavior, not private helpers.
+
 `jest.globalSetup.js` sets `TZ` to `America/Chicago` before workers start. `src/utils/__tests__/streakDst.test.js` fails when that setup did not run.
 
 ## Lint
