@@ -3,7 +3,6 @@
 # Image: public.ecr.aws/supabase/postgres:17.12.0.002
 # The database port is not published. Every command goes through exec.
 # Does not use supabase start, login, link, or a hosted project.
-# Uses podman when it is installed, otherwise docker. DB_TEST_ENGINE overrides.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
@@ -41,7 +40,7 @@ if [[ -z "$engine" ]]; then
   fi
 fi
 
-name=lf-bio80-postgres
+name=lf-bio80-postgres-$$
 image=public.ecr.aws/supabase/postgres:17.12.0.002
 
 cleanup() {
@@ -139,10 +138,10 @@ for file in "${tests[@]}"; do
   echo "=== ${file} ==="
   tmp=$(mktemp)
   set +e
-  "$engine" exec -i "$name" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < "$file" | tee "$tmp"
+  "$engine" exec -i "$name" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < "$file" 2>&1 | tee "$tmp"
   one=${PIPESTATUS[0]}
   set -e
-  if grep -E '^[[:space:]]*(not ok|ERROR:)' "$tmp" >/dev/null; then
+  if grep -E '^[[:space:]]*not ok|ERROR:' "$tmp" >/dev/null; then
     one=1
   fi
   if grep -F 'Looks like you planned' "$tmp" >/dev/null; then

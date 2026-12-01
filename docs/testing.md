@@ -76,9 +76,9 @@ The pgTAP files are:
 
 - `tests/db/profiles_username.sql`: username folding, validity, reserved names, the profile created for a new auth user, and the backfill of existing users.
 - `tests/db/username_rpcs.sql`: `check_username` and `set_username`, who may call them, and what each signed-in user may read and change.
-- `tests/db/delete_account_cascade.sql`: deleting an auth user removes their profile, keeps other profiles, and frees the username.
+- `tests/db/delete_account_cascade.sql`: deleting an auth user removes their profile, keeps other profiles, and frees the username. It deletes straight from `auth.users`; the real Supabase delete path through `auth.identities` is not exercised.
 
-A pgTAP file fails when psql exits non-zero, when its output has a `not ok` or `ERROR:` line, or when the plan count is wrong. Pass `--without <migration-file>` to skip one migration, or `--skip-migrations` to skip them all.
+A pgTAP file fails when psql exits non-zero, when its output (stdout and stderr) has an indented or plain `not ok` line or an `ERROR:` anywhere on a line, or when the plan count is wrong. Pass `--without <migration-file>` to skip one migration, or `--skip-migrations` to skip them all.
 
 ## Deno
 
@@ -132,7 +132,7 @@ npm run build
 
 `.github/workflows/deno.yml` runs on a push to `main` and on a pull request to `main`. The `deno` job runs the two Deno commands under [Deno](#deno).
 
-`.github/workflows/db.yml` runs on a push to `main` and on a pull request to `main` when the change touches `supabase/migrations/`, `tests/db/`, `tests/fixtures/db/`, or the workflow itself. The `pgtap` job runs `npm run db:test` with `DB_TEST_ENGINE=docker` on the GitHub runner. It uses no secret and no hosted database. A pull request that changes none of those paths does not run it.
+`.github/workflows/db.yml` runs on a push to `main` and on a pull request to `main` when the change touches `supabase/migrations/`, `tests/db/`, `tests/fixtures/db/`, `package.json`, or the workflow itself. The `pgtap` job runs `bash tests/db/run-local.sh` with `DB_TEST_ENGINE=docker` on the GitHub runner. It uses no secret and no hosted database. A pull request that changes none of those paths does not run it, so do not make `pgtap` a required check while it is path-filtered: a skipped required check blocks the merge.
 
 ## Manual checks
 
