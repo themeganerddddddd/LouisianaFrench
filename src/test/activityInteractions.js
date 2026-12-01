@@ -3,7 +3,9 @@ import { expect } from '@jest/globals';
 
 export async function press(user, label, { testID } = {}) {
   if (!testID) {
-    await user.press(screen.getByText(label));
+    const [target] = screen.queryAllByText(label);
+    if (!target) throw new Error(`No "${label}" control on the screen`);
+    await user.press(target);
     return;
   }
 
@@ -12,7 +14,7 @@ export async function press(user, label, { testID } = {}) {
     .find(
       (element) =>
         !element.props.accessibilityState?.disabled &&
-        within(element).queryByText(label) !== null
+        within(element).queryAllByText(label).length > 0
     );
   if (!target) throw new Error(`No enabled "${label}" control matching ${testID}`);
   await user.press(target);

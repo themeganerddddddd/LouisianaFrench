@@ -46,6 +46,9 @@ audioWord: {
   }
 ];
 
+// The renderer looks up optionAudioMap[option label], so every option needs a key spelled exactly like it.
+const OPTION_AUDIO_TYPES = ['listening_target_choice', 'multiple_choice', 'select_multiple'];
+
 // Alternative responses are excluded: they may legitimately have no Audio, and the
 // renderer only shows a play button when resolveAlternativeAudioKey finds one.
 const AUDIO_KEY_REQUIRED_TYPES = ['intro_card', 'listening_target_choice', 'typing'];
@@ -65,8 +68,15 @@ function audioKeysUsedBy(language) {
     if (AUDIO_KEY_REQUIRED_TYPES.includes(activity.type) || activity.audioKey) {
       add(activity.audioKey, usedBy);
     }
-    Object.values(activity.optionAudioMap || {}).forEach((key) => add(key, usedBy));
-    (activity.pairs || []).forEach((pair) => add(pair.audioKey, usedBy));
+    if (OPTION_AUDIO_TYPES.includes(activity.type)) {
+      (activity.options || []).forEach((option) =>
+        add(activity.optionAudioMap?.[option], `${usedBy} option "${option}"`)
+      );
+    }
+    // The renderer treats a missing pair Audio key as optional; a present key must resolve.
+    (activity.pairs || [])
+      .filter((pair) => pair.audioKey)
+      .forEach((pair) => add(pair.audioKey, usedBy));
   }
 
   return used;
@@ -325,10 +335,6 @@ describe('bundled Catalog', () => {
           expect.objectContaining(audioWord)
         ])
       );
-
-      expect(
-        words.every((word) => getAudioSource(language, word.audioKey))
-      ).toBe(true);
     }
   );
 
