@@ -29,7 +29,7 @@ Preconditions:
 - **Kouri-Vini.** After choosing Kouri-Vini, run `$L tap id:home-plan-cta`. Activity `1 / 15` is the New word `text:Bonjou` (`text:Hello`). Replay its Audio with `desc:Play audio: Bonjou`, then run `$L tap desc:Continue`. Activity `2 / 15` is `text:LISTENING`: `text:Listen and choose the word`, with `desc:Play audio` and four choices. Run `$L tap desc:Bonjou` and `$L tap 'desc:Check answer'`. `text:Correct!` appears.
 - **Wrong answer.** At Kouri-Vini Activity `2 / 15`, run `$L tap 'desc:Mo byin'` and `$L tap 'desc:Check answer'`. `text:Not quite` appears with `desc:Try again`. Run `$L tap 'desc:Try again'`, then choose `desc:Bonjou` and check again. `text:Correct!` appears.
 - **Leave.** Run `$L key BACK`. Home returns.
-- **Proof.** Run `$L rec-start lesson-answer` before the Practice taps and `$L rec-stop` after the feedback. Then open the Dictionary: the practised Word shows the status `Learning` (see `dictionary.md`).
+- **Proof.** Run `$L rec-start lesson-answer` before the Practice taps and `$L rec-stop` after the feedback. Then open the Dictionary: the practised Word shows the status `Strong` (see `dictionary.md`).
 
 ## Gotchas
 
