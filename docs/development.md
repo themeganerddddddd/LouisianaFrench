@@ -21,6 +21,38 @@ npm ci
 
 Use `npm install` only when you intentionally need to update dependencies or the lockfile.
 
+## Environment variables
+
+The app runs without any environment file, but sign-in needs one. Without it, the sign-in screen has no provider.
+
+Copy the example file and fill in the two values:
+
+```bash
+cp .env.example .env.local
+```
+
+| Variable | What it does | Read by |
+| --- | --- | --- |
+| `EXPO_PUBLIC_SUPABASE_URL` | The Supabase project the app signs in to. | `src/identity/connector.js` |
+| `EXPO_PUBLIC_SUPABASE_ANON_KEY` | The project's publishable key. | `src/identity/connector.js` |
+
+Use the dev Supabase project on your machine, never production. There are two ways to get its values:
+
+- Ask a maintainer for access, then run `npx eas-cli env:pull --environment preview`. It writes the `preview` EAS environment, which points to the dev project, into `.env.local`. It replaces that file.
+- Or copy the project URL and the publishable key from the dev project's Supabase dashboard, under Project Settings, API.
+
+Restart Expo after you change `.env.local`: `npx expo start --clear`.
+
+The `EXPO_PUBLIC_` prefix means the value is built into the app, so anyone with the app can read it. The publishable key is public in that sense. Still, never commit `.env.local`. Git ignores it through `.env*.local`.
+
+### Where the real values live
+
+- Expo loads `.env.local` into development builds only. `metro.config.js` keeps every other root `.env.*` file, such as `.env.example`, out of the bundle.
+- Release builds take their values from the EAS `production` and `preview` environments, not from local files. Before it builds, `npm run release` checks that the environment points to the Supabase host listed in `scripts/release/config.js`.
+- The secret Supabase keys never go in the app. The `delete-account` Edge Function reads `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase provides on its servers.
+- Database migrations read `SUPABASE_DB_URL_DEV` and `SUPABASE_DB_URL_PROD` from `.env.db.local`. These hold the database password, so they stay on your machine. See [scripts/db/README.md](../scripts/db/README.md).
+- Git also ignores the store signing and upload secrets: `*.p8`, `*.p12`, `*.jks` and `eas-googleplay.json`.
+
 ## Start the development server
 
 Start Expo with:
