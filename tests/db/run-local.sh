@@ -34,14 +34,16 @@ if [[ -z "$engine" ]]; then
     engine=podman
   elif command -v docker >/dev/null 2>&1; then
     engine=docker
-  else
-    echo "Install podman or docker to run the database tests." >&2
-    exit 1
   fi
+fi
+if [[ -z "$engine" ]] || ! command -v "$engine" >/dev/null 2>&1; then
+  echo "Install podman or docker to run the database tests." >&2
+  exit 1
 fi
 
 name=lf-bio80-postgres-$$
 image=public.ecr.aws/supabase/postgres:17.12.0.002
+label=lf-db-test=1
 
 cleanup() {
   "$engine" rm -f "$name" >/dev/null 2>&1 || true
@@ -69,9 +71,14 @@ psql_file() {
   "$engine" exec -i "$name" psql -U "$user" -d postgres -v ON_ERROR_STOP=1 -f - < "$file"
 }
 
-cleanup
+# A killed run leaves its container behind. Remove labelled containers whose run (the PID in the name) is gone.
+for stale in $("$engine" ps -a --filter "label=${label}" --format '{{.Names}}'); do
+  if ! kill -0 "${stale##*-}" 2>/dev/null; then
+    "$engine" rm -f "$stale" >/dev/null 2>&1 || true
+  fi
+done
 echo "Starting ${image} as ${name}. The database port is not published."
-"$engine" run -d --name "$name" \
+"$engine" run -d --name "$name" --label "$label" \
   -e POSTGRES_PASSWORD=postgres \
   -e POSTGRES_HOST=/var/run/postgresql \
   -e POSTGRES_DB=postgres \
@@ -141,7 +148,7 @@ for file in "${tests[@]}"; do
   "$engine" exec -i "$name" psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f - < "$file" 2>&1 | tee "$tmp"
   one=${PIPESTATUS[0]}
   set -e
-  if grep -E '^[[:space:]]*not ok|ERROR:' "$tmp" >/dev/null; then
+  if grep -E '^[[:space:]]*not ok|^(psql:[^:]*:[0-9]+: )?ERROR:' "$tmp" >/dev/null; then
     one=1
   fi
   if grep -F 'Looks like you planned' "$tmp" >/dev/null; then

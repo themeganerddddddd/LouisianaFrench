@@ -73,4 +73,3 @@ UPDATE 1
 
 DO
 exit:0
-# BIO-110: the cascade proof now lives in tests/db/delete_account_cascade.sql and runs in CI.

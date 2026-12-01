@@ -1,6 +1,6 @@
 begin;
 
-select plan(6);
+select plan(7);
 
 insert into auth.users (id, email, created_at) values
   ('aaaaaaaa-0000-4000-8000-00000000000a', 'cascade-a@example.com', now()),
@@ -39,9 +39,17 @@ select is(
   'the deleted user''s username is free to take'
 );
 
--- Gap: Supabase deletes through auth.identities too. This runs a plain delete
--- from auth.users, so that path is not exercised here.
-select hasnt_table('auth', 'identities', 'auth.identities is absent in this image');
+-- Gap: the real Supabase delete path goes through auth.identities too. It is
+-- not exercised here; the delete above is a plain delete from auth.users.
+select fk_ok('public', 'profiles', 'id', 'auth', 'users', 'id', 'profiles.id references auth.users.id');
+
+select matches(
+  (select pg_get_constraintdef(c.oid) from pg_constraint c
+   where c.conrelid = 'public.profiles'::regclass and c.contype = 'f'
+     and c.confrelid = 'auth.users'::regclass),
+  'ON DELETE CASCADE',
+  'the profiles foreign key to auth.users cascades on delete'
+);
 
 select * from finish(true);
 rollback;
