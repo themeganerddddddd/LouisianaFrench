@@ -22,6 +22,18 @@ The tests check Catalog loading, Unit and Lesson ordering, Word handling, Learne
 
 `jest.globalSetup.js` sets `TZ` to `America/Chicago` before workers start. `src/utils/__tests__/streakDst.test.js` fails when that setup did not run.
 
+## Saved progress after an update
+
+`src/__tests__/savedProgressUpgrade.test.js` loads Learner Progress saved by a released build, starts the app from Loading, and checks that Home shows the same XP, streak, completed Lessons, Mistakes and Review count for both Languages. It also checks that storage still holds the same records.
+
+Each snapshot in `src/test/fixtures/savedProgress/` comes from replaying one learner through that release's own storage code, not from hand-written data. To add one, pass the release commit and version, then add the file to `RELEASE_SNAPSHOTS` in the test:
+
+```bash
+node scripts/build-saved-progress-snapshot.mjs 7fd03b2 1.0.4
+```
+
+Release 1.0.4 is commit `7fd03b2` (Android build 6, November 19, 2026).
+
 ## Lint
 
 ```bash
