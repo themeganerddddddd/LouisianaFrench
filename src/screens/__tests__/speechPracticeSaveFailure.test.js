@@ -1,7 +1,7 @@
 // Speech Practice releases the buttons when saving XP fails.
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { getAllWords, getLessonsByLanguage } from '../../data/lessonLoader';
+import { installFakeRecorder } from '../../test/fixtures/fakeRecorder';
 import { recordPracticeCompletion, recordStudyAndXp } from '../../utils/storage';
 import SpeechPracticeScreen from '../SpeechPracticeScreen';
 
@@ -26,17 +26,6 @@ const LESSONS = [{
   ]
 }];
 
-function makeRecorder() {
-  let isRecording = false;
-  useAudioRecorder.mockReturnValue({
-    uri: 'file:///attempt.m4a',
-    prepareToRecordAsync: jest.fn(async () => {}),
-    record: jest.fn(() => { isRecording = true; }),
-    stop: jest.fn(async () => { isRecording = false; })
-  });
-  useAudioRecorderState.mockImplementation(() => ({ isRecording, durationMillis: 1200 }));
-}
-
 async function flush() {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
 }
@@ -49,7 +38,7 @@ beforeEach(() => {
 
 describe('Speech Practice when the XP save fails', () => {
   it('releases the button after recordStudyAndXp rejects', async () => {
-    makeRecorder();
+    installFakeRecorder();
     recordStudyAndXp.mockRejectedValueOnce(new Error('save failed'));
 
     render(<SpeechPracticeScreen language="cajun" scored wordLimit={5} />);
@@ -81,7 +70,7 @@ async function acceptCurrentPhrase() {
 
 describe('Speech Practice last-word save retry', () => {
   it('does not award XP or rewrite the streak again when completion fails and the learner retries', async () => {
-    makeRecorder();
+    installFakeRecorder();
     recordPracticeCompletion
       .mockRejectedValueOnce(new Error('completion failed'))
       .mockResolvedValueOnce(undefined);
@@ -109,7 +98,7 @@ describe('Speech Practice last-word save retry', () => {
   });
 
   it('says the attempt was saved when onComplete throws after a good save', async () => {
-    makeRecorder();
+    installFakeRecorder();
     const onComplete = jest.fn(() => {
       throw new Error('next step failed');
     });

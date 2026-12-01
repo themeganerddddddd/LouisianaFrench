@@ -1,8 +1,8 @@
 // #439: Daily Speech Practice stays on screen when the progress load rejects,
 // and a load that never settles still reaches that error.
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 import { getAllWords, getLessonsByLanguage } from '../../data/lessonLoader';
+import { installFakeRecorder } from '../../test/fixtures/fakeRecorder';
 import {
   getLessonProgress,
   getWordProgress,
@@ -36,17 +36,6 @@ const LESSONS = [{
   ]
 }];
 
-function makeRecorder() {
-  let isRecording = false;
-  useAudioRecorder.mockReturnValue({
-    uri: 'file:///attempt.m4a',
-    prepareToRecordAsync: jest.fn(async () => {}),
-    record: jest.fn(() => { isRecording = true; }),
-    stop: jest.fn(async () => { isRecording = false; })
-  });
-  useAudioRecorderState.mockImplementation(() => ({ isRecording, durationMillis: 1200 }));
-}
-
 async function flush() {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
 }
@@ -59,7 +48,7 @@ beforeEach(() => {
 
 describe('repro #439: Daily Speech Practice when the progress load fails', () => {
   it('shows the learner something instead of a blank screen', async () => {
-    makeRecorder();
+    installFakeRecorder();
     getLessonProgress.mockRejectedValueOnce(new Error('storage read failed'));
 
     const view = render(<SpeechPracticeScreen language="cajun" scored wordLimit={5} />);
@@ -73,7 +62,7 @@ describe('repro #439: Daily Speech Practice when the progress load fails', () =>
   });
 
   it('lets the learner go Home from the error screen', async () => {
-    makeRecorder();
+    installFakeRecorder();
     getLessonProgress.mockRejectedValueOnce(new Error('storage read failed'));
     const navigation = { replace: jest.fn(), goBack: jest.fn() };
 
@@ -94,7 +83,7 @@ describe('repro #439: Daily Speech Practice when the progress load fails', () =>
   });
 
   it('shows the words after Try again when the next load works', async () => {
-    makeRecorder();
+    installFakeRecorder();
     getLessonProgress
       .mockRejectedValueOnce(new Error('storage read failed'))
       .mockResolvedValueOnce({});
@@ -112,7 +101,7 @@ describe('repro #439: Daily Speech Practice when the progress load fails', () =>
   it('shows loading, then the error, when storage never answers', async () => {
     jest.useFakeTimers();
     try {
-      makeRecorder();
+      installFakeRecorder();
       getLessonProgress.mockImplementation(() => new Promise(() => {}));
       getWordProgress.mockImplementation(() => new Promise(() => {}));
 

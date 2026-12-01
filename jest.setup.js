@@ -41,10 +41,12 @@ function mockAudioPlayer() {
 
 jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
+  getRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
   requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
   setAudioModeAsync: jest.fn(async () => {}),
   createAudioPlayer: jest.fn(() => mockAudioPlayer()),
   useAudioRecorder: jest.fn(() => ({
+    getStatus: jest.fn(() => ({ isRecording: false, durationMillis: 0 })),
     prepareToRecordAsync: jest.fn(async () => {}),
     record: jest.fn(),
     stop: jest.fn(async () => {}),

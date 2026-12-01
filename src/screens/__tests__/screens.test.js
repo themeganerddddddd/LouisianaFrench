@@ -17,6 +17,7 @@ import {
   lessonById
 } from '../../test/fixtures/catalog/activities';
 import { clock } from '../../test/fixtures/clock';
+import { installFakeRecorder } from '../../test/fixtures/fakeRecorder';
 import { buildCardReviewState } from '../../test/fixtures/learnerProgress/cardBuilder';
 import {
   completedLessons,
@@ -1900,18 +1901,7 @@ describe('HomeScreen', () => {
       }));
     const defaultRecorder = useAudioRecorder.getMockImplementation();
     const defaultRecorderState = useAudioRecorderState.getMockImplementation();
-    let isRecording = false;
-    const recorder = {
-      uri: 'file:///accepted-attempt.m4a',
-      prepareToRecordAsync: jest.fn(async () => {}),
-      record: jest.fn(() => { isRecording = true; }),
-      stop: jest.fn(async () => { isRecording = false; })
-    };
-    useAudioRecorder.mockReturnValue(recorder);
-    useAudioRecorderState.mockImplementation(() => ({
-      isRecording,
-      durationMillis: 1200
-    }));
+    installFakeRecorder({ uri: 'file:///accepted-attempt.m4a' });
 
     try {
       jest.setSystemTime(clock.localCalendarLateEvening());
@@ -3528,14 +3518,7 @@ describe('DictionaryScreen', () => {
     beforeEach(() => {
       const defaultRecorder = useAudioRecorder.getMockImplementation();
       const defaultRecorderState = useAudioRecorderState.getMockImplementation();
-      let isRecording = false;
-      useAudioRecorder.mockReturnValue({
-        uri: 'file:///dictionary-attempt.m4a',
-        prepareToRecordAsync: jest.fn(async () => {}),
-        record: jest.fn(() => { isRecording = true; }),
-        stop: jest.fn(async () => { isRecording = false; })
-      });
-      useAudioRecorderState.mockImplementation(() => ({ isRecording, durationMillis: 1200 }));
+      installFakeRecorder({ uri: 'file:///dictionary-attempt.m4a' });
       restoreRecorder = () => {
         useAudioRecorder.mockImplementation(defaultRecorder);
         useAudioRecorderState.mockImplementation(defaultRecorderState);
