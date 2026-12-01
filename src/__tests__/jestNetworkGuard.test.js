@@ -6,7 +6,7 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
-const PROBE = path.resolve(__dirname, '../test/fixtures/network/networkProbe.js');
+const PROBE = path.resolve(process.cwd(), 'src/test/fixtures/network/networkProbe.js');
 
 function runProbe() {
   const env = { ...process.env };
