@@ -103,9 +103,17 @@ npm run build
 
 `.github/workflows/pr-gates.yml` runs on a pull request to `main` for `opened`, `synchronize`, `reopened`, `edited`, `labeled`, and `unlabeled` (lines 5–8). The `pr-gates` job runs `node .agents/scripts/pr-gates.mjs` with the pull request body, branch, and labels. Jest and the Python tests stay in `ci.yml`. The agent rules in that job apply when the pull request is AI-generated.
 
+### Android smoke
+
+```bash
+npm run smoke:android
+```
+
+`.github/workflows/android-smoke.yml` runs on a pull request to `main`, except when the pull request changes only `docs/` or Markdown files. It builds a release APK for x86_64 on the fake account client, boots an API 35 emulator with `reactivecircus/android-emulator-runner`, and runs `npm run smoke:android`. The flow is a fresh install: pick Louisiana French, answer two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. The job uploads the screenshots and the device log as the `android-smoke-evidence` artifact. It calls no Supabase or Google service. Read `.agents/skills/verify-app/SKILL.md` to run it locally.
+
 ## Manual checks
 
-These checks sit outside `npm test` and outside the two workflows.
+These checks sit outside `npm test` and the workflows.
 
 - Android emulator: `.agents/skills/verify-app`. The driver is `.agents/skills/verify-app/scripts/lfv.mjs`. The iOS notes in that skill are marked not proven.
 - Device smoke scripts: `scripts/gate-b/`. Read `scripts/gate-b/README.md`.
@@ -113,7 +121,7 @@ These checks sit outside `npm test` and outside the two workflows.
 
 ## Not automated yet
 
-iOS device runs, iOS simulator runs, and Maestro are not automated. [ADR 0003](adr/0003-behavior-first-test-surfaces.md) says installed iOS and Android journeys will be covered with Maestro. This repository has no Maestro flow, and CI does not launch a simulator or a device.
+iOS device runs, iOS simulator runs, and Maestro are not automated. [ADR 0003](adr/0003-behavior-first-test-surfaces.md) says installed iOS and Android journeys will be covered with Maestro. This repository has no Maestro flow. The only device run in CI is the Android smoke above, driven by `lfv`.
 
 ## iOS
 

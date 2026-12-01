@@ -44,6 +44,19 @@ Ready means it prints `ready: emulator-5580 running exp://127.0.0.1:8097; eviden
 
 Release builds never contain the fake: CI runs `npm run check:export` after `npm run build`.
 
+## Release build and the smoke flow
+
+```bash
+npm run smoke:android
+```
+
+`scripts/smoke.mjs` is the Android smoke that CI runs on pull requests (`.github/workflows/android-smoke.yml`). It runs `$L build`, then a fresh install: pick Louisiana French, answer the first two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. It prints each step with its time and exits 1 on the first failed step. It always saves `logcat.txt`, and on a failure also `failure.png` and a `dump`.
+
+- `$L build` runs `expo prebuild` and `gradlew assembleRelease` for x86_64 with the same account env as `up` (the fake by default), and prints the APK path. It needs JDK 17 in `JAVA_HOME`. The `android/` folder it leaves is git-ignored.
+- `LFV_APK=<apk> $L up` installs that APK fresh (uninstalling any old copy) instead of Expo Go, and starts no Metro. `open` then restarts the app and fails at once if its process dies on start.
+- `LFV_ATTACH=1` uses an emulator that something else started, such as the CI emulator action. `down` leaves it running.
+- `$L logcat` saves the device log to the evidence dir.
+
 ## Doctor
 
 ```bash

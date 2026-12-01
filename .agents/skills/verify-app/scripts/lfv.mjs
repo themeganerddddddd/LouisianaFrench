@@ -20,6 +20,12 @@ const STATE = join(RUN_DIR, 'state.json');
 const METRO_SESSION = `lfv-metro-${PORT}`;
 const EXPO_GO = 'host.exp.exponent';
 const APP_URL = `exp://127.0.0.1:${PORT}`;
+// LFV_APK drives an installed release build instead of Expo Go and Metro. LFV_ATTACH=1 uses an
+// emulator that something else started (the CI emulator action) and leaves it running on `down`.
+const APK = process.env.LFV_APK ? resolve(process.env.LFV_APK) : null;
+const ATTACH = process.env.LFV_ATTACH === '1';
+const APP_ID = JSON.parse(readFileSync(join(ROOT, 'app.json'), 'utf8')).expo.android.package;
+const RELEASE_APK = join(ROOT, 'android', 'app', 'build', 'outputs', 'apk', 'release', 'app-release.apk');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const die = (msg) => {
@@ -49,11 +55,11 @@ function saveState(patch) {
 }
 function evidenceDir() {
   const s = loadState();
-  if (s.evidenceDir) return s.evidenceDir;
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-  const dir = process.env.LFV_EVIDENCE || join(ROOT, 'tmp', 'verify', stamp);
+  // An explicit LFV_EVIDENCE wins over a dir saved by an earlier run that never reached `down`.
+  const dir = process.env.LFV_EVIDENCE || s.evidenceDir || join(ROOT, 'tmp', 'verify', stamp);
   mkdirSync(dir, { recursive: true });
-  saveState({ evidenceDir: dir });
+  if (dir !== s.evidenceDir) saveState({ evidenceDir: dir });
   return dir;
 }
 
@@ -140,12 +146,11 @@ async function waitFor(selector, timeoutMs = 20000) {
 
 // ---- commands ------------------------------------------------------------
 
-// Metro never reads .env files (.env.local may name production). By default the app boots on the
-// fake account client and the Supabase values point at a host that cannot resolve, so no
-// Supabase or Google call can leave the emulator. LFV_SUPABASE=dev forwards the Dev values
+// Metro and `build` never read .env files (.env.local may name production). By default the app
+// boots on the fake account client and the Supabase values point at a host that cannot resolve,
+// so no Supabase or Google call can leave the emulator. LFV_SUPABASE=dev forwards the Dev values
 // exported in this shell instead, and only when they name the Dev (preview) project.
-// `tmux -e` sets them even when a tmux server with another environment is already running.
-function metroEnv() {
+function appEnv() {
   const mode = process.env.LFV_SUPABASE || 'fake';
   const env = { EXPO_NO_DOTENV: '1' };
   if (mode === 'fake') {
@@ -164,12 +169,14 @@ function metroEnv() {
     die(`LFV_SUPABASE must be fake or dev, not "${mode}"`);
   }
   console.error(`lfv: account client = ${mode}`);
-  return Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
+  return env;
 }
 
 async function up() {
-  const env = metroEnv();
-  if (deviceAttached() && !loadState().emuPid) die(`${SERIAL} already exists and was not started by lfv; pick another LFV_EMU_PORT`);
+  const env = APK ? null : appEnv();
+  if (APK && !existsSync(APK)) die(`LFV_APK names ${APK}, which does not exist; run \`lfv build\``);
+  if (ATTACH && !deviceAttached()) die(`LFV_ATTACH=1 but ${SERIAL} is not attached`);
+  if (deviceAttached() && !loadState().emuPid && !ATTACH) die(`${SERIAL} already exists and was not started by lfv; pick another LFV_EMU_PORT`);
   if (!deviceAttached()) {
     // -read-only lets this AVD run next to a copy the user already has open, and discards
     // every install and app-data change on exit, so each `up` starts from an empty data dir.
@@ -187,26 +194,52 @@ async function up() {
   adb('shell', 'settings', 'put', 'global', 'window_animation_scale', '0');
   adb('shell', 'settings', 'put', 'global', 'transition_animation_scale', '0');
   adb('shell', 'settings', 'put', 'global', 'animator_duration_scale', '0');
+  if (APK) {
+    // Uninstall first so every `up` is a fresh install, also on an attached emulator.
+    tryAdb('uninstall', APP_ID);
+    console.error(`lfv: installing ${APK}`);
+    adb('install', APK);
+  } else {
+    await startExpoGo(env);
+  }
+  await open();
+  console.log(`ready: ${SERIAL} running ${APK ? APP_ID : APP_URL}; evidence -> ${evidenceDir()}`);
+}
+
+async function startExpoGo(env) {
   if (!tryAdb('shell', 'pm', 'path', EXPO_GO)) {
     console.error('lfv: installing Expo Go');
     adb('install', '-r', expoGoApk());
   }
-
   if (!metroRunning()) {
     mkdirSync(RUN_DIR, { recursive: true });
     const log = join(RUN_DIR, 'metro.log');
-    sh('tmux', ['new-session', '-d', '-s', METRO_SESSION, '-c', ROOT, ...env, `CI=1 npx expo start --localhost --port ${PORT} 2>&1 | tee ${log}`]);
+    // `tmux -e` sets the env even when a tmux server with another environment is already running.
+    const tmuxEnv = Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
+    sh('tmux', ['new-session', '-d', '-s', METRO_SESSION, '-c', ROOT, ...tmuxEnv, `CI=1 npx expo start --localhost --port ${PORT} 2>&1 | tee ${log}`]);
     saveState({ metroSession: METRO_SESSION, metroLog: log });
     console.error(`lfv: Metro starting on ${PORT} (tmux ${METRO_SESSION})`);
   }
   await until(() => metroStatus() === 'packager-status:running', 120000, `Metro on ${PORT}`);
   adb('reverse', `tcp:${PORT}`, `tcp:${PORT}`);
-  await open();
-  evidenceDir();
-  console.log(`ready: ${SERIAL} running ${APP_URL}; evidence -> ${evidenceDir()}`);
+}
+
+const appRendered = (nodes) => nodes.some((n) => ['language-select-scroll', 'home-scroll'].includes(n.id));
+
+// A release build has no Metro and no Expo Go screens. A JS error on start kills its process, so a
+// missing process fails at once instead of waiting out the render timeout.
+async function openApk() {
+  tryAdb('shell', 'am', 'force-stop', APP_ID);
+  adb('shell', 'am', 'start', '-W', '-n', `${APP_ID}/.MainActivity`);
+  await until(() => {
+    if (!tryAdb('shell', 'pidof', APP_ID)) die(`${APP_ID} is not running: it crashed or closed on start (run \`lfv logcat\`)`);
+    return appRendered(dumpNodes());
+  }, 120000, 'the app to render (language-select-scroll or home-scroll)');
+  console.error('lfv: app is on screen');
 }
 
 async function open() {
+  if (APK) return openApk();
   tryAdb('shell', 'am', 'force-stop', EXPO_GO);
   // Starting Expo Go right after force-stop often closes it at once, back to the launcher.
   await sleep(1500);
@@ -230,7 +263,7 @@ async function open() {
       if (close) tapNode(close);
       return false;
     }
-    return nodes.some((n) => ['language-select-scroll', 'home-scroll'].includes(n.id));
+    return appRendered(nodes);
   }, 240000, 'the app to render (language-select-scroll or home-scroll)');
   // Expo Go's floating "Tools" gear sits on top of id:home-language-flag and swallows its taps.
   if (findNode('desc:Tools')) {
@@ -251,13 +284,18 @@ function swipe(direction) {
 
 function doctor() {
   const s = loadState();
+  const app = APK ? APP_ID : EXPO_GO;
   const checks = [
-    ['emulator started by lfv', Boolean(s.emuPid && pidAlive(s.emuPid))],
+    ...(ATTACH ? [] : [['emulator started by lfv', Boolean(s.emuPid && pidAlive(s.emuPid))]]),
     [`${SERIAL} attached and booted`, deviceAttached() && bootCompleted()],
-    ['Expo Go installed', Boolean(deviceAttached() && tryAdb('shell', 'pm', 'path', EXPO_GO))],
-    [`Metro on ${PORT} serves ${ROOT}`, metroStatus() === 'packager-status:running' && metroRunning()],
-    [`adb reverse tcp:${PORT}`, (tryAdb('reverse', '--list') || '').includes(`tcp:${PORT}`)],
-    ['Expo Go in front', (tryAdb('shell', 'dumpsys', 'activity', 'activities') || '').match(/topResumedActivity=.*host\.exp\.exponent/) !== null]
+    [`${app} installed`, Boolean(deviceAttached() && tryAdb('shell', 'pm', 'path', app))],
+    ...(APK
+      ? []
+      : [
+          [`Metro on ${PORT} serves ${ROOT}`, metroStatus() === 'packager-status:running' && metroRunning()],
+          [`adb reverse tcp:${PORT}`, (tryAdb('reverse', '--list') || '').includes(`tcp:${PORT}`)]
+        ]),
+    [`${app} in front`, (tryAdb('shell', 'dumpsys', 'activity', 'activities') || '').split('\n').some((l) => l.includes('topResumedActivity=') && l.includes(`${app}/`))]
   ];
   for (const [name, ok] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
   if (s.evidenceDir) console.log(`evidence: ${s.evidenceDir}`);
@@ -310,12 +348,40 @@ async function recStop() {
   console.log(file);
 }
 
+// A release APK with the JS bundle inside, built with the same env as `up` (the fake account client
+// by default). x86_64 only: it runs on the emulator and builds in a fraction of the four-ABI time.
+function build() {
+  const env = { ...process.env, ...appEnv() };
+  const pkgPath = join(ROOT, 'package.json');
+  const pkg = readFileSync(pkgPath, 'utf8');
+  // Child output goes to stderr so stdout carries only the APK path.
+  const opts = { cwd: ROOT, env, stdio: ['ignore', 2, 2] };
+  try {
+    execFileSync('npx', ['expo', 'prebuild', '--platform', 'android', '--no-install'], opts);
+  } finally {
+    // prebuild rewrites the android and ios scripts in package.json; keep the committed ones.
+    writeFileSync(pkgPath, pkg);
+  }
+  // --no-daemon: a running daemon could bundle with the env of the shell that started it.
+  execFileSync('./gradlew', ['assembleRelease', '--no-daemon', '-PreactNativeArchitectures=x86_64'], { ...opts, cwd: join(ROOT, 'android') });
+  console.log(RELEASE_APK);
+}
+
+function logcat() {
+  const file = join(evidenceDir(), 'logcat.txt');
+  writeFileSync(file, execFileSync('adb', ['-s', SERIAL, 'logcat', '-d'], { maxBuffer: 256 << 20 }));
+  console.log(file);
+}
+
 function down() {
   const s = loadState();
   if (s.rec) tryAdb('shell', 'pkill', '-INT', 'screenrecord');
   if (metroRunning()) trySh('tmux', ['kill-session', '-t', METRO_SESSION]);
   if (s.emuPid) {
     tryAdb('emu', 'kill');
+    // Wait until the emulator has left adb, or an `up` straight after this one finds it still attached.
+    const end = Date.now() + 30000;
+    while ((pidAlive(s.emuPid) || deviceAttached()) && Date.now() < end) spawnSync('sleep', ['1']);
     if (pidAlive(s.emuPid)) process.kill(s.emuPid, 'SIGTERM');
   }
   // Keep the evidence dir; drop only run state.
@@ -336,9 +402,12 @@ const HELP = `lfv — drive Louisiana Languages on an isolated emulator (${SERIA
   shot <name>           screenshot -> evidence dir (prints path)
   rec-start <name>      start screen recording; rec-stop pulls the .mp4 to the evidence dir
   logs                  last 60 lines of Metro output (JS errors land here)
+  logcat                device log -> evidence dir (prints path)
+  build                 build a release APK (x86_64, same account env as up); prints its path
   down                  stop Metro and the emulator lfv started; evidence is kept
 Selectors: id:<testID> (default), text:<exact>, desc:<exact>, has:<substring>.
-Env: LFV_PORT, LFV_EMU_PORT, LFV_AVD, LFV_EVIDENCE, LFV_SUPABASE (fake by default, or dev).`;
+Env: LFV_PORT, LFV_EMU_PORT, LFV_AVD, LFV_EVIDENCE, LFV_SUPABASE (fake by default, or dev),
+  LFV_APK (drive this release APK, fresh install, no Metro), LFV_ATTACH=1 (use a running emulator).`;
 
 const [cmd, ...args] = process.argv.slice(2);
 const commands = {
@@ -357,6 +426,8 @@ const commands = {
   'rec-start': () => recStart(args[0] || die('rec-start needs a name')),
   'rec-stop': recStop,
   logs: () => console.log((existsSync(join(RUN_DIR, 'metro.log')) ? readFileSync(join(RUN_DIR, 'metro.log'), 'utf8') : '').split('\n').slice(-60).join('\n')),
+  logcat,
+  build,
   down,
   help: () => console.log(HELP)
 };

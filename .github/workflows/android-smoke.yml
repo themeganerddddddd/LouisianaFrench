@@ -1,0 +1,59 @@
+name: Android smoke
+
+# Builds a release APK on the fake account client and drives it on an emulator
+# with .agents/skills/verify-app/scripts/smoke.mjs. No Supabase or Google call.
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  workflow_dispatch:
+
+concurrency:
+  group: android-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      LFV_APK: ${{ github.workspace }}/android/app/build/outputs/apk/release/app-release.apk
+      LFV_EVIDENCE: ${{ github.workspace }}/smoke-evidence
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - name: Build the release APK
+        run: node .agents/skills/verify-app/scripts/lfv.mjs build
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the smoke flow on an emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        env:
+          LFV_ATTACH: '1'
+          LFV_EMU_PORT: '5554'
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: npm run smoke:android
+      - name: Upload screenshots and the device log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-smoke-evidence
+          path: smoke-evidence/
+          if-no-files-found: ignore
+          retention-days: 14
