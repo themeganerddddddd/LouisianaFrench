@@ -31,7 +31,7 @@ $L up
 
 Ready means it prints `ready: emulator-5580 running exp://127.0.0.1:8097; evidence -> <dir>`. At that point the Language select screen (`id:language-select-scroll`) is on screen. A cold start takes about 1–3 minutes; the first bundle is the slow part.
 
-- Metro loads `.env.local` (Supabase keys). Without it the app runs, but sign-in has no provider.
+- Sign-in needs `.env.local`. See [Environment variables](../../../docs/development.md#environment-variables).
 - `CI=1` is set, so Metro does not watch files. After editing code, `$L down && $L up`.
 - Two checkouts can run side by side with different `LFV_PORT` and `LFV_EMU_PORT`. `up` refuses an emulator serial it did not start.
 

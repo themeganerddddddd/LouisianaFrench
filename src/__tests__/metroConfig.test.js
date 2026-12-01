@@ -10,7 +10,8 @@ function blocked(file) {
 
 describe('Metro config', () => {
   it('keeps root env files Expo does not load out of the bundle', () => {
-    expect(['.env.db.local', '.env.preview'].filter(blocked)).toEqual(['.env.db.local', '.env.preview']);
+    const others = ['.env.db.local', '.env.preview', '.env.example'];
+    expect(others.filter(blocked)).toEqual(others);
   });
 
   it('still lets Expo read its own env files and the app source', () => {
