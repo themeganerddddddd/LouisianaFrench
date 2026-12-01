@@ -1,11 +1,12 @@
-import { screen } from '@testing-library/react-native';
+import { screen, waitFor } from '@testing-library/react-native';
 
-import { press } from '../../test/activityInteractions';
+import { chooseAndCheck, press } from '../../test/activityInteractions';
 import { clock } from '../../test/fixtures/clock';
 import { dailyPlanHistory } from '../../test/fixtures/learnerProgress/learnerProgressFixtures';
 import { seedAsyncStorage } from '../../test/fixtures/learnerProgress/seedAsyncStorage';
 import { renderApp } from '../../test/renderApp';
 import { setupAppTests, setupUser } from '../../test/setupAppTest';
+import { getPendingMistakes } from '../../utils/storage';
 
 jest.mock('../../data/lessonLoader', () =>
   require('../../test/fixtures/catalog/activities').fixtureCatalog
@@ -17,8 +18,13 @@ function openHome() {
   return renderApp({ initialRouteName: 'Home', initialParams: { language: 'cajun' } });
 }
 
+async function expectStatus(status) {
+  await waitFor(() => expect(screen.getByTestId('home-plan-status')).toHaveTextContent(status));
+  expect(screen.getByTestId('home-plan-stepper')).toHaveAccessibleName(status);
+}
+
 async function expectPlan(status, action) {
-  expect(await screen.findByLabelText(status)).toBeOnTheScreen();
+  await expectStatus(status);
   expect(screen.getByTestId('home-plan-cta')).toHaveTextContent(action);
 }
 
@@ -33,8 +39,7 @@ describe('Home daily plan across days', () => {
     expect(screen.getByTestId('home-plan-step-practice')).toHaveTextContent(/Mistakes$/);
     await user.press(screen.getByTestId('home-plan-cta'));
     expect(await screen.findByText('1 / 1')).toBeOnTheScreen();
-    await press(user, 'Ça va?');
-    await press(user, 'Check');
+    await chooseAndCheck(user, 'Bonjour');
     await press(user, 'Next Question');
     await user.press(await screen.findByText('Back to Home'));
 
@@ -50,15 +55,18 @@ describe('Home daily plan across days', () => {
 
     await expectPlan('2 of 3 done', 'Fix 1 mistake');
     await user.press(screen.getByTestId('home-plan-cta'));
-    await user.type(await screen.findByPlaceholderText('Type your answer'), 'Ça va?');
-    await press(user, 'Check');
+    expect(await screen.findByText("Choose the match for 'How’s it going?'")).toBeOnTheScreen();
+    await chooseAndCheck(user, 'Ça va?');
     await press(user, 'Next Question');
 
     expect(await screen.findByTestId('home-plan-completion')).toBeOnTheScreen();
-    expect(screen.getByLabelText('3 of 3 done')).toBeOnTheScreen();
+    await expectStatus('3 of 3 done');
+    expect(await getPendingMistakes('cajun')).toEqual([]);
 
+    // Day 3's Review comes from the match Card that day 2's Lesson scheduled
+    // one day out. A scheduling change can move it without a plan regression.
     unmount();
-    jest.setSystemTime(clock.followingStudyEvening());
+    jest.setSystemTime(clock.dayAfterConsecutiveEvening());
     openHome();
 
     await expectPlan('0 of 3 done', 'Start Daily Review · ~1 min');
