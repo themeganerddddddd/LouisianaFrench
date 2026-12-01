@@ -24,7 +24,8 @@
     "test:timing": "node .agents/scripts/test-timing.mjs",
     "build:ios": "expo export --platform ios --output-dir dist/ios",
     "build:android": "expo export --platform android --output-dir dist/android",
-    "build": "npm run build:ios && npm run build:android"
+    "build": "npm run build:ios && npm run build:android",
+    "check:export": "node scripts/release/check-export.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",

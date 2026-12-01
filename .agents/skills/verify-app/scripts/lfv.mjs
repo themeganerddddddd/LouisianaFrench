@@ -8,6 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 
 import { tmpdir, homedir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PORT = Number(process.env.LFV_PORT || 8097);
@@ -139,7 +140,35 @@ async function waitFor(selector, timeoutMs = 20000) {
 
 // ---- commands ------------------------------------------------------------
 
+// Metro never reads .env files (.env.local may name production). By default the app boots on the
+// fake account client and the Supabase values point at a host that cannot resolve, so no
+// Supabase or Google call can leave the emulator. LFV_SUPABASE=dev forwards the Dev values
+// exported in this shell instead, and only when they name the Dev (preview) project.
+// `tmux -e` sets them even when a tmux server with another environment is already running.
+function metroEnv() {
+  const mode = process.env.LFV_SUPABASE || 'fake';
+  const env = { EXPO_NO_DOTENV: '1' };
+  if (mode === 'fake') {
+    Object.assign(env, { EXPO_PUBLIC_E2E: '1', EXPO_PUBLIC_SUPABASE_URL: 'https://supabase.e2e.invalid', EXPO_PUBLIC_SUPABASE_ANON_KEY: 'e2e-fake' });
+  } else if (mode === 'dev') {
+    for (const key of ['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY']) {
+      env[key] = process.env[key] || die(`LFV_SUPABASE=dev needs ${key} for the Dev project exported in this shell`);
+    }
+    const { supabaseHosts } = createRequire(import.meta.url)('../../../../scripts/release/config.js');
+    const url = env.EXPO_PUBLIC_SUPABASE_URL;
+    if (!URL.canParse(url) || new URL(url).host !== supabaseHosts.preview) {
+      die('LFV_SUPABASE=dev refuses an EXPO_PUBLIC_SUPABASE_URL that is not the Dev project in scripts/release/config.js');
+    }
+    env.EXPO_PUBLIC_E2E = '0';
+  } else {
+    die(`LFV_SUPABASE must be fake or dev, not "${mode}"`);
+  }
+  console.error(`lfv: account client = ${mode}`);
+  return Object.entries(env).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
+}
+
 async function up() {
+  const env = metroEnv();
   if (deviceAttached() && !loadState().emuPid) die(`${SERIAL} already exists and was not started by lfv; pick another LFV_EMU_PORT`);
   if (!deviceAttached()) {
     // -read-only lets this AVD run next to a copy the user already has open, and discards
@@ -166,7 +195,7 @@ async function up() {
   if (!metroRunning()) {
     mkdirSync(RUN_DIR, { recursive: true });
     const log = join(RUN_DIR, 'metro.log');
-    sh('tmux', ['new-session', '-d', '-s', METRO_SESSION, '-c', ROOT, `CI=1 npx expo start --localhost --port ${PORT} 2>&1 | tee ${log}`]);
+    sh('tmux', ['new-session', '-d', '-s', METRO_SESSION, '-c', ROOT, ...env, `CI=1 npx expo start --localhost --port ${PORT} 2>&1 | tee ${log}`]);
     saveState({ metroSession: METRO_SESSION, metroLog: log });
     console.error(`lfv: Metro starting on ${PORT} (tmux ${METRO_SESSION})`);
   }
@@ -309,7 +338,7 @@ const HELP = `lfv — drive Louisiana Languages on an isolated emulator (${SERIA
   logs                  last 60 lines of Metro output (JS errors land here)
   down                  stop Metro and the emulator lfv started; evidence is kept
 Selectors: id:<testID> (default), text:<exact>, desc:<exact>, has:<substring>.
-Env: LFV_PORT, LFV_EMU_PORT, LFV_AVD, LFV_EVIDENCE.`;
+Env: LFV_PORT, LFV_EMU_PORT, LFV_AVD, LFV_EVIDENCE, LFV_SUPABASE (fake by default, or dev).`;
 
 const [cmd, ...args] = process.argv.slice(2);
 const commands = {

@@ -31,9 +31,18 @@ $L up
 
 Ready means it prints `ready: emulator-5580 running exp://127.0.0.1:8097; evidence -> <dir>`. At that point the Language select screen (`id:language-select-scroll`) is on screen. A cold start takes about 1–3 minutes; the first bundle is the slow part.
 
-- Sign-in needs `.env.local`. See [Environment variables](../../../docs/development.md#environment-variables).
+- Account flows run on a fake account client by default. See [Accounts](#accounts).
 - `CI=1` is set, so Metro does not watch files. After editing code, `$L down && $L up`.
 - Two checkouts can run side by side with different `LFV_PORT` and `LFV_EMU_PORT`. `up` refuses an emulator serial it did not start.
+
+## Accounts
+
+`up` never reads `.env.local` or any other `.env` file (`EXPO_NO_DOTENV=1`). A developer's `.env.local` can name production, and a walkthrough must never touch production.
+
+- **Default: the fake.** `up` builds with `EXPO_PUBLIC_E2E=1`, so the app uses the in-memory fake account client (`src/test/fakeAccountClient.ts`). The Supabase values point at `supabase.e2e.invalid`, a host that cannot resolve, so no Supabase or Google call leaves the emulator. Sign in, Create account, Forgot password, Continue with Google, sign out, and Delete account all work with the emulator's network off. Accounts live in memory and are gone after `$L open`. Recipe: [`features/account.md`](features/account.md).
+- **Opt-in: Dev Supabase.** Only for a check the fake cannot make (redirect URLs, dashboard settings, the delete-account function). Export the Dev project's `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` in your shell, then run `LFV_SUPABASE=dev $L up`. `up` refuses any URL that is not the Dev (preview) host in `scripts/release/config.js`. Use a throwaway email. Never point a walkthrough at production.
+
+Release builds never contain the fake: CI runs `npm run check:export` after `npm run build`.
 
 ## Doctor
 
@@ -91,7 +100,7 @@ Proof standards:
 - Drive the learner path: real taps from Home, not debug shortcuts. The T-Boy catalog navigator (tap `id:home-tboy` 10 times) is a debug path. Use it only to reach state that would take too long otherwise, and say so in the evidence README.
 - Capture the action and the result: record a video across the tap, or take a shot before and after it.
 - Check that the change is saved, not only shown: reopen with `$L open` (Learner Progress survives) and look again, or check a second view, such as the Dictionary status for a practised Word.
-- Supabase calls (sign-in, saved Learner Progress) hit the real project in `.env.local`. Use a throwaway email, and never a real learner's account.
+- Account flows run on the fake by default and call no server. With `LFV_SUPABASE=dev` they hit the Dev project: use a throwaway email, and never a real learner's account.
 
 ## Cleanup
 

@@ -40,6 +40,7 @@ eas login
 - **Production** builds use the prod Supabase project. They must run from a clean `main` that matches `origin/main`.
 - **Preview** builds use the dev Supabase project and give install links. They are never uploaded to a store. iOS preview builds need the tester's device registered (`eas device:create`).
 - The EAS `production` and `preview` environments must point at the hosts in `scripts/release/config.js`. A swapped or missing value stops the release.
+- Neither the EAS environment nor the `eas.json` build profile may set `EXPO_PUBLIC_E2E`. That flag swaps in the fake account client used for emulator walkthroughs, so the release stops if it is set.
 - `--track` (`internal`, `closed`, `open`) only applies to Android production builds. iOS always goes to TestFlight.
 
 ## Before you release

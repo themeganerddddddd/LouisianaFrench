@@ -30,6 +30,6 @@ Preconditions:
 
 ## Gotchas
 
-- On Identity branches, `id:about-menu-account` is the first row and opens sign-in. Signing up or signing in uses the real Supabase project in `.env.local`, so use a throwaway email.
+- On Identity branches, `id:about-menu-account` is the first row and opens sign-in. Signing up or signing in uses the fake account client by default. See [Account](./account.md).
 - The backdrop covers the whole screen. While the menu is open, a tap anywhere else closes it instead of reaching Home.
 - Submit on the form only opens consent. The mailto is the Accept & send step, which this recipe does not tap.
