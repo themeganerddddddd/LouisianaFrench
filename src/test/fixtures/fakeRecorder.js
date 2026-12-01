@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import { useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 
 // Installs a fake expo-audio recorder. `recorder.state` is the native status:
