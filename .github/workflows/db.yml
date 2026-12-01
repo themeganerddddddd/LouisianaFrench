@@ -1,0 +1,30 @@
+name: Database
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - supabase/migrations/**
+      - tests/db/**
+      - tests/fixtures/db/**
+      - .github/workflows/db.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - supabase/migrations/**
+      - tests/db/**
+      - tests/fixtures/db/**
+      - .github/workflows/db.yml
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm run db:test
+        env:
+          DB_TEST_ENGINE: docker
