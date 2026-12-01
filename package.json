@@ -8,7 +8,6 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "prototype": "expo start",
     "test": "jest --watchAll=false",
     "db:test": "bash tests/db/run-local.sh",
     "lint": "eslint .",

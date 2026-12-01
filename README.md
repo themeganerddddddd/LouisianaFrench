@@ -62,13 +62,13 @@ npx expo start --tunnel
 Open speech practice from Home -> Advanced / Review Hub. For Expo Go, start the normal development server and scan its QR code:
 
 ```bash
-npm run prototype
+npm start
 ```
 
 For web microphone access, use the localhost script and open the localhost URL printed by Expo:
 
 ```bash
-npm run prototype -- --web --localhost
+npm start -- --web --localhost
 ```
 
 Do not replace `localhost` with the computer's LAN IP. Browsers block microphone access on insecure LAN origins.

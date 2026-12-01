@@ -1,6 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "instructions": ["AGENTS.md"],
+  "instructions": [
+    "AGENTS.md"
+  ],
   "model": "opencode-go/deepseek-v4-pro",
   "lsp": true,
   "default_agent": "general",
@@ -72,4 +74,12 @@
       }
     }
   },
+  "plugin": [
+    "oxlint"
+  ],
+  "server": {
+    "port": 4096,
+    "hostname": "0.0.0.0",
+    "mdns": true
+  }
 }
