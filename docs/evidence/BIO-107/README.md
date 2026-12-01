@@ -13,3 +13,14 @@ The saved data was seeded, not reached by studying. After choosing Louisiana Fre
 After shot 02, the saved Profile still held `"streak":7`. Home changes only what it shows. The next study resets the saved streak to 1, as before.
 
 The shots were taken before the branch was rebased onto #524, which changed only account and release code. The streak code in these commits is the same.
+
+## Return to the foreground on a later day (31c8be2)
+
+Emulator clock Tue Dec 1, 2026, 01:53 CST. Seeded the same way, last study Mon Nov 30 (yesterday).
+
+| Shot | Step | Home shows |
+| --- | --- | --- |
+| `04-foreground-before-midnight.png` | Opened Home | 🔥 7 |
+| `05-foreground-next-day-zero.png` | Pressed the Android Home key, moved the emulator clock to Wed Dec 2 (`adb shell date`), went back to the app from Recents | 🔥 0 |
+
+Metro bundled nothing new after the return, so the app was resumed, not restarted. The later commits do not change what shots 01 to 03 show: their dates are readable, and the rule for them is the same.
