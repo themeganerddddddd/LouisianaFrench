@@ -2,7 +2,7 @@ import { jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
-import { readLearnerProgress, SEEDED_PROGRESS, seedLearnerProgress } from '../../test/fixtures/learnerProgress/learnerProgressOnDevice';
+import { readLearnerProgress, SEEDED_PROGRESS, resetDeviceAndSeedLearnerProgress } from '../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 import { renderApp } from '../../test/renderApp';
 
 const ADA = { id: 'learner-1', email: 'ada@example.com', username: 'Ada', provider: 'email' };
@@ -122,17 +122,19 @@ describe('Home account modal', () => {
     expect(screen.getByTestId('home-identity')).toHaveTextContent('ada@example.com');
   });
 
-  it('returns Home to a guest after Sign out', async () => {
+  it('returns Home to a guest after Sign out, with Learner Progress kept', async () => {
+    await resetDeviceAndSeedLearnerProgress();
     await homeWithLink({ type: 'opened', identity: ADA });
     mockEmit(ADA);
     expect(screen.getByTestId('home-identity')).toHaveTextContent('ada@example.com');
 
     fireEvent.press(await screen.findByTestId('account-sign-out'));
     await waitFor(() => expect(screen.getByTestId('home-identity')).toHaveTextContent('guest'));
+    expect(await readLearnerProgress()).toEqual(SEEDED_PROGRESS);
   });
 
   it('returns Home to a guest after Delete account, with Learner Progress kept', async () => {
-    await seedLearnerProgress();
+    await resetDeviceAndSeedLearnerProgress();
     mockDeleteAccount.mockImplementation(async () => {
       mockEmit(null);
       return { ok: true };

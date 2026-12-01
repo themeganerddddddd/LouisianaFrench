@@ -17,29 +17,55 @@ for (const name of Object.keys(process.env)) {
 }
 
 // App code catches network errors, so a thrown error alone would not fail the
-// test. Record each attempt and fail the test after it ends.
+// test. Record each attempt and fail the test after it ends. afterAll catches a
+// fire-and-forget call that lands after the last afterEach.
 const networkAttempts = [];
 function blockNetwork(attempt) {
   networkAttempts.push(attempt);
   return new Error(`Jest blocks the network: ${attempt}. Mock the seam that makes this call.`);
 }
-global.fetch = async (input) => {
-  throw blockNetwork(`fetch ${input?.url ?? input}`);
-};
-global.XMLHttpRequest = class {
-  open(method, url) {
-    this.target = `${method} ${url}`;
-  }
-  send() {
-    throw blockNetwork(`XMLHttpRequest ${this.target}`);
-  }
-};
-afterEach(() => {
+function failOnNetworkAttempts() {
   const attempts = networkAttempts.splice(0);
   if (attempts.length) {
     throw new Error(`This test tried to reach the network: ${attempts.join(', ')}. Mock the seam that makes the call.`);
   }
-});
+}
+global.fetch = async (input) => {
+  throw blockNetwork(`fetch ${input?.url ?? input}`);
+};
+// Has the surface a client calls, so the attempt is recorded in open, not lost to a TypeError.
+global.XMLHttpRequest = class {
+  static UNSENT = 0;
+  static OPENED = 1;
+  static HEADERS_RECEIVED = 2;
+  static LOADING = 3;
+  static DONE = 4;
+  readyState = 0;
+  open(method, url) {
+    throw blockNetwork(`XMLHttpRequest ${method} ${url}`);
+  }
+  send() {
+    throw blockNetwork('XMLHttpRequest send');
+  }
+  setRequestHeader() {}
+  overrideMimeType() {}
+  addEventListener() {}
+  removeEventListener() {}
+  abort() {}
+  getResponseHeader() {
+    return null;
+  }
+  getAllResponseHeaders() {
+    return '';
+  }
+};
+global.WebSocket = class {
+  constructor(url) {
+    throw blockNetwork(`WebSocket ${url}`);
+  }
+};
+afterEach(failOnNetworkAttempts);
+afterAll(failOnNetworkAttempts);
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')

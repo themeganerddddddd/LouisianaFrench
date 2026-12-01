@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, useState } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { Modal, StyleSheet } from 'react-native';
-import { readLearnerProgress, SEEDED_PROGRESS, seedLearnerProgress } from '../../../test/fixtures/learnerProgress/learnerProgressOnDevice';
+import { readLearnerProgress, SEEDED_PROGRESS, resetDeviceAndSeedLearnerProgress } from '../../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 
 import type { AccountConnector } from '../../../account/accountConnector';
 import type { AccountEvent, AccountView, AuthResult, Identity } from '../../../account/accountMachine';
@@ -708,7 +708,7 @@ describe('create account view', () => {
   });
 
   it('signs out to the guest view, leaves Learner Progress alone, and locks while signing out', async () => {
-    await seedLearnerProgress();
+    await resetDeviceAndSeedLearnerProgress();
     let release: () => void = () => {};
     const signOut = jest.fn(() => new Promise<void>((resolve) => { release = resolve; }));
     function Out() {
@@ -814,7 +814,7 @@ describe('delete account', () => {
   });
 
   it.each([['email', learner], ['google', googleLearner]])('deletes a %s user, shows Account deleted, and Back to lessons opens as guest and closes with progress kept', async (_name, identity) => {
-    await seedLearnerProgress();
+    await resetDeviceAndSeedLearnerProgress();
     const onClose = jest.fn();
     render(<Deleting account={withDelete(async () => ({ ok: true }))} identity={identity} onClose={onClose} />);
     openConfirm();
