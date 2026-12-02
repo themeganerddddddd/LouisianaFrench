@@ -1,0 +1,40 @@
+lfv: account client = fake
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+ok     69.7s  lfv build -> ./android/app/build/outputs/apk/release/app-release.apk
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+ready: emulator-5592 running com.louisianalanguages.app; evidence -> <evidence dir>
+ok     24.9s  lfv up
+ok      2.2s  lfv wait id:language-select-scroll
+ok      0.3s  lfv shot 01-language-select
+ok      2.1s  lfv tap desc:French, Louisiana French
+ok      2.3s  lfv wait id:home-scroll 30
+ok      0.2s  lfv shot 02-home-day1
+ok      2.0s  lfv tap id:home-plan-cta
+ok      2.2s  lfv wait text:1 / 15 30
+ok      2.1s  lfv tap desc:Play audio: Bonjour!
+ok      2.0s  lfv tap desc:Continue
+ok      2.3s  lfv wait text:2 / 15
+ok      2.0s  lfv tap desc:Bonjour!
+ok      2.0s  lfv tap desc:Check answer
+ok      2.0s  lfv wait text:Correct!
+ok      0.2s  lfv shot 03-activity2-correct
+ok      2.0s  lfv tap desc:Next Question
+ok      2.3s  lfv wait text:3 / 15
+ok      0.1s  lfv key BACK
+ok      2.1s  lfv wait id:home-scroll
+ok      5.6s  lfv open
+ok      2.0s  lfv wait id:home-scroll
+ok      0.2s  lfv shot 04-home-after-reopen
+ok      2.0s  lfv tap id:home-review-control
+ok      2.3s  lfv wait id:daily-review-empty
+ok      0.2s  lfv shot 05-review-enabled
+ok      2.0s  lfv tap id:daily-review-home
+ok      2.3s  lfv wait id:home-scroll
+ok      2.0s  lfv tap id:home-dictionary-control
+ok      3.1s  lfv wait id:dictionary-screen
+ok      2.3s  lfv tap text:Search English, target word, or category
+ok      0.2s  lfv type Bonjour
+ok      0.1s  lfv key BACK
+ok      2.0s  lfv wait id:dictionary-word-u01_w0001 > text:Strong
+ok      0.2s  lfv shot 06-dictionary-strong
+smoke passed: up 24.9s, steps 57.0s, total 153.8s

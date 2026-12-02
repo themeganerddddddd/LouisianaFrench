@@ -148,6 +148,14 @@ npm run build
 
 `.github/workflows/db.yml` runs on a push to `main` and on a pull request to `main` when the change touches `supabase/migrations/`, `tests/db/`, `tests/fixtures/db/`, `package.json`, or the workflow itself. The `pgtap` job runs `bash tests/db/run-local.sh` with `DB_TEST_ENGINE=docker` on the GitHub runner. It uses no secret and no hosted database. A pull request that changes none of those paths does not run it, so do not make `pgtap` a required check while it is path-filtered: a skipped required check blocks the merge.
 
+### Android smoke
+
+```bash
+npm run smoke:android
+```
+
+`.github/workflows/android-smoke.yml` takes about 12 minutes, so it does not run on every pull request. It runs nightly on `main`, on demand (Run workflow in GitHub Actions), and on a pull request to `main` that changes native configuration Jest can't check: `app.json`, `eas.json`, the package files, the Babel and Metro config, the `verify-app` scripts, or the workflow itself. It builds a release APK for x86_64 on the fake account client, checks that the APK's bundle holds the fake and no `supabase.co` host, boots an API 35 emulator with `reactivecircus/android-emulator-runner`, and runs `npm run smoke:android`. The flow is a fresh install: pick Louisiana French, answer two Activities, reopen the app, open Review, and find the Word as `Strong` in the Dictionary. The job uploads the screenshots and the device log as the `android-smoke-evidence` artifact. It calls no Supabase or Google service. Read `.agents/skills/verify-app/SKILL.md` to run it locally.
+
 ## Manual checks
 
 These checks sit outside `npm test` and outside the workflows.
@@ -158,7 +166,7 @@ These checks sit outside `npm test` and outside the workflows.
 
 ## Not automated yet
 
-iOS device runs, iOS simulator runs, and Maestro are not automated. [ADR 0003](adr/0003-behavior-first-test-surfaces.md) says installed iOS and Android journeys will be covered with Maestro. This repository has no Maestro flow, and CI does not launch a simulator or a device.
+iOS device runs, iOS simulator runs, and Maestro are not automated. [ADR 0003](adr/0003-behavior-first-test-surfaces.md) says installed iOS and Android journeys will be covered with Maestro. This repository has no Maestro flow. The only device run in CI is the Android smoke above, driven by `lfv`.
 
 ## iOS
 

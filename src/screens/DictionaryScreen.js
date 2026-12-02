@@ -174,7 +174,7 @@ export default function DictionaryScreen({ route, navigation }) {
           const status = progress.status || 'new';
 
           return (
-            <View key={`${language}:${word.rowId}`} style={styles.card}>
+            <View key={`${language}:${word.rowId}`} style={styles.card} testID={`dictionary-word-${word.rowId}`}>
               <View style={styles.cardTop}>
                 <Text style={styles.unitLabel}>{word.unitTitle}</Text>
                 <Text style={[styles.status, { color: statusColor(status) }]}>

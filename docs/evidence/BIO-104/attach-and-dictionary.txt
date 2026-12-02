@@ -1,0 +1,50 @@
+# tmp/bio104/attach-proof.sh: LFV_ATTACH and the Bonjour card check, on emulator-5592 (AVD lf-api35, API 35).
+# The emulator is started outside lfv, as the CI action does. state.json is seeded with the PID of an
+# unrelated `sleep` as a stale emuPid. No Activity is answered, so the Bonjour card must read New.
+external emulator pid 17420; unrelated sleep pid 17421
+emulator-5592 booted outside lfv; state.json emuPid = 17421 (the sleep)
+$ node .agents/skills/verify-app/scripts/lfv.mjs up
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+lfv: installing apks/2-fake.apk
+lfv: app is on screen
+ready: emulator-5592 running com.louisianalanguages.app; evidence -> attach-proof
+exit 0
+state.json emuPid after up: null
+$ node .agents/skills/verify-app/scripts/lfv.mjs tap desc:French, Louisiana French
+lfv: tapped desc:French, Louisiana French
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs wait id:home-scroll 30
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs tap id:home-dictionary-control
+lfv: tapped id:home-dictionary-control
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs wait id:dictionary-screen
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs tap text:Search English, target word, or category
+lfv: tapped text:Search English, target word, or category
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs type Bonjour
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs key BACK
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs wait id:dictionary-word-u01_w0001 > text:New 10
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs wait id:dictionary-word-u01_w0001 > text:Strong 8
+lfv: timed out after 8s waiting for id:dictionary-word-u01_w0001 > text:Strong
+exit 1
+$ node .agents/skills/verify-app/scripts/lfv.mjs shot 08-dictionary-new
+attach-proof/08-dictionary-new.png
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs down
+down. evidence kept at attach-proof
+exit 0
+$ node .agents/skills/verify-app/scripts/lfv.mjs down
+down. evidence kept at (none captured)
+exit 0
+after both downs: emulator still attached; sleep still alive
+cleanup: external emulator stopped
+
+# lfv logcat with no device on the port (emulator-5594). Before, adb waited for the device forever.
+$ LFV_EMU_PORT=5594 lfv logcat
+lfv: could not read the device log of emulator-5594 (no answer in 30 s: is it attached?)
+exit 1   (30.1 s)
