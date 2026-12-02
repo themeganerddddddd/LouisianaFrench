@@ -73,6 +73,9 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
+          # Same phone as the local lf-api35 AVD. The action's default screen is 320x640, where
+          # Check answer sits below the fold and the smoke can't find it.
+          profile: pixel_7
           disable-animations: true
           script: npm run smoke:android
       - name: Upload screenshots and the device log
