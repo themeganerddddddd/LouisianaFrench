@@ -1,12 +1,27 @@
-import { screen } from '@testing-library/react-native';
+import { screen, within } from '@testing-library/react-native';
 import { expect } from '@jest/globals';
 
-export async function press(user, label) {
-  await user.press(screen.getByText(label));
+export async function press(user, label, { testID } = {}) {
+  if (!testID) {
+    const [target] = screen.queryAllByText(label);
+    if (!target) throw new Error(`No "${label}" control on the screen`);
+    await user.press(target);
+    return;
+  }
+
+  const target = screen
+    .queryAllByTestId(testID)
+    .find(
+      (element) =>
+        !element.props.accessibilityState?.disabled &&
+        within(element).queryAllByText(label).length > 0
+    );
+  if (!target) throw new Error(`No enabled "${label}" control matching ${testID}`);
+  await user.press(target);
 }
 
-export async function chooseAndCheck(user, answer) {
-  await press(user, answer);
+export async function chooseAndCheck(user, answer, options) {
+  await press(user, answer, options);
   await press(user, 'Check');
 }
 

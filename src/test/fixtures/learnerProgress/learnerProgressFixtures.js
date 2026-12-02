@@ -7,6 +7,20 @@ const reviewState = (nextReviewAt, lapses = 0) => frozen(buildCardReviewState({
   lapses
 }));
 
+const established = {
+  username: 'Marie',
+  xp: 40,
+  streak: 2,
+  lastStudyDate: clock.studyDay().toISOString()
+};
+const kouriVini = {
+  username: 'Player',
+  xp: 12,
+  streak: 5,
+  lastStudyDate: clock.studyDay().toISOString()
+};
+const studiedYesterday = { lastStudyDate: clock.consecutiveStudyEvening().toISOString() };
+
 export const profiles = frozen({
   fresh: frozen({
     username: 'Player',
@@ -14,18 +28,11 @@ export const profiles = frozen({
     streak: 0,
     lastStudyDate: null
   }),
-  established: frozen({
-    username: 'Marie',
-    xp: 40,
-    streak: 2,
-    lastStudyDate: clock.studyDay().toISOString()
-  }),
-  kouriVini: frozen({
-    username: 'Player',
-    xp: 12,
-    streak: 5,
-    lastStudyDate: clock.studyDay().toISOString()
-  }),
+  established: frozen(established),
+  kouriVini: frozen(kouriVini),
+  // Home tests run at clock.dueNow(); these last studied the evening before, so the streak is alive.
+  establishedStudiedYesterday: frozen({ ...established, ...studiedYesterday }),
+  kouriViniStudiedYesterday: frozen({ ...kouriVini, ...studiedYesterday }),
   beau: frozen({
     username: 'Beau',
     xp: 0,
@@ -245,6 +252,30 @@ export const homeProjectionProgress = frozen({
     'cajun:fixture_cajun_u03_l01': frozen({ completed: true })
   }),
   empty: frozen({})
+});
+
+// Day 2 after First greetings: one Card is due for Review. The missed choice
+// Card is not due, so Review cannot clear it and the Mistakes step stays.
+export const dailyPlanHistory = frozen({
+  profileCajun: profiles.established,
+  lessonProgress: frozen({
+    'cajun:fixture_cajun_u01_l01': frozen({
+      ...completedLessons.cajunFirst,
+      completedAt: clock.studyDay().toISOString()
+    })
+  }),
+  reviewState: frozen({
+    'fixture:cajun:greeting:listen': reviewState(clock.sameStudyDay()),
+    'fixture:cajun:greeting:choice': reviewState(clock.futureDue(), 1)
+  }),
+  pendingMistakes: frozen({
+    cajun: frozen({
+      [pendingMistakes.cajun.greetingChoice.cardId]: frozen({
+        ...pendingMistakes.cajun.greetingChoice,
+        timestamp: clock.studyDay().toISOString()
+      })
+    })
+  })
 });
 
 export const leaderboardEntries = frozen({
