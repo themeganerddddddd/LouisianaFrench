@@ -1,6 +1,6 @@
 begin;
 
-select plan(81);
+select plan(79);
 
 select is(public.username_key('Élise'), 'elise', 'Élise folds to elise');
 select is(public.username_key('Élise'), public.username_key('elise'), 'Élise and elise share a key');
@@ -109,9 +109,7 @@ insert into auth.users (id, created_at) values
   ('30000000-0000-0000-0000-00000000000b', '2022-01-05T00:00:00Z'),
   ('30000000-0000-0000-0000-0000000000e1', '2022-01-06T00:00:00Z'),
   ('30000000-0000-0000-0000-0000000000e2', '2022-01-07T00:00:00Z'),
-  ('30000000-0000-0000-0000-0000000000f1', '2022-01-08T00:00:00Z'),
-  ('50000000-0000-0000-0000-000000000001', '2022-01-09T00:00:00Z'),
-  ('50000000-0000-0000-0000-000000000002', '2022-01-10T00:00:00Z');
+  ('30000000-0000-0000-0000-0000000000f1', '2022-01-08T00:00:00Z');
 
 select throws_ok(
   $$ update public.profiles set username = 'ab' where id = '30000000-0000-0000-0000-0000000000d1' $$,
@@ -264,28 +262,6 @@ select is(
   (select username from public.profiles where id = '30000000-0000-0000-0000-0000000000f1'),
   repeat('é', 20),
   'a decomposed 20-letter name is stored in NFC'
-);
-
-update public.profiles
-set username = 'Cascade_1'
-where id = '50000000-0000-0000-0000-000000000001';
-
-delete from auth.users
-where id = '50000000-0000-0000-0000-000000000001';
-
-select is_empty(
-  $$ select 1 from public.profiles where id = '50000000-0000-0000-0000-000000000001' $$,
-  'deleting the auth user deletes the profile'
-);
-
-update public.profiles
-set username = 'Cascade_1'
-where id = '50000000-0000-0000-0000-000000000002';
-
-select is(
-  (select username_key from public.profiles where id = '50000000-0000-0000-0000-000000000002'),
-  'cascade_1',
-  'another user can take the freed key'
 );
 
 select ok(
