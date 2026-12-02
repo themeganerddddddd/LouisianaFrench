@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { requestRecordingPermissionsAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
+import { requestRecordingPermissionsAsync } from 'expo-audio';
 import { activityByCardId } from '../../test/fixtures/catalog/activities';
+import { installFakeRecorder } from '../../test/fixtures/fakeRecorder';
 import { renderApp } from '../../test/renderApp';
 import * as homeProjection from '../../utils/homeProjection';
 import * as reviewQueue from '../../utils/reviewQueue';
@@ -9,17 +10,6 @@ import AdvancedScreen from '../AdvancedScreen';
 import SpeechPracticeScreen from '../SpeechPracticeScreen';
 
 const CHOICE = activityByCardId('fixture:cajun:greeting:choice');
-
-function makeRecorder() {
-  let isRecording = false;
-  useAudioRecorder.mockReturnValue({
-    uri: 'file:///attempt.m4a',
-    prepareToRecordAsync: jest.fn(async () => {}),
-    record: jest.fn(() => { isRecording = true; }),
-    stop: jest.fn(async () => { isRecording = false; })
-  });
-  useAudioRecorderState.mockImplementation(() => ({ isRecording, durationMillis: 1200 }));
-}
 
 async function flush() {
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 50)); });
@@ -33,7 +23,7 @@ describe('session testIDs', () => {
   });
 
   it('tags the Speech Practice hub and the Daily Speech Practice session', async () => {
-    makeRecorder();
+    installFakeRecorder();
     const hub = render(<SpeechPracticeScreen language="cajun" />);
 
     expect(screen.getByTestId('speech-practice-screen')).toBeOnTheScreen();
@@ -58,7 +48,7 @@ describe('session testIDs', () => {
   });
 
   it('tags Daily Speech Practice loading, load error, and save failures', async () => {
-    makeRecorder();
+    installFakeRecorder();
     const loading = render(<SpeechPracticeScreen language="cajun" scored wordLimit={1} />);
     expect(screen.getByTestId('speech-practice-screen')).toBeOnTheScreen();
     expect(screen.getByTestId('speech-practice-loading')).toBeOnTheScreen();
@@ -78,7 +68,7 @@ describe('session testIDs', () => {
     expect(screen.getByTestId('advanced-home-button')).toBeOnTheScreen();
 
     jest.restoreAllMocks();
-    makeRecorder();
+    installFakeRecorder();
     jest.spyOn(storage, 'recordStudyAndXp').mockRejectedValue(new Error('save failed'));
     render(<SpeechPracticeScreen language="cajun" scored wordLimit={5} />);
     fireEvent.press(await screen.findByTestId('speech-practice-record'));
@@ -92,7 +82,7 @@ describe('session testIDs', () => {
     expect(screen.getByTestId('speech-practice-save-failed')).toBeOnTheScreen();
 
     jest.restoreAllMocks();
-    makeRecorder();
+    installFakeRecorder();
     render(
       <SpeechPracticeScreen
         language="cajun"

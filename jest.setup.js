@@ -99,16 +99,19 @@ function mockAudioPlayer() {
 
 jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: {} },
+  getRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
   requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })),
   setAudioModeAsync: jest.fn(async () => {}),
   createAudioPlayer: jest.fn(() => mockAudioPlayer()),
-  useAudioRecorder: jest.fn(() => ({
+  // Like the real hook, one recorder per mounted screen.
+  useAudioRecorder: jest.fn(() => require('react').useMemo(() => ({
+    getStatus: jest.fn(() => ({ isRecording: false, durationMillis: 0 })),
     prepareToRecordAsync: jest.fn(async () => {}),
     record: jest.fn(),
     stop: jest.fn(async () => {}),
     uri: null,
     isRecording: false
-  })),
+  }), [])),
   useAudioRecorderState: jest.fn(() => ({
     isRecording: false,
     durationMillis: 0
