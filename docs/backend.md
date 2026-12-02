@@ -17,7 +17,7 @@ There are two Supabase projects.
 
 The public hosts of both projects are in `scripts/release/config.js` (`supabaseHosts`). Use that file as the one source for the project refs.
 
-Who owns the dashboard, and who else has access: **(Confirm: Logan or Westley)**.
+Logan owns the dashboard (confirmed Dec 2, 2026). Who else has access: **(Confirm: Logan or Westley)**.
 
 ### Which project a build talks to
 
@@ -45,7 +45,7 @@ In the dashboard, sign-in methods are under Authentication → Sign In / Provide
 
 The Account row in the Home menu is still hidden (`SHOW_ACCOUNT_MENU_ENTRY = false` in `src/screens/HomeScreen.js`). Turning it on is BIO-75, the release decision for Identity.
 
-On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. The same on Dev, and which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
+On Prod, checked on Nov 30, 2026: email and Google are on, Apple and anonymous sign-in are off, and sign-up is open. Dev is the same: Google and email confirmation are on (Logan, Dec 2, 2026). Which Google OAuth client each project uses: **(Confirm: Logan or Westley)**.
 
 To check a project's providers and email confirmation without the dashboard, call its public settings endpoint with the publishable key:
 
@@ -61,10 +61,10 @@ Apple is not enabled yet. When BIO-71 is done, the Apple provider runs native on
 
 These rules were decided in BIO-61 (Nov 21, 2026).
 
-- **Minimum password length is 8.** The app shows "At least 8 characters." under the field. Supabase must enforce the same minimum, or a shorter password passes on the server. Current dashboard value on Dev and Prod: **(Confirm: Logan or Westley)**.
-- **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. On Prod it is on (checked on Nov 30, 2026). On Dev: **(Confirm: Logan or Westley)**.
+- **Minimum password length is 8.** The app shows "At least 8 characters." under the field. Supabase must enforce the same minimum, or a shorter password passes on the server. **Not set yet** (Logan, Dec 2, 2026), so Supabase's default applies. Set it to 8 on Dev and Prod under Authentication → Sign In / Providers → Email.
+- **Email confirmation is on.** Create account sends a confirmation email and shows "Check your inbox". The learner stays a Guest until they open the link. It is on in both projects (Prod checked on Nov 30, 2026; Dev confirmed by Logan, Dec 2, 2026).
 - Other password rules (required character types, leaked password check): **(Confirm: Logan or Westley)**.
-- Email sender (Supabase default or custom SMTP) and the email templates: **(Confirm: Logan or Westley)**.
+- Email sender: Supabase's default sender (Logan, Dec 2, 2026). Supabase limits its default sender for anything beyond testing, so set up custom SMTP before launch and check Supabase's current limits when you do. Email templates: **(Confirm: Logan or Westley)**.
 
 ### Redirect URLs
 
@@ -84,7 +84,7 @@ com.westleysturhan.louisianafrench://auth/callback
 
 In Expo Go the redirect is `exp://<dev server host>/--/auth/callback` instead.
 
-Each project's Redirect URLs allow-list must accept the native callback. On Dev this was checked on Nov 27, 2026 ([evidence](evidence/BIO-66/c5a-dev-recovery.md)). The same entry on Prod: **(Confirm: Logan or Westley)**. Whether either project also allows the `exp://` redirect for Expo Go: **(Confirm: Logan or Westley)**. Site URL on each project: **(Confirm: Logan or Westley)**.
+Each project's Redirect URLs allow-list must accept the native callback. On Dev this was checked on Nov 27, 2026 ([evidence](evidence/BIO-66/c5a-dev-recovery.md)). Prod has the same entry (Logan, Dec 2, 2026). Dev also allows the `exp://` redirect for Expo Go; Prod does not. Site URL on each project: **(Confirm: Logan or Westley)**.
 
 ### What the app calls
 
@@ -162,6 +162,6 @@ A Supabase project on the free plan pauses after about 7 days without activity. 
 
 This has happened. GitHub issues #404 and #406 were notices that the Prod project paused. #399 and #403 were the same for Dev. Both projects were active again on Nov 23, 2026 (BIO-69).
 
-To unpause a project, open it in the dashboard and restore it. **(Confirm: Logan or Westley)** for the exact steps and how long a restore takes.
+A project pauses on its own after a stretch without use. To unpause it, open it in the dashboard and restore it. A restore takes about 10 to 15 minutes (Logan, Dec 2, 2026).
 
-Current plan tier of each project: **(Confirm: Logan or Westley)**. BIO-69 is still open. Logan will choose a paid plan or a keepalive job before launch. That decision blocks BIO-75 (turning the Account row on). Record the decision here when it is made.
+Both projects are on the free plan, which is why they pause (inferred from the automatic pausing; Logan, Dec 2, 2026). BIO-69 is still open. Logan will choose a paid plan or a keepalive job before launch. That decision blocks BIO-75 (turning the Account row on). Record the decision here when it is made.
