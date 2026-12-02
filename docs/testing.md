@@ -20,6 +20,8 @@ npm test
 
 The tests check Catalog loading, Unit and Lesson ordering, Word handling, Learner Progress storage, Card review scheduling, Unit titles, and the rendered progress header, among other things. Write tests against module interfaces and rendered behavior, not private helpers.
 
+`jest.setup.js` clears every `EXPO_PUBLIC_SUPABASE_*` variable and fails any test that calls `fetch`, `XMLHttpRequest` or `WebSocket` without a mock, even when app code catches the error. The failure shows after the test ends. A call that lands after a test's `afterEach` is blamed on the next test, or on the file if it was the last. A call that lands after the setup file's `afterAll` is not caught. Nothing else is blocked, such as native modules or other transports. Mock the seam that makes the call instead.
+
 `jest.globalSetup.js` sets `TZ` to `America/Chicago` before workers start. `src/utils/__tests__/streakDst.test.js` fails when that setup did not run.
 
 ## Saved progress after an update
