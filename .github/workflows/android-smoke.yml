@@ -2,24 +2,22 @@ name: Android smoke
 
 # Builds a release APK on the fake account client and drives it on an emulator
 # with .agents/skills/verify-app/scripts/smoke.mjs. No Supabase or Google call.
+# A run takes about 12 minutes, so pull requests run it only for native changes, which Jest's
+# mocks can't catch. JavaScript changes are covered by Jest and by the nightly run on main.
 on:
+  schedule:
+    - cron: '23 7 * * *'
   pull_request:
     branches: [main]
-    # Only what goes into the APK or drives the smoke. Markdown never does.
     paths:
-      - 'src/**'
-      - 'assets/**'
-      - 'App.js'
-      - 'index.js'
       - 'app.json'
+      - 'eas.json'
       - 'package.json'
       - 'package-lock.json'
       - 'babel.config.js'
       - 'metro.config.js'
-      - 'scripts/release/config.js'
       - '.agents/skills/verify-app/scripts/**'
       - '.github/workflows/android-smoke.yml'
-      - '!**/*.md'
   workflow_dispatch:
 
 permissions:
