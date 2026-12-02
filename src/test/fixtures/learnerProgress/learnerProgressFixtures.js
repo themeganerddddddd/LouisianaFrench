@@ -7,6 +7,20 @@ const reviewState = (nextReviewAt, lapses = 0) => frozen(buildCardReviewState({
   lapses
 }));
 
+const established = {
+  username: 'Marie',
+  xp: 40,
+  streak: 2,
+  lastStudyDate: clock.studyDay().toISOString()
+};
+const kouriVini = {
+  username: 'Player',
+  xp: 12,
+  streak: 5,
+  lastStudyDate: clock.studyDay().toISOString()
+};
+const studiedYesterday = { lastStudyDate: clock.consecutiveStudyEvening().toISOString() };
+
 export const profiles = frozen({
   fresh: frozen({
     username: 'Player',
@@ -14,18 +28,11 @@ export const profiles = frozen({
     streak: 0,
     lastStudyDate: null
   }),
-  established: frozen({
-    username: 'Marie',
-    xp: 40,
-    streak: 2,
-    lastStudyDate: clock.studyDay().toISOString()
-  }),
-  kouriVini: frozen({
-    username: 'Player',
-    xp: 12,
-    streak: 5,
-    lastStudyDate: clock.studyDay().toISOString()
-  }),
+  established: frozen(established),
+  kouriVini: frozen(kouriVini),
+  // Home tests run at clock.dueNow(); these last studied the evening before, so the streak is alive.
+  establishedStudiedYesterday: frozen({ ...established, ...studiedYesterday }),
+  kouriViniStudiedYesterday: frozen({ ...kouriVini, ...studiedYesterday }),
   beau: frozen({
     username: 'Beau',
     xp: 0,

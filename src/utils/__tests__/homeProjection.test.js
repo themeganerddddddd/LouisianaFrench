@@ -1,5 +1,6 @@
 import { getAllWords, getUnits } from '../../data/lessonLoader';
 import { fixtureCatalog } from '../../test/fixtures/catalog/activities';
+import { clock } from '../../test/fixtures/clock';
 import {
   dailyReviewLogs,
   homeProjectionProgress,
@@ -8,6 +9,7 @@ import {
   profiles,
   wordMastery
 } from '../../test/fixtures/learnerProgress/learnerProgressFixtures';
+import { __test as appClock } from '../clock';
 import { getHomeProjection } from '../homeProjection';
 import { getDailyReviewQueue } from '../reviewQueue';
 import {
@@ -54,7 +56,7 @@ function useProgress({
   lessonProgress = {},
   pending = [],
   practice = null,
-  profile = profiles.established,
+  profile = profiles.establishedStudiedYesterday,
   reviewQueue = [],
   wordProgress = {}
 } = {}) {
@@ -72,7 +74,10 @@ function useProgress({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  appClock.setClockSource(() => clock.dueNow());
 });
+
+afterEach(() => appClock.reset());
 
 describe('getHomeProjection', () => {
   it('returns the exact sanitized dashboard, plan, current Unit, and Unit-list shape', async () => {
@@ -580,12 +585,20 @@ describe('getHomeProjection', () => {
     });
   });
 
+  it('shows 0 for a streak whose last study was before yesterday', async () => {
+    useProgress({ profile: profiles.established });
+
+    const projection = await getHomeProjection('cajun');
+
+    expect(projection.dashboard.streak).toBe(0);
+  });
+
   it('keeps Language data independent while returning the same sanitized structure', async () => {
     getUnits.mockImplementation(catalogLessons);
     getAllWords.mockImplementation(catalogWords);
     getProfile.mockImplementation(
       async (language) =>
-        language === 'kreole' ? profiles.kouriVini : profiles.fresh
+        language === 'kreole' ? profiles.kouriViniStudiedYesterday : profiles.fresh
     );
     getLessonProgress.mockResolvedValue({});
     getWordProgress.mockResolvedValue({});

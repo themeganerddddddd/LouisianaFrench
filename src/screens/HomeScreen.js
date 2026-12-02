@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  AppState,
   BackHandler,
   Image,
   LayoutAnimation,
@@ -28,9 +29,11 @@ import { ABOUT_TEXT } from '../data/aboutContent';
 import { registerTBoyTap } from '../utils/debugCatalogUnlock';
 import { getHomeProjection } from '../utils/homeProjection';
 import { accentFor } from '../theme/languageAccent';
+import { getNow } from '../utils/clock';
 import {
   getDefaultLanguage,
   getLastWorkedUnit,
+  getTodayKey,
   setDefaultLanguage
 } from '../utils/storage';
 
@@ -403,29 +406,60 @@ export default function HomeScreen() {
   }, [route.params?.language]);
 
   useFocusEffect(useCallback(() => {
-    let cancelled = false;
+    // Focus, foreground and midnight loads can overlap; only the newest one is shown.
+    let latestLoad = 0;
+    let shownDay = null;
+    let midnightTimer;
     async function loadHome() {
+      const load = ++latestLoad;
+      const day = getTodayKey();
       const needsInitialExpansion = initialExpansionLanguage.current !== language;
-      const [loadedProjection, lastWorkedUnit] = await Promise.all([
-        getHomeProjection(language),
-        needsInitialExpansion ? getLastWorkedUnit(language) : Promise.resolve(null)
-      ]);
+      try {
+        const [loadedProjection, lastWorkedUnit] = await Promise.all([
+          getHomeProjection(language),
+          needsInitialExpansion ? getLastWorkedUnit(language) : Promise.resolve(null)
+        ]);
+        if (load !== latestLoad) return;
 
-      if (cancelled) return;
-
-      setProjection(loadedProjection);
-      if (needsInitialExpansion) {
-        initialExpansionLanguage.current = language;
-        setExpandedUnit(
-          loadedProjection.units.some((unit) => unit.unitCode === lastWorkedUnit)
-            ? lastWorkedUnit
-            : null
-        );
+        shownDay = day;
+        setProjection(loadedProjection);
+        if (initialExpansionLanguage.current !== language) {
+          initialExpansionLanguage.current = language;
+          setExpandedUnit(
+            loadedProjection.units.some((unit) => unit.unitCode === lastWorkedUnit)
+              ? lastWorkedUnit
+              : null
+          );
+        }
+      } catch (error) {
+        // Keep the shown projection; the next focus, foreground or midnight load tries again.
+        console.warn('Home could not load', error);
       }
+    }
+    function loadIfNewDay() {
+      if (getTodayKey() !== shownDay) loadHome();
+    }
+    function reloadAtMidnight() {
+      const now = getNow();
+      const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+      // One second past midnight, so the day key has already changed when the timer fires.
+      midnightTimer = setTimeout(() => {
+        loadIfNewDay();
+        reloadAtMidnight();
+      }, midnight - now + 1000);
     }
 
     loadHome();
-    return () => { cancelled = true; };
+    reloadAtMidnight();
+    // Home keeps focus while the app is in the background, and the day may change meanwhile.
+    const foreground = AppState.addEventListener('change', (state) => {
+      if (state === 'active') loadIfNewDay();
+    });
+    return () => {
+      latestLoad += 1;
+      clearTimeout(midnightTimer);
+      foreground.remove();
+    };
   }, [language]));
 
   useEffect(() => {
