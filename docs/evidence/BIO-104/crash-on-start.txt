@@ -1,0 +1,17 @@
+# npm run smoke:android with a temporary `throw new Error(...)` as the first line of App() in App.js.
+# The throw was removed after this run. Emulator: lf-api35 (API 35, x86_64) as emulator-5592.
+lfv: account client = fake
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+lfv: APK bundle matches LFV_SUPABASE=fake: fake account client present, 0 supabase.co host(s)
+lfv: booting lf-api35 as emulator-5592 (pid 35725)
+lfv: installing ./android/app/build/outputs/apk/release/app-release.apk
+lfv: com.louisianalanguages.app is not running: it crashed or closed on start (run `lfv logcat`)
+ok     64.3s  lfv build -> ./android/app/build/outputs/apk/release/app-release.apk
+FAIL   22.7s  lfv up
+smoke FAILED: up 22.7s, steps 0.0s, total 92.4s
+# exit code 1. The failure path saved failure.png (07-crash-on-start.png here), a dump of the launcher, and logcat.txt.
+
+# logcat.txt from the same run, the crash lines:
+12-01 17:39:10.663  2544  2626 E ReactNativeJS: { [Error: BIO-104 temporary crash-on-start check]
+12-01 17:39:10.670  2544  2629 E AndroidRuntime: FATAL EXCEPTION: mqt_v_native
+12-01 17:39:10.670  2544  2629 E AndroidRuntime: Process: com.louisianalanguages.app, PID: 2544

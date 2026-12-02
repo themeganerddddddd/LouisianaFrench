@@ -1,0 +1,26 @@
+ok      2.4s  lfv wait id:home-scroll 30
+/tmp/claude-1000/-home-logandelafosse-Personal-Projects-LouisianaFrench/2fa52be3-ea91-56aa-bbd4-f988d4dfcffb/scratchpad/ev104/fail/02-home-day1.png
+ok      0.2s  lfv shot 02-home-day1
+lfv: tapped id:home-plan-cta
+ok      2.0s  lfv tap id:home-plan-cta
+ok      2.3s  lfv wait text:1 / 15 30
+lfv: tapped desc:Play audio: Bonjour!
+ok      2.0s  lfv tap desc:Play audio: Bonjour!
+lfv: tapped desc:Continue
+ok      2.0s  lfv tap desc:Continue
+lfv: timed out after 3s waiting for text:NO SUCH SCREEN
+FAIL    3.3s  lfv wait text:NO SUCH SCREEN 3
+/tmp/claude-1000/-home-logandelafosse-Personal-Projects-LouisianaFrench/2fa52be3-ea91-56aa-bbd4-f988d4dfcffb/scratchpad/ev104/fail/logcat.txt
+down. evidence kept at /tmp/claude-1000/-home-logandelafosse-Personal-Projects-LouisianaFrench/2fa52be3-ea91-56aa-bbd4-f988d4dfcffb/scratchpad/ev104/fail
+smoke FAILED: up 26.0s, steps 18.8s, total 49.1s
+exit 1
+01-language-select.png
+02-home-day1.png
+failure-dump.txt
+failure.png
+logcat.txt
+id:com.louisianalanguages.app:id/action_bar_root @540,1200
+id:android:id/content @540,1200
+text:"Greetings & Goodbyes" @487,218
+text:"Part 1 — Hello!, How’s it going?, Is it going okay?" @487,289
+text:"⚡ 10" @979,249

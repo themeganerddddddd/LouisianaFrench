@@ -40,6 +40,7 @@ eas login
 - **Production** builds use the prod Supabase project. They must run from a clean `main` that matches `origin/main`.
 - **Preview** builds use the dev Supabase project and give install links. They are never uploaded to a store. iOS preview builds need the tester's device registered (`eas device:create`).
 - The EAS `production` and `preview` environments must point at the hosts in `scripts/release/config.js`. A swapped or missing value stops the release.
+- Neither the EAS environment nor the `eas.json` build profile may set `EXPO_PUBLIC_E2E`. That flag swaps in the fake account client used for emulator walkthroughs, so the release stops if it is set.
 - `--track` (`internal`, `closed`, `open`) only applies to Android production builds. iOS always goes to TestFlight.
 
 ## Before you release
@@ -47,5 +48,6 @@ eas login
 1. Merge the changes you want in the release and pull `main`.
 2. If testers should see a new version number, change `version` in `app.json` through a pull request. Build numbers go up on their own.
 3. After the build: TestFlight processing takes about 10 to 30 minutes. Play testers must accept the opt-in link.
+4. If the release changes how Learner Progress is saved, add a saved-progress snapshot for it. See [Testing](testing.md#saved-progress-after-an-update).
 
 Credentials (Apple signing, App Store Connect API key, Google service account key) live in EAS. Nothing secret is stored in this repo.

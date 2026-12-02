@@ -24,7 +24,9 @@
     "test:timing": "node .agents/scripts/test-timing.mjs",
     "build:ios": "expo export --platform ios --output-dir dist/ios",
     "build:android": "expo export --platform android --output-dir dist/android",
-    "build": "npm run build:ios && npm run build:android"
+    "build": "npm run build:ios && npm run build:android",
+    "check:export": "node scripts/release/check-export.js",
+    "smoke:android": "node .agents/skills/verify-app/scripts/smoke.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -56,6 +58,8 @@
     "react-native-web": "^0.21.4"
   },
   "devDependencies": {
+    "@babel/core": "^7.29.0",
+    "@babel/plugin-transform-modules-commonjs": "^7.29.7",
     "@testing-library/react-native": "^13.3.3",
     "@types/react": "~19.3.0",
     "eslint": "^9.39.5",

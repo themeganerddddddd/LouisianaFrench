@@ -106,6 +106,13 @@ describe('planRelease guards', () => {
     expect(plan([], { environments: swapped }).errors[0]).toMatch(/expected/);
     expect(plan(['--build', 'preview'], { environments: swapped }).errors[0]).toMatch(/expected/);
   });
+
+  it('refuses a build whose environment sets the E2E flag', () => {
+    const e2eFlag = { production: true, preview: true };
+    expect(plan([], { e2eFlag }).errors).toEqual([expect.stringMatching(/EXPO_PUBLIC_E2E/)]);
+    expect(plan(['--build', 'preview'], { e2eFlag }).errors).toEqual([expect.stringMatching(/EXPO_PUBLIC_E2E/)]);
+    expect(plan(['--build', 'preview'], { e2eFlag: { production: true, preview: false } }).errors).toEqual([]);
+  });
 });
 
 describe('summary', () => {
