@@ -1,0 +1,15 @@
+Prototype: Stop button with accessibilityLabel "Stop recording" and an elapsed-time
+child Text (M:SS, updated each second) marked accessibilityElementsHidden and
+importantForAccessibility="no-hide-descendants". Poll 250 ms. emulator-5596, Expo Go.
+Screen during the take: prototype-hidden-timer.png (timer visible, 1:13).
+
+Raw dumps during the take (adb -s emulator-5596 exec-out uiautomator dump /dev/tty):
+
+01:57:09  speech-practice-stop" class="android.widget.Button" ... content-desc="Stop recording"   (timer still at 0:00)
+01:57:11  ERROR: could not get idle state.
+01:57:22  ERROR: could not get idle state.
+
+The hidden child is out of the accessibility tree, but Android still sends a
+window-content-changed event each time its text changes. uiautomator dump needs
+1000 ms with no events, so a once-a-second timer still blocks it. The timer was
+removed again; the Stop label stays steady.

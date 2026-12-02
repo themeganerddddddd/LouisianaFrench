@@ -48,5 +48,6 @@ eas login
 1. Merge the changes you want in the release and pull `main`.
 2. If testers should see a new version number, change `version` in `app.json` through a pull request. Build numbers go up on their own.
 3. After the build: TestFlight processing takes about 10 to 30 minutes. Play testers must accept the opt-in link.
+4. If the release changes how Learner Progress is saved, add a saved-progress snapshot for it. See [Testing](testing.md#saved-progress-after-an-update).
 
 Credentials (Apple signing, App Store Connect API key, Google service account key) live in EAS. Nothing secret is stored in this repo.

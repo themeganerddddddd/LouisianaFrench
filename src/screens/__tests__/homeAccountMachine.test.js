@@ -1,9 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jest } from '@jest/globals';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Linking } from 'react-native';
 
-import AsyncStorage from '@react-native-async-storage/async-storage';
-
+import { readLearnerProgress, SEEDED_PROGRESS, resetDeviceAndSeedLearnerProgress } from '../../test/fixtures/learnerProgress/learnerProgressOnDevice';
 import { renderApp } from '../../test/renderApp';
 
 const ADA = { id: 'learner-1', email: 'ada@example.com', username: 'Ada', provider: 'email' };
@@ -59,7 +59,8 @@ jest.mock('../../identity/connector', () => ({
 }));
 
 describe('Home account modal', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
     mockListeners.clear();
     mockSession = null;
     mockConsumeAuthUrl.mockReset();
@@ -123,17 +124,19 @@ describe('Home account modal', () => {
     expect(screen.getByTestId('home-identity')).toHaveTextContent('ada@example.com');
   });
 
-  it('returns Home to a guest after Sign out', async () => {
+  it('returns Home to a guest after Sign out, with Learner Progress kept', async () => {
+    await resetDeviceAndSeedLearnerProgress();
     await homeWithLink({ type: 'opened', identity: ADA });
     mockEmit(ADA);
     expect(screen.getByTestId('home-identity')).toHaveTextContent('ada@example.com');
 
     fireEvent.press(await screen.findByTestId('account-sign-out'));
     await waitFor(() => expect(screen.getByTestId('home-identity')).toHaveTextContent('guest'));
+    expect(await readLearnerProgress()).toEqual(SEEDED_PROGRESS);
   });
 
   it('returns Home to a guest after Delete account, with Learner Progress kept', async () => {
-    await AsyncStorage.setItem('learner-progress', '{"xp":42}');
+    await resetDeviceAndSeedLearnerProgress();
     mockDeleteAccount.mockImplementation(async () => {
       mockEmit(null);
       return { ok: true };
@@ -146,6 +149,6 @@ describe('Home account modal', () => {
     fireEvent.press(await screen.findByTestId('account-deleted-back'));
     await waitFor(() => expect(screen.queryByTestId('account-modal')).toBeNull());
     expect(screen.getByTestId('home-identity')).toHaveTextContent('guest');
-    expect(await AsyncStorage.getItem('learner-progress')).toBe('{"xp":42}');
+    expect(await readLearnerProgress()).toEqual(SEEDED_PROGRESS);
   });
 });

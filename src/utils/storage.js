@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import legacyCardIds from '../data/legacyCardIds.json';
 import { getLessonsByLanguage } from '../data/lessonLoader';
 import { getNow } from './clock';
+import { streakAfterStudy } from './streak';
 
 const KEYS = {
   PROFILE: 'lf_profile',
@@ -585,11 +586,6 @@ export async function upsertLeaderboard(name, xp) {
   );
 }
 
-function calendarDaysBetween(later, earlier) {
-  const utcDay = (date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate());
-  return Math.round((utcDay(later) - utcDay(earlier)) / 86400000);
-}
-
 // One Language's Profile at a time: overlapping recordStudyAndXp calls
 // used to read the same XP and overwrite each other (#249).
 const recordStudyAndXpByLanguage = new Map();
@@ -614,41 +610,11 @@ export function recordStudyAndXp(language, xpEarned) {
 
     const now = getNow();
 
-    const today = new Date(
-      now.getFullYear(),
-      now.getMonth(),
-      now.getDate()
-    );
-
-    let streak = profile.streak || 0;
-
-    if (!profile.lastStudyDate) {
-      streak = 1;
-    } else {
-      const last = new Date(
-        profile.lastStudyDate
-      );
-
-      const lastDay = new Date(
-        last.getFullYear(),
-        last.getMonth(),
-        last.getDate()
-      );
-
-      const diffDays = calendarDaysBetween(today, lastDay);
-
-      if (diffDays === 1) {
-        streak += 1;
-      } else if (diffDays > 1) {
-        streak = 1;
-      }
-    }
-
     const updated = {
       ...profile,
       xp: (profile.xp || 0) + xpEarned,
-      streak,
-      lastStudyDate: getNow().toISOString()
+      streak: streakAfterStudy(profile, now),
+      lastStudyDate: now.toISOString()
     };
 
     await saveProfile(language, updated);
