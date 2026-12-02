@@ -62,6 +62,33 @@ python scripts/test_normalize_audio.py
 
 `scripts/release/__tests__/plan.test.js` is a Jest test. `npm test` runs it. The Python pattern is `test_*.py`, so the `python` job leaves that file for Jest.
 
+## Database
+
+```bash
+npm run db:test
+```
+
+`npm run db:test` runs `tests/db/run-local.sh`. It starts a throwaway `public.ecr.aws/supabase/postgres:17.12.0.002` container, loads `tests/fixtures/db/users_before_migration.sql`, applies every file in `supabase/migrations/` from zero, and runs each pgTAP file in `tests/db/*.sql`. The container is removed when the script exits. The database port is not published, and no hosted project is used.
+
+The script uses podman when it is installed, otherwise docker. Set `DB_TEST_ENGINE=docker` or `DB_TEST_ENGINE=podman` to choose.
+
+The pgTAP files are:
+
+- `tests/db/profiles_username.sql`: username folding, validity, reserved names, the profile created for a new auth user, and the backfill of existing users.
+- `tests/db/username_rpcs.sql`: `check_username` and `set_username`, who may call them, and what each signed-in user may read and change.
+- `tests/db/delete_account_cascade.sql`: deleting an auth user removes their profile, keeps other profiles, and frees the username, and checks the profiles foreign key cascades. The old BIO-68 proof (`docs/evidence/BIO-68/cascade.txt`) moved here. It deletes straight from `auth.users`; the real Supabase delete path through `auth.identities` is not exercised.
+
+A pgTAP file fails when psql exits non-zero, when its output (stdout and stderr) has an indented or plain `not ok` line or a psql `ERROR:` line, or when the plan count is wrong. Pass `--without <migration-file>` to skip one migration, or `--skip-migrations` to skip them all.
+
+## Deno
+
+The `delete-account` Edge Function has Deno tests with fakes for Supabase. This is what the `deno` job runs, with Deno 2.9.8:
+
+```bash
+deno check --node-modules-dir=none supabase/functions/delete-account/index.ts
+deno test --node-modules-dir=none supabase/functions/
+```
+
 ## Pull request check
 
 ```bash
@@ -103,9 +130,13 @@ npm run build
 
 `.github/workflows/pr-gates.yml` runs on a pull request to `main` for `opened`, `synchronize`, `reopened`, `edited`, `labeled`, and `unlabeled` (lines 5–8). The `pr-gates` job runs `node .agents/scripts/pr-gates.mjs` with the pull request body, branch, and labels. Jest and the Python tests stay in `ci.yml`. The agent rules in that job apply when the pull request is AI-generated.
 
+`.github/workflows/deno.yml` runs on a push to `main` and on a pull request to `main`. The `deno` job runs the two Deno commands under [Deno](#deno).
+
+`.github/workflows/db.yml` runs on a push to `main` and on a pull request to `main` when the change touches `supabase/migrations/`, `tests/db/`, `tests/fixtures/db/`, `package.json`, or the workflow itself. The `pgtap` job runs `bash tests/db/run-local.sh` with `DB_TEST_ENGINE=docker` on the GitHub runner. It uses no secret and no hosted database. A pull request that changes none of those paths does not run it, so do not make `pgtap` a required check while it is path-filtered: a skipped required check blocks the merge.
+
 ## Manual checks
 
-These checks sit outside `npm test` and outside the two workflows.
+These checks sit outside `npm test` and outside the workflows.
 
 - Android emulator: `.agents/skills/verify-app`. The driver is `.agents/skills/verify-app/scripts/lfv.mjs`. The iOS notes in that skill are marked not proven.
 - Device smoke scripts: `scripts/gate-b/`. Read `scripts/gate-b/README.md`.
