@@ -254,6 +254,30 @@ export const homeProjectionProgress = frozen({
   empty: frozen({})
 });
 
+// Day 2 after First greetings: one Card is due for Review. The missed choice
+// Card is not due, so Review cannot clear it and the Mistakes step stays.
+export const dailyPlanHistory = frozen({
+  profileCajun: profiles.established,
+  lessonProgress: frozen({
+    'cajun:fixture_cajun_u01_l01': frozen({
+      ...completedLessons.cajunFirst,
+      completedAt: clock.studyDay().toISOString()
+    })
+  }),
+  reviewState: frozen({
+    'fixture:cajun:greeting:listen': reviewState(clock.sameStudyDay()),
+    'fixture:cajun:greeting:choice': reviewState(clock.futureDue(), 1)
+  }),
+  pendingMistakes: frozen({
+    cajun: frozen({
+      [pendingMistakes.cajun.greetingChoice.cardId]: frozen({
+        ...pendingMistakes.cajun.greetingChoice,
+        timestamp: clock.studyDay().toISOString()
+      })
+    })
+  })
+});
+
 export const leaderboardEntries = frozen({
   marie: frozen({ name: 'Marie', xp: 40 }),
   beau: frozen({ name: 'Beau', xp: 90 })

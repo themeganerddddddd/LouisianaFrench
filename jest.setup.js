@@ -11,6 +11,64 @@
 void require('react-native').TextInput;
 void require('react-native').Modal;
 
+// A shell that exports these would give Home a live Supabase client, possibly
+// production, or switch the connector to the fake account client.
+for (const name of Object.keys(process.env)) {
+  if (name.startsWith('EXPO_PUBLIC_SUPABASE_') || name === 'EXPO_PUBLIC_E2E') delete process.env[name];
+}
+
+// App code catches network errors, so a thrown error alone would not fail the
+// test. Record each attempt and fail the test after it ends. afterAll catches a
+// call that lands after the last afterEach. A call after this file's afterAll is
+// not caught, and one that lands after a test's afterEach is blamed on the next test.
+const networkAttempts = [];
+function blockNetwork(attempt) {
+  networkAttempts.push(attempt);
+  return new Error(`Jest blocks the network: ${attempt}. Mock the seam that makes this call.`);
+}
+function failOnNetworkAttempts() {
+  const attempts = networkAttempts.splice(0);
+  if (attempts.length) {
+    throw new Error(`This test tried to reach the network: ${attempts.join(', ')}. Mock the seam that makes the call.`);
+  }
+}
+global.fetch = async (input) => {
+  throw blockNetwork(`fetch ${input?.url ?? input}`);
+};
+// Has the surface a client calls, so the attempt is recorded in open, not lost to a TypeError.
+global.XMLHttpRequest = class {
+  static UNSENT = 0;
+  static OPENED = 1;
+  static HEADERS_RECEIVED = 2;
+  static LOADING = 3;
+  static DONE = 4;
+  readyState = 0;
+  open(method, url) {
+    throw blockNetwork(`XMLHttpRequest ${method} ${url}`);
+  }
+  send() {
+    throw blockNetwork('XMLHttpRequest send');
+  }
+  setRequestHeader() {}
+  overrideMimeType() {}
+  addEventListener() {}
+  removeEventListener() {}
+  abort() {}
+  getResponseHeader() {
+    return null;
+  }
+  getAllResponseHeaders() {
+    return '';
+  }
+};
+global.WebSocket = class {
+  constructor(url) {
+    throw blockNetwork(`WebSocket ${url}`);
+  }
+};
+afterEach(failOnNetworkAttempts);
+afterAll(failOnNetworkAttempts);
+
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
 );
