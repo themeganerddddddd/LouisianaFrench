@@ -7,7 +7,7 @@ const { readFileSync } = require('node:fs');
 const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const root = join(__dirname, '../../..');
+const root = join(require.resolve('../sync-agents.mjs'), '../../..');
 
 function generated() {
   const url = pathToFileURL(require.resolve('../sync-agents.mjs')).href;
