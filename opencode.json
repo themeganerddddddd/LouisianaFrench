@@ -4,7 +4,6 @@
     "AGENTS.md"
   ],
   "lsp": true,
-  "default_agent": "general",
   "agent": {
     "review": {
       "permission": {
