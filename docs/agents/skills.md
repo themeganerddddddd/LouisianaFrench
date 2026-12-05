@@ -4,8 +4,8 @@
 | --- | --- |
 | `.agents/skills/<name>/SKILL.md` | Every agent tool (canonical skills) |
 | `.cursor/skills/<name>/SKILL.md` | Cursor only — stubs that point at `.agents/skills/` |
-| `.cursor/agents/<name>.md` | Cursor subagents (Task / `/name`) |
-| `.opencode/agents/*.md` | OpenCode agent personas (OpenCode models/permissions) |
+| `.cursor/agents/<name>.md` | Cursor subagents (Task / `/name`), generated from `.opencode/agents/` |
+| `.opencode/agents/*.md` | Agent personas: the source for both tools |
 | `.agents/scripts/*.mjs` | Every agent tool — via `npm run` / `node` |
 | `.claude/settings.json` | Claude Code — adds the `cursor-plugins` marketplace and turns pstack on (install once per clone) |
 
@@ -24,15 +24,9 @@ Use these instead of writing shell loops over branches, runs or logs. Each one o
 
 Because each is one fixed command, one allow rule per script covers it, such as `Bash(npm run stack:status:*)` in Claude Code.
 
-## Cursor subagents (from OpenCode ports)
+## Subagents
 
-| Agent | Model | Role |
-| --- | --- | --- |
-| `coding-specialist` | `composer-2.5` | Test-first slice implementation |
-| `explore` | `composer-2.5-fast` | Read-only reconnaissance |
-| `general` | `composer-2.5-fast` | Bounded ops / leftover work |
-
-Keep prompts aligned with `.opencode/agents/` when behavior changes; only frontmatter/models differ.
+`.opencode/agents/` holds the `coding-specialist`, `explore` and `general` prompts. `npm run agents:sync` writes the Cursor copies to `.cursor/agents/` with Cursor frontmatter from `.agents/scripts/sync-agents.mjs`. A jest test fails when the copies are out of date.
 
 ## Adding a skill
 
@@ -41,8 +35,7 @@ Keep prompts aligned with `.opencode/agents/` when behavior changes; only frontm
 3. Mention it in `AGENTS.md` if agents should know it exists.
 4. Do not copy the full skill into tool-specific folders; a one-line stub under `.cursor/skills/` is enough.
 
-## Adding a Cursor subagent
+## Adding a subagent
 
-1. Add `.cursor/agents/<name>.md` with Cursor frontmatter: `name`, `description`, `model`, optional `readonly`.
-2. Mirror the prompt body from `.opencode/agents/<name>.md` when the role is shared.
-3. Prefer `grok-4.7-high` (or `grok-4.7-xhigh`) for judgment-heavy roles; `composer-2.5` for implementation; `composer-2.5-fast` for quick explore/ops.
+1. Add `.opencode/agents/<name>.md` with OpenCode frontmatter and the prompt body.
+2. Add its Cursor frontmatter to `CURSOR` in `.agents/scripts/sync-agents.mjs`, then run `npm run agents:sync`.
