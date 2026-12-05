@@ -7,7 +7,8 @@
       "Bash(npm run pr-ready)",
       "Bash(git fetch *)",
       "mcp__linear-server__get_issue",
-      "mcp__linear-server__list_comments"
+      "mcp__linear-server__list_comments",
+      "Bash(npm run worktrees:prune*)"
     ]
   },
   "enabledPlugins": {
@@ -20,5 +21,17 @@
         "repo": "cursor/plugins"
       }
     }
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "npm run -s worktrees:prune -- --apply"
+          }
+        ]
+      }
+    ]
   }
 }

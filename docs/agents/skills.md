@@ -28,6 +28,10 @@ Because each is one fixed command, one allow rule per script covers it, such as 
 
 `.opencode/agents/` holds the `coding-specialist`, `explore` and `general` prompts. `npm run agents:sync` writes the Cursor copies to `.cursor/agents/` with Cursor frontmatter from `.agents/scripts/sync-agents.mjs`. A jest test fails when the copies are out of date.
 
+## Worktree cleanup
+
+`npm run worktrees:prune` lists linked worktrees; `-- --apply` removes each one that is clean and whose HEAD is the head of a merged pull request. It never touches the main checkout or the worktree it runs from. The Claude Code `SessionStart` hook in `.claude/settings.json` runs it with `--apply` at the start of every session.
+
 ## Adding a skill
 
 1. Create `.agents/skills/<name>/SKILL.md` with `name` + `description` frontmatter.

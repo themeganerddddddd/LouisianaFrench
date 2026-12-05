@@ -23,6 +23,7 @@
     "restack:check": "node .agents/scripts/restack-check.mjs",
     "test:timing": "node .agents/scripts/test-timing.mjs",
     "agents:sync": "node .agents/scripts/sync-agents.mjs",
+    "worktrees:prune": "node .agents/scripts/worktree-prune.mjs",
     "build:ios": "expo export --platform ios --output-dir dist/ios",
     "build:android": "expo export --platform android --output-dir dist/android",
     "build": "npm run build:ios && npm run build:android",
