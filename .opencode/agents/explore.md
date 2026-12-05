@@ -1,7 +1,6 @@
 ---
 description: Inspect repository structure, behavior, and authority with cited evidence.
 mode: subagent
-model: opencode/big-pickle
 permission:
   edit: deny
   task: deny
