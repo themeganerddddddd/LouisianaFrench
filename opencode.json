@@ -3,7 +3,6 @@
   "instructions": [
     "AGENTS.md"
   ],
-  "model": "opencode-go/deepseek-v4-pro",
   "lsp": true,
   "default_agent": "general",
   "agent": {
@@ -41,7 +40,6 @@
       }
     },
     "coder-mini": {
-      "model": "opencode-go/deepseek-v4-flash",
       "permission": {
         "bash": {
           "*": "ask",
