@@ -22,6 +22,7 @@
     "ci:failures": "node .agents/scripts/ci-failures.mjs",
     "restack:check": "node .agents/scripts/restack-check.mjs",
     "test:timing": "node .agents/scripts/test-timing.mjs",
+    "agents:sync": "node .agents/scripts/sync-agents.mjs",
     "build:ios": "expo export --platform ios --output-dir dist/ios",
     "build:android": "expo export --platform android --output-dir dist/android",
     "build": "npm run build:ios && npm run build:android",
